@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v28",
+  "revision": "senior-chinese-supplement-v29",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -8783,6 +8783,282 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "參與": {
+      "word": "參與",
+      "char": "與",
+      "sound": "ㄩˋ",
+      "zhuyin": "ㄘㄢ ㄩˋ",
+      "meaning": "加入某項活動或共同執行某件事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38120",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "與其",
+      "soundDistractors": [
+        "ㄩˇ",
+        "ㄩ",
+        "ㄩˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "與其": {
+      "word": "與其",
+      "char": "與",
+      "sound": "ㄩˇ",
+      "zhuyin": "ㄩˇ ㄑㄧˊ",
+      "meaning": "在兩種選擇之間表達取捨",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=44369",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "參與",
+      "soundDistractors": [
+        "ㄩˋ",
+        "ㄩ",
+        "ㄩˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "旋轉": {
+      "word": "旋轉",
+      "char": "旋",
+      "sound": "ㄒㄩㄢˊ",
+      "zhuyin": "ㄒㄩㄢˊ ㄓㄨㄢˇ",
+      "meaning": "物體繞著中心或軸轉動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28613",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "旋風",
+      "soundDistractors": [
+        "ㄒㄩㄢˋ",
+        "ㄒㄩㄢ",
+        "ㄒㄩㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "旋風": {
+      "word": "旋風",
+      "char": "旋",
+      "sound": "ㄒㄩㄢˋ",
+      "zhuyin": "ㄒㄩㄢˋ ㄈㄥ",
+      "meaning": "呈旋轉狀態的風，也可比喻迅速形成的風潮",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28675",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "旋轉",
+      "soundDistractors": [
+        "ㄒㄩㄢˊ",
+        "ㄒㄩㄢ",
+        "ㄒㄩㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "珍藏": {
+      "word": "珍藏",
+      "char": "藏",
+      "sound": "ㄘㄤˊ",
+      "zhuyin": "ㄓㄣ ㄘㄤˊ",
+      "meaning": "珍惜並妥善保存物品",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=29944",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "寶藏",
+      "soundDistractors": [
+        "ㄗㄤˋ",
+        "ㄘㄤ",
+        "ㄘㄤˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, complete reading and definition; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寶藏": {
+      "word": "寶藏",
+      "char": "藏",
+      "sound": "ㄗㄤˋ",
+      "zhuyin": "ㄅㄠˇ ㄗㄤˋ",
+      "meaning": "珍貴的收藏物或自然資源",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=766",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "珍藏",
+      "soundDistractors": [
+        "ㄘㄤˊ",
+        "ㄗㄤ",
+        "ㄗㄤˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "種類": {
+      "word": "種類",
+      "char": "種",
+      "sound": "ㄓㄨㄥˇ",
+      "zhuyin": "ㄓㄨㄥˇ ㄌㄟˋ",
+      "meaning": "依事物特徵區分出的類別",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31269",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "種植",
+      "soundDistractors": [
+        "ㄓㄨㄥˋ",
+        "ㄓㄨㄥ",
+        "ㄓㄨㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, complete reading and definition; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "種植": {
+      "word": "種植",
+      "char": "種",
+      "sound": "ㄓㄨㄥˋ",
+      "zhuyin": "ㄓㄨㄥˋ ㄓˊ",
+      "meaning": "栽培植物使其生長",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31343",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "種類",
+      "soundDistractors": [
+        "ㄓㄨㄥˇ",
+        "ㄓㄨㄥ",
+        "ㄓㄨㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, complete reading and definition; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "方便": {
+      "word": "方便",
+      "char": "便",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄈㄤ ㄅㄧㄢˋ",
+      "meaning": "做事省去麻煩或較易進行",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5877",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "盡力": {
+      "word": "盡力",
+      "char": "盡",
+      "sound": "ㄐㄧㄣˋ",
+      "zhuyin": "ㄐㄧㄣˋ ㄌㄧˋ",
+      "meaning": "把自己的力量充分用於某件事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23392",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "竭力": {
+      "word": "竭力",
+      "char": "竭",
+      "sound": "ㄐㄧㄝˊ",
+      "zhuyin": "ㄐㄧㄝˊ ㄌㄧˋ",
+      "meaning": "用出全部力量",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22128",
+      "shapeDistractors": [
+        "揭力",
+        "渴力",
+        "歇力"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "傾力": {
+      "word": "傾力",
+      "char": "傾",
+      "sound": "ㄑㄧㄥ",
+      "zhuyin": "ㄑㄧㄥ ㄌㄧˋ",
+      "meaning": "投入全部力量支持或完成事情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25730",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "極力": {
+      "word": "極力",
+      "char": "極",
+      "sound": "ㄐㄧˊ",
+      "zhuyin": "ㄐㄧˊ ㄌㄧˋ",
+      "meaning": "十分努力地採取行動或表達立場",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21414",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "開闢": {
+      "word": "開闢",
+      "char": "闢",
+      "sound": "ㄆㄧˋ",
+      "zhuyin": "ㄎㄞ ㄆㄧˋ",
+      "meaning": "開拓新的空間、道路或事業",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18116",
+      "shapeDistractors": [
+        "開僻",
+        "開壁",
+        "開璧"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "開墾": {
+      "word": "開墾",
+      "char": "墾",
+      "sound": "ㄎㄣˇ",
+      "zhuyin": "ㄎㄞ ㄎㄣˇ",
+      "meaning": "整理荒地以供農作",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18165",
+      "shapeDistractors": [
+        "開懇",
+        "開垠",
+        "開艮"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "復辟": {
+      "word": "復辟",
+      "char": "辟",
+      "sound": "ㄅㄧˋ",
+      "zhuyin": "ㄈㄨˋ ㄅㄧˋ",
+      "meaning": "失去王位的君主重新取得王位",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6631",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "轉折": {
+      "word": "轉折",
+      "char": "折",
+      "sound": "ㄓㄜˊ",
+      "zhuyin": "ㄓㄨㄢˇ ㄓㄜˊ",
+      "meaning": "情節、局勢或論述出現方向上的變化",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30981",
+      "shapeDistractors": [
+        "轉拆",
+        "轉析",
+        "轉祈"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved full entry text confirms headword and complete reading; independent educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -8909,7 +9185,10 @@
         "厭惡",
         "難得",
         "災難",
-        "激動"
+        "激動",
+        "參與",
+        "與其",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -9048,7 +9327,12 @@
         "踴躍",
         "興奮",
         "興趣",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9192,7 +9476,11 @@
         "中毒",
         "空間",
         "空缺",
-        "傳播"
+        "傳播",
+        "旋轉",
+        "旋風",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -9442,7 +9730,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -9513,7 +9804,9 @@
         "難得",
         "災難",
         "激動",
-        "傳說"
+        "傳說",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -9630,7 +9923,9 @@
         "稟告",
         "惡劣",
         "厭惡",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9702,7 +9997,11 @@
         "朝廷",
         "鮮明",
         "鮮少",
-        "鮮豔"
+        "鮮豔",
+        "旋轉",
+        "旋風",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -9754,7 +10053,9 @@
         "漂流",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -10165,7 +10466,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -10275,7 +10578,8 @@
         "難得",
         "災難",
         "彰顯",
-        "激動"
+        "激動",
+        "轉折"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -10393,7 +10697,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -10564,7 +10869,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -10674,7 +10983,9 @@
         "朝廷",
         "鮮豔",
         "傳說",
-        "傳播"
+        "傳播",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -10697,7 +11008,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10796,7 +11110,13 @@
         "災難",
         "彰顯",
         "朝政",
-        "傳說"
+        "傳說",
+        "珍藏",
+        "寶藏",
+        "開闢",
+        "開墾",
+        "復辟",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -11303,7 +11623,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11373,7 +11697,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11419,7 +11745,10 @@
         "鮮明",
         "鮮少",
         "中間",
-        "中毒"
+        "中毒",
+        "種類",
+        "種植",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -11463,7 +11792,10 @@
         "投降",
         "凜然",
         "稟告",
-        "彰顯"
+        "彰顯",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -11674,7 +12006,9 @@
         "中毒",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -11741,7 +12075,10 @@
         "中毒",
         "空間",
         "空缺",
-        "塞車"
+        "塞車",
+        "珍藏",
+        "寶藏",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -11864,7 +12201,9 @@
         "中毒",
         "空間",
         "空缺",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -11922,7 +12261,11 @@
         "勘驗",
         "盛飯",
         "盛大",
-        "蕭條"
+        "蕭條",
+        "種類",
+        "種植",
+        "開闢",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -12104,7 +12447,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12145,7 +12489,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -12247,7 +12594,10 @@
         "厭惡",
         "難得",
         "災難",
-        "激動"
+        "激動",
+        "參與",
+        "與其",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -12386,7 +12736,12 @@
         "踴躍",
         "興奮",
         "興趣",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -12538,7 +12893,8 @@
         "泊車",
         "湖泊",
         "漂流",
-        "蕭條"
+        "蕭條",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12585,7 +12941,8 @@
         "泊車",
         "湖泊",
         "漂流",
-        "蕭條"
+        "蕭條",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13162,7 +13519,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -13453,7 +13812,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13639,7 +13999,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13680,7 +14042,9 @@
         "盛況",
         "樂器",
         "興奮",
-        "興趣"
+        "興趣",
+        "旋轉",
+        "旋風"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -13844,7 +14208,14 @@
         "空缺",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "參與",
+        "與其",
+        "方便",
+        "盡力",
+        "竭力",
+        "傾力",
+        "極力"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -13901,7 +14272,9 @@
         "中毒",
         "空間",
         "空缺",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -13945,7 +14318,10 @@
         "投降",
         "凜然",
         "稟告",
-        "彰顯"
+        "彰顯",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -14189,7 +14565,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14257,7 +14637,8 @@
         "稟告",
         "朝陽",
         "朝廷",
-        "朝政"
+        "朝政",
+        "復辟"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -14331,7 +14712,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14729,7 +15112,11 @@
         "勘驗",
         "盛飯",
         "盛大",
-        "蕭條"
+        "蕭條",
+        "種類",
+        "種植",
+        "開闢",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -14820,7 +15207,8 @@
         "稟告",
         "朝陽",
         "朝廷",
-        "朝政"
+        "朝政",
+        "復辟"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -14915,7 +15303,10 @@
         "勘誤",
         "鑑賞",
         "補白",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -15138,7 +15529,12 @@
         "踴躍",
         "興奮",
         "興趣",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15402,7 +15798,11 @@
         "朝廷",
         "鮮明",
         "鮮少",
-        "鮮豔"
+        "鮮豔",
+        "旋轉",
+        "旋風",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -15521,7 +15921,9 @@
         "朝廷",
         "鮮豔",
         "傳說",
-        "傳播"
+        "傳播",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -15567,7 +15969,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -15717,7 +16122,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -15839,7 +16246,9 @@
         "稟告",
         "惡劣",
         "厭惡",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15920,7 +16329,9 @@
         "模樣",
         "模型",
         "角落",
-        "姿態"
+        "姿態",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -16034,7 +16445,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -16217,7 +16629,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -16326,7 +16741,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16499,7 +16916,9 @@
         "中毒",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -16565,7 +16984,11 @@
         "角落",
         "姿態",
         "空間",
-        "空缺"
+        "空缺",
+        "旋轉",
+        "旋風",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -16692,7 +17115,9 @@
         "漂流",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -16891,7 +17316,9 @@
         "中毒",
         "空間",
         "空缺",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -16964,7 +17391,10 @@
         "投降",
         "凜然",
         "稟告",
-        "彰顯"
+        "彰顯",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -17174,7 +17604,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17277,7 +17711,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -17387,7 +17823,8 @@
         "難得",
         "災難",
         "彰顯",
-        "激動"
+        "激動",
+        "轉折"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -17532,7 +17969,12 @@
         "中間",
         "中毒",
         "難得",
-        "災難"
+        "災難",
+        "珍藏",
+        "寶藏",
+        "種類",
+        "種植",
+        "開墾"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -17603,7 +18045,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17683,7 +18127,9 @@
         "厭惡",
         "難得",
         "災難",
-        "塞車"
+        "塞車",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -17799,7 +18245,12 @@
         "樂意",
         "舉動",
         "行動",
-        "踴躍"
+        "踴躍",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -18059,7 +18510,8 @@
         "空間",
         "空缺",
         "彰顯",
-        "傳播"
+        "傳播",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -18341,7 +18793,12 @@
         "踴躍",
         "興奮",
         "興趣",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -18429,7 +18886,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -18652,7 +19112,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -18757,7 +19220,8 @@
         "難得",
         "災難",
         "彰顯",
-        "激動"
+        "激動",
+        "轉折"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -18883,7 +19347,9 @@
         "稟告",
         "惡劣",
         "厭惡",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18973,7 +19439,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19199,7 +19667,9 @@
         "中毒",
         "空間",
         "空缺",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -19437,7 +19907,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -19495,7 +19968,11 @@
         "勘驗",
         "盛飯",
         "盛大",
-        "蕭條"
+        "蕭條",
+        "種類",
+        "種植",
+        "開闢",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -19589,7 +20066,9 @@
         "中毒",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -19710,7 +20189,9 @@
         "稟告",
         "惡劣",
         "厭惡",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19759,7 +20240,9 @@
         "燦爛",
         "凜冽",
         "朝陽",
-        "朝廷"
+        "朝廷",
+        "旋轉",
+        "旋風"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -20300,7 +20783,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -20422,7 +20906,8 @@
         "空間",
         "空缺",
         "彰顯",
-        "傳播"
+        "傳播",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -20524,7 +21009,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -20630,7 +21117,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -20754,7 +21245,8 @@
         "空間",
         "空缺",
         "彰顯",
-        "傳播"
+        "傳播",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -20965,7 +21457,10 @@
         "鮮明",
         "鮮少",
         "中間",
-        "中毒"
+        "中毒",
+        "種類",
+        "種植",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -21036,7 +21531,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21202,7 +21699,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -21379,7 +21878,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -21493,7 +21993,9 @@
         "區別",
         "識別",
         "傳說",
-        "傳播"
+        "傳播",
+        "旋轉",
+        "旋風"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -21614,7 +22116,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21647,7 +22153,9 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "旋轉",
+        "旋風"
       ],
       "additionalArticleIds": [
         "alt-energy",
@@ -21900,7 +22408,12 @@
         "踴躍",
         "興奮",
         "興趣",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -21997,7 +22510,9 @@
         "中毒",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -22043,7 +22558,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -22114,7 +22632,9 @@
         "難得",
         "災難",
         "激動",
-        "傳說"
+        "傳說",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -22192,7 +22712,9 @@
         "模樣",
         "模型",
         "角落",
-        "姿態"
+        "姿態",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -22569,7 +23091,8 @@
         "惡劣",
         "厭惡",
         "激動",
-        "傳說"
+        "傳說",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -22625,7 +23148,11 @@
         "勘驗",
         "盛飯",
         "盛大",
-        "蕭條"
+        "蕭條",
+        "種類",
+        "種植",
+        "開闢",
+        "開墾"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -22652,7 +23179,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -22771,7 +23301,10 @@
         "斡旋",
         "駁斥",
         "背負",
-        "背叛"
+        "背叛",
+        "盡力",
+        "竭力",
+        "傾力"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -23072,7 +23605,11 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其",
+        "極力",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23133,7 +23670,10 @@
         "宿舍",
         "星宿",
         "繫念",
-        "繫鞋帶"
+        "繫鞋帶",
+        "珍藏",
+        "寶藏",
+        "方便"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -23203,7 +23743,11 @@
         "朝廷",
         "鮮明",
         "鮮少",
-        "鮮豔"
+        "鮮豔",
+        "旋轉",
+        "旋風",
+        "種類",
+        "種植"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -23283,7 +23827,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "參與",
+        "與其"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23420,7 +23966,12 @@
         "中間",
         "中毒",
         "難得",
-        "災難"
+        "災難",
+        "珍藏",
+        "寶藏",
+        "種類",
+        "種植",
+        "開墾"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -23530,7 +24081,10 @@
         "投降",
         "凜然",
         "稟告",
-        "彰顯"
+        "彰顯",
+        "盡力",
+        "竭力",
+        "極力"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -23716,7 +24270,9 @@
         "興奮",
         "興趣",
         "鮮豔",
-        "激動"
+        "激動",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -24088,7 +24644,9 @@
         "朝廷",
         "鮮豔",
         "傳說",
-        "傳播"
+        "傳播",
+        "珍藏",
+        "寶藏"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -24311,7 +24869,10 @@
         "勘誤",
         "鑑賞",
         "補白",
-        "彰顯"
+        "彰顯",
+        "參與",
+        "與其",
+        "轉折"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -24486,7 +25047,9 @@
         "中毒",
         "興奮",
         "興趣",
-        "塞車"
+        "塞車",
+        "方便",
+        "開闢"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -25553,6 +26116,107 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=473",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom entry search result identified by exact headword; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "direction-and-judgment",
+        "themes": [
+          "debate",
+          "teacher",
+          "science",
+          "ethics",
+          "philosophy",
+          "self",
+          "rules",
+          "work",
+          "truth",
+          "history",
+          "friend",
+          "diplomacy"
+        ],
+        "items": [
+          {
+            "word": "南轅北轍",
+            "meaning": "行動與想達成的目的相反",
+            "usage": "凸顯同一人的做法反而使目標更難達成",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=28",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "殊途同歸",
+            "meaning": "採取不同途徑卻得到相同結果",
+            "usage": "明確寫出不同途徑最後取得同一結果",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=910",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "一意孤行",
+            "meaning": "不接受其他人的意見而執意照自己的想法做",
+            "usage": "凸顯拒絕勸告及固執決策",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=252",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "隨波逐流",
+            "meaning": "缺少自己的判斷而跟隨外在風潮",
+            "usage": "使用比喻義時須寫出缺乏主見而非單純水上漂流",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-492",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "expression-and-implication",
+        "themes": [
+          "rhetoric",
+          "debate",
+          "satire",
+          "novel",
+          "art",
+          "teacher",
+          "truth",
+          "report",
+          "media",
+          "diplomacy",
+          "justice"
+        ],
+        "items": [
+          {
+            "word": "開門見山",
+            "meaning": "在談話或文章開頭直接進入主題",
+            "usage": "凸顯開頭不作迂迴鋪陳，不以批評準確為重點",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=170",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "旁敲側擊",
+            "meaning": "用間接方式試探消息或表達意思",
+            "usage": "凸顯為了解情況而間接詢問，不含中傷動機",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=887",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "一針見血",
+            "meaning": "簡潔而準確地指出問題關鍵",
+            "usage": "凸顯精準指出要害，而非僅僅直接開場",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=335",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "含沙射影",
+            "meaning": "透過影射的文字或言語暗中毀謗他人",
+            "usage": "須提供暗中中傷的意圖與語境",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-18",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search result identified by exact headword and definition or usage; educational meaning and usage independently authored; teacher review pending"
           }
         ]
       }
