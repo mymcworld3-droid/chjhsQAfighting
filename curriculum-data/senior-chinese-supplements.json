@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v13",
+  "revision": "senior-chinese-supplement-v14",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -7124,7 +7124,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v8",
+    "revision": "lesson-lexicon-v9",
     "entries": [
       {
         "word": "阡陌",
@@ -8806,6 +8806,116 @@
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15",
         "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "庶幾",
+        "char": "幾",
+        "sound": "ㄐㄧ",
+        "zhuyin": "ㄕㄨˋ ㄐㄧ",
+        "meaning": "希望能夠",
+        "title": "畫菊自序",
+        "quote": "庶幾秋姿不老",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=133618",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/206",
+        "workTitles": [
+          "張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+          "臺灣古典詩文選（離臺詩其一、畫菊自序）",
+          "畫菊自序"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "rightsSource": "https://tcmb.culture.tw/zh-tw/detail?id=152773&indexCode=Culture_People",
+        "soundDistractors": [
+          "ㄐㄧˇ",
+          "ㄐㄧˊ",
+          "ㄐㄧˋ"
+        ],
+        "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "鳩拙",
+        "char": "鳩",
+        "sound": "ㄐㄧㄡ",
+        "zhuyin": "ㄐㄧㄡ ㄓㄨㄛˊ",
+        "meaning": "自謙才藝不高",
+        "title": "畫菊自序",
+        "quote": "莫自知其鳩拙云爾",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=91970",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/206",
+        "workTitles": [
+          "張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+          "臺灣古典詩文選（離臺詩其一、畫菊自序）",
+          "畫菊自序"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "rightsSource": "https://tcmb.culture.tw/zh-tw/detail?id=152773&indexCode=Culture_People"
+      },
+      {
+        "word": "鏗鏘",
+        "char": "鏗",
+        "sound": "ㄎㄥ",
+        "zhuyin": "ㄎㄥ ㄑㄧㄤ",
+        "meaning": "聲音清脆響亮",
+        "title": "畫菊自序",
+        "quote": "節奏鏗鏘",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=77722",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/206",
+        "workTitles": [
+          "張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+          "臺灣古典詩文選（離臺詩其一、畫菊自序）",
+          "畫菊自序"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "rightsSource": "https://tcmb.culture.tw/zh-tw/detail?id=152773&indexCode=Culture_People"
+      },
+      {
+        "word": "嗤",
+        "char": "嗤",
+        "sound": "ㄔ",
+        "zhuyin": "ㄔ",
+        "meaning": "譏笑",
+        "title": "生年不滿百",
+        "quote": "但為後世嗤",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=8185",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=8185",
+        "workTitles": [
+          "古詩選（生年不滿百、詠史）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "及時",
+        "char": "及",
+        "sound": "ㄐㄧˊ",
+        "zhuyin": "ㄐㄧˊ ㄕˊ",
+        "meaning": "把握當下時機",
+        "title": "生年不滿百",
+        "quote": "為樂當及時",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87865",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87865",
+        "workTitles": [
+          "古詩選（生年不滿百、詠史）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
       }
     ],
     "rows": [
@@ -9409,8 +9519,12 @@
         "bookId": "kiwi-108-chinese-2",
         "level": "高中一年級",
         "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "庶幾",
+          "鳩拙",
+          "鏗鏘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9847,8 +9961,11 @@
         "bookId": "sanmin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第5課 古詩選（生年不滿百、詠史）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嗤",
+          "及時"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -10565,8 +10682,12 @@
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "庶幾",
+          "鳩拙",
+          "鏗鏘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -10942,8 +11063,12 @@
         "bookId": "nani-108-chinese-3",
         "level": "高中二年級",
         "unit": "第9回 畫菊自序",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "庶幾",
+          "鳩拙",
+          "鏗鏘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {

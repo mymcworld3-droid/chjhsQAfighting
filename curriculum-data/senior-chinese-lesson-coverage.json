@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "lesson-lexicon-v8",
+  "revision": "lesson-lexicon-v9",
   "basis": "coverage audit only; no new runtime use; partial data is not a completed lesson",
   "rows": [
     {
@@ -58,7 +58,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "小王子與狐狸",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9815&SbjSubjectDesc=%E5%9C%8B%E6%96%87",
+          "basis": "publisher-metadata-only"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -133,7 +139,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "髻",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
+          "basis": "educational-resource-metadata"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -162,7 +174,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "煤炭堆上的黃蝴蝶",
+          "url": "https://www.youtube.com/watch?v=12lkCsTp8QI",
+          "basis": "publisher-teaching-video-no-transcript"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -232,7 +250,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "玉山去來",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/11/text",
+          "basis": "educational-resource-page-no-transcript"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -408,7 +432,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "散戲",
+          "url": "https://market.cloud.edu.tw/resources/web/1373997",
+          "basis": "annotation-resource-index-not-inspected"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -912,13 +942,18 @@
       "bookId": "kiwi-108-chinese-2",
       "level": "高中一年級",
       "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "named-component-public-original",
+      "wordCount": 3,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "畫菊自序",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/206"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "kiwi-108-chinese-2",
@@ -1424,7 +1459,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "髻",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
+          "basis": "educational-resource-metadata"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -1576,13 +1617,18 @@
       "bookId": "sanmin-108-chinese-2",
       "level": "高中一年級",
       "unit": "第5課 古詩選（生年不滿百、詠史）",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "named-component-public-original",
+      "wordCount": 2,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "生年不滿百",
+          "url": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=8185"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -1622,7 +1668,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "玉山去來",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/11/text",
+          "basis": "educational-resource-page-no-transcript"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -1825,7 +1877,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "散戲",
+          "url": "https://market.cloud.edu.tw/resources/web/1373997",
+          "basis": "annotation-resource-index-not-inspected"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -2144,7 +2202,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "髻",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
+          "basis": "educational-resource-metadata"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -2412,7 +2476,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "玉山去來",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/11/text",
+          "basis": "educational-resource-page-no-transcript"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -2487,7 +2557,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "散戲",
+          "url": "https://market.cloud.edu.tw/resources/web/1373997",
+          "basis": "annotation-resource-index-not-inspected"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -2646,13 +2722,18 @@
       "bookId": "hanlin-108-chinese-4",
       "level": "高中二年級",
       "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "named-component-public-original",
+      "wordCount": 3,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "畫菊自序",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/206"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "hanlin-108-chinese-4",
@@ -2955,7 +3036,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "髻",
+          "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
+          "basis": "educational-resource-metadata"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -2984,7 +3071,13 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
+      "sourceCandidates": [
+        {
+          "title": "散戲",
+          "url": "https://market.cloud.edu.tw/resources/web/1373997",
+          "basis": "annotation-resource-index-not-inspected"
+        }
+      ],
       "status": "missing-word-data"
     },
     {
@@ -3206,13 +3299,18 @@
       "bookId": "nani-108-chinese-3",
       "level": "高中二年級",
       "unit": "第9回 畫菊自序",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "named-component-public-original",
+      "wordCount": 3,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "畫菊自序",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/206"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "nani-108-chinese-3",
