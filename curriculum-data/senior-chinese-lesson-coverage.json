@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "lesson-lexicon-v10",
+  "revision": "lesson-lexicon-v11",
   "basis": "coverage audit only; no new runtime use; partial data is not a completed lesson",
   "rows": [
     {
@@ -53,7 +53,11 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": [
+        "倭墮髻",
+        "緗"
+      ]
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -158,7 +162,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 1
+      "modernReferenceCount": 1,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -211,7 +216,8 @@
           "basis": "publisher-teaching-index"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": []
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -305,7 +311,10 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": [
+        "蘄"
+      ]
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -334,7 +343,12 @@
       "senseCount": 0,
       "publisherNotesVerified": false,
       "sourceCandidates": [],
-      "status": "missing-word-data"
+      "status": "missing-word-data",
+      "reusableWordIds": [
+        "庶幾",
+        "鳩拙",
+        "鏗鏘"
+      ]
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -353,7 +367,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 3
+      "modernReferenceCount": 3,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -400,7 +415,8 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": []
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -523,7 +539,12 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": [
+        "潺潺",
+        "簟",
+        "的盧"
+      ]
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -582,7 +603,10 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": [
+        "短褐"
+      ]
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -687,7 +711,8 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": []
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -758,7 +783,11 @@
           "basis": "publisher-contents"
         }
       ],
-      "status": "partial-word-data"
+      "status": "partial-word-data",
+      "reusableWordIds": [
+        "肯綮",
+        "硎"
+      ]
     },
     {
       "bookId": "kiwi-108-chinese-1",
@@ -1533,7 +1562,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 1
+      "modernReferenceCount": 1,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "sanmin-108-chinese-1",
@@ -1999,7 +2029,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 3
+      "modernReferenceCount": 3,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "sanmin-108-chinese-4",
@@ -2289,7 +2320,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 1
+      "modernReferenceCount": 1,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -2325,7 +2357,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 3
+      "modernReferenceCount": 3,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -3136,7 +3169,8 @@
         }
       ],
       "status": "missing-word-data",
-      "modernReferenceCount": 1
+      "modernReferenceCount": 1,
+      "modernRuntimeEnabled": true
     },
     {
       "bookId": "nani-108-chinese-2",

@@ -287,3 +287,21 @@ test('batch 27 source-bound classical selections and modern poetry remain scoped
 test('batch 28 verified word mappings and batch classical meanings preserve exact lesson scope',()=>{const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),P=require('../focused-language-evidence.cjs');for(const word of ["陟","奩","宛然","悒悒","麈尾","筵席","不暇","曲筆","更籌","玉漏"]){const e=D.lessonLexicon.entries.find(x=>x.word===word);assert.ok(e.quote.includes(word)&&e.textCheckedAt);const rows=D.lessonLexicon.rows.filter(r=>r.wordIds.includes(word));assert.ok(rows.length);for(const r of rows){assert.ok(e.workTitles.includes(P.lookup({subject:'國文',...r}).title));const s=E.lookup({subject:'國文',...r,selected:['字詞訓詁與句法'],preferLessonWords:true});assert.ok(s.eligible.pronunciation);assert.ok(E.project(s,'chinese-pronunciation').dictionary.some(w=>w.word===word));}}for(const id of ["xiang-sanwu","xiang-yi","drunk-yiwen","chushi-cheng","chushi-qin","chushi-yuan","red-xing","lake-dao","candle-yin","guest-ke","unity-ji2","hong-yi","laoshan-kan","laoshan-yin","lugang-you","lugang-fu","yueyang-ju","left-er","left-geng","fisher-ju","reed-zu","feng-ze","feng-shi","feng-shuo","boat-huan","mountain-he"]){const x=D.lexicalStudy.classicalSenses.find(s=>s.id===id);assert.ok(x&&x.quote.includes(x.word)&&new Set([x.meaning,...x.wrong]).size===4);assert.ok(D.rows.some(r=>{const w=P.lookup({subject:'國文',...r});return w&&x.workTitles.includes(w.title)&&w.excerpts.includes(x.quote);}));}});
 
 test('batch 28 second pass adds Taiwanese prose without assuming publisher versions',()=>{const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),P=require('../focused-language-evidence.cjs');for(const word of ["糴","悵惘","戕"]){const w=D.lessonLexicon.entries.find(x=>x.word===word);assert.ok(w&&w.quote.includes(word));for(const r of D.lessonLexicon.rows.filter(r=>r.wordIds.includes(word))){assert.equal(r.publisherNotesVerified,false);assert.ok(w.workTitles.includes(P.lookup({subject:'國文',...r}).title));const s=E.lookup({subject:'國文',...r,selected:['字詞訓詁與句法'],preferLessonWords:true});assert.ok(E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word));}}});
+
+test('all 244 units have public supplementary reading and runtime pools include scoped modern and general vocabulary',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs');
+ const seen=new Set(),general=new Set(),direct=new Set(),modernSeen=new Set();
+ for(const r of D.rows){
+  const s=E.lookup({subject:'國文',...r,selected:['主題思想與情境應用','字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});
+  const reading=E.project(s,'chinese-extension');assert.ok(reading.additionalArticles.some(a=>a.kind==='public-domain-supplement'),r.unit);
+  for(const id of [r.articleId,...r.additionalArticleIds])seen.add(id);
+  const sound=E.project(s,'chinese-pronunciation').dictionary,shape=E.project(s,'chinese-character-form').dictionary;
+  for(const w of [...sound,...shape]){if(w.evidenceTier)direct.add(w.word);else if(w.referenceKind)modernSeen.add(w.word);else general.add(w.word);}
+  for(const w of sound.filter(w=>w.referenceKind)){const all=['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x);const v={q:'課文相關詞彙 '+w.title+'：「'+w.word+'」的「'+w.char+'」怎麼讀？',correct:w.sound,wrong:w.soundDistractors||all.filter(x=>x!==w.sound),question_form:'chinese-pronunciation'};assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'');assert.ok(E.candidateIssue({...v,q:v.q.replace('課文相關詞彙','公版原作')},{chineseSupplement:s},'chinese-pronunciation'));}
+ }
+ assert.equal(seen.size,Object.keys(D.articles).length);
+ assert.equal(direct.size,D.lessonLexicon.entries.length);
+ assert.equal(general.size,Object.keys(D.dictionary).length);
+ assert.equal(modernSeen.size,4);
+ for(const ref of D.lessonLexicon.publisherScopedReferences){const s=E.lookup({subject:'國文',...ref,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});const words=E.project(s,'chinese-pronunciation').dictionary;for(const id of ref.reusableExistingWordIds)assert.ok(words.some(w=>w.word===id));}
+});

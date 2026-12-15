@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v17",
+  "revision": "senior-chinese-supplement-v18",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -2886,6 +2886,71 @@
       "sourceCheckedAt": "2026-12-15",
       "variantNote": "公版摘段，非出版社節選。",
       "lexicon": []
+    },
+    "pd-mulan-scene": {
+      "id": "pd-mulan-scene",
+      "title": "木蘭詩（節錄）",
+      "author": "佚名",
+      "genre": "樂府敘事詩",
+      "text": "唧唧復唧唧，木蘭當戶織。不聞機杼聲，惟聞女嘆息。問女何所思？問女何所憶？女亦無所思，女亦無所憶。昨夜見軍帖，可汗大點兵。軍書十二卷，卷卷有爺名。阿爺無大兒，木蘭無長兄。願為市鞍馬，從此替爺征。",
+      "source": "https://zh.wikisource.org/w/index.php?title=木蘭詩&oldid=7912121",
+      "connection": "對話、人物抉擇、敘事及性別角色；只依摘段作答",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版底本短摘段，標點整理；不以底本異文判錯。",
+      "lexicon": []
+    },
+    "pd-kouji": {
+      "id": "pd-kouji",
+      "title": "口技（首段節錄）",
+      "author": "林嗣環",
+      "genre": "記敘散文",
+      "text": "京中有善口技者。會賓客大宴，於廳事之東北角，施八尺屏障，口技人坐屏障中，一桌、一椅、一扇、一撫尺而已。眾賓團坐。少頃，但聞屏障中撫尺一下，滿坐寂然，無敢嘩者。",
+      "source": "https://zh.wikisource.org/w/index.php?title=口技&oldid=2609475",
+      "connection": "表演場景、器物鋪陳、聲音與觀眾反應；不考未提供情節",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版底本短摘段，標點整理；不以底本異文判錯。",
+      "lexicon": []
+    },
+    "pd-mengzi-care": {
+      "id": "pd-mengzi-care",
+      "title": "孟子・梁惠王上（節錄）",
+      "author": "孟子及其弟子（傳統歸屬）",
+      "genre": "論說散文",
+      "text": "老吾老，以及人之老；幼吾幼，以及人之幼；天下可運於掌。",
+      "source": "https://zh.wikisource.org/zh-hant/孟子/梁惠王上",
+      "connection": "推己及人、對偶、照護倫理；非照護醫療知識",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版底本短摘段，標點整理；不以底本異文判錯。",
+      "lexicon": []
+    },
+    "pd-hanfei-med": {
+      "id": "pd-hanfei-med",
+      "title": "韓非子・喻老（節錄）",
+      "author": "韓非",
+      "genre": "寓言論說",
+      "text": "扁鵲見蔡桓公，立有間，扁鵲曰：「君有疾在腠理，不治將恐深。」",
+      "source": "https://zh.wikisource.org/zh-hant/韓非子/喻老",
+      "connection": "對話、醫病溝通與敘事伏筆；古代敘事非現代醫療建議",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版底本短摘段，標點整理；不以底本異文判錯。",
+      "lexicon": []
+    },
+    "pd-liezi-myth": {
+      "id": "pd-liezi-myth",
+      "title": "列子・湯問（女媧與共工，節錄）",
+      "author": "列禦寇（傳統題署）",
+      "genre": "神話散文",
+      "text": "物有不足，故昔者女媧氏練五色石以補其闕，斷鼇之足以立四極。其後共工氏與顓頊爭爲帝，怒而觸不周之山，折天柱，絕地維，故天傾西北，日月辰星就焉；地不滿東南，故百川水潦歸焉。",
+      "source": "https://zh.wikisource.org/zh-hant/列子/湯問篇",
+      "connection": "神話敘事、自然現象的想像解釋；非科學史實",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版底本短摘段，標點整理；不以底本異文判錯。",
+      "lexicon": []
     }
   },
   "dictionary": {
@@ -3406,7 +3471,8 @@
         "籌劃"
       ],
       "additionalArticleIds": [
-        "alt-ballad"
+        "alt-ballad",
+        "pd-mulan-scene"
       ]
     },
     {
@@ -3505,7 +3571,9 @@
         "隔閡"
       ],
       "additionalArticleIds": [
-        "alt-marginal"
+        "alt-marginal",
+        "pd-horse",
+        "pd-jiasheng"
       ]
     },
     {
@@ -3807,7 +3875,9 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "alt-care"
+        "alt-care",
+        "pd-mengzi-care",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -3899,7 +3969,9 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-magic"
+        "alt-magic",
+        "pd-liezi-myth",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -3914,7 +3986,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-opera"
+        "alt-opera",
+        "pd-kouji",
+        "pd-reunion"
       ]
     },
     {
@@ -3946,7 +4020,9 @@
         "澄清"
       ],
       "additionalArticleIds": [
-        "alt-medicine"
+        "alt-medicine",
+        "pd-hanfei-med",
+        "pd-lunyu-doubt"
       ]
     },
     {
@@ -4016,7 +4092,9 @@
         "躊躇"
       ],
       "additionalArticleIds": [
-        "alt-ai"
+        "alt-ai",
+        "pd-dao-self-knowledge",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -4162,7 +4240,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-curve"
+        "alt-curve",
+        "pd-kouji",
+        "pd-frontier-flute"
       ]
     },
     {
@@ -4455,7 +4535,8 @@
         "抉擇"
       ],
       "additionalArticleIds": [
-        "alt-myth"
+        "alt-myth",
+        "pd-liezi-myth"
       ]
     },
     {
@@ -4630,7 +4711,9 @@
       ],
       "additionalArticleIds": [
         "alt-identity",
-        "alt-gender"
+        "alt-gender",
+        "pd-mulan-scene",
+        "pd-different-skills"
       ]
     },
     {
@@ -4644,7 +4727,9 @@
       ],
       "additionalArticleIds": [
         "alt-identity",
-        "alt-gender"
+        "alt-gender",
+        "pd-mulan-scene",
+        "pd-different-skills"
       ]
     },
     {
@@ -4672,7 +4757,8 @@
         "籌劃"
       ],
       "additionalArticleIds": [
-        "alt-ballad"
+        "alt-ballad",
+        "pd-mulan-scene"
       ]
     },
     {
@@ -5258,7 +5344,8 @@
         "籌劃"
       ],
       "additionalArticleIds": [
-        "alt-ballad"
+        "alt-ballad",
+        "pd-mulan-scene"
       ]
     },
     {
@@ -5354,7 +5441,9 @@
         "隔閡"
       ],
       "additionalArticleIds": [
-        "alt-marginal"
+        "alt-marginal",
+        "pd-horse",
+        "pd-jiasheng"
       ]
     },
     {
@@ -5478,7 +5567,9 @@
       ],
       "additionalArticleIds": [
         "alt-media",
-        "alt-secret"
+        "alt-secret",
+        "pd-lunyu-doubt",
+        "pd-lunyu-knowledge"
       ]
     },
     {
@@ -5627,7 +5718,9 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-magic"
+        "alt-magic",
+        "pd-liezi-myth",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -5803,7 +5896,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-opera"
+        "alt-opera",
+        "pd-kouji",
+        "pd-reunion"
       ]
     },
     {
@@ -6167,7 +6262,8 @@
         "籌劃"
       ],
       "additionalArticleIds": [
-        "alt-ballad"
+        "alt-ballad",
+        "pd-mulan-scene"
       ]
     },
     {
@@ -6180,7 +6276,9 @@
         "隔閡"
       ],
       "additionalArticleIds": [
-        "alt-marginal"
+        "alt-marginal",
+        "pd-horse",
+        "pd-jiasheng"
       ]
     },
     {
@@ -6565,7 +6663,9 @@
       ],
       "additionalArticleIds": [
         "alt-ecology",
-        "alt-light"
+        "alt-light",
+        "pd-deer",
+        "pd-spring-rain"
       ]
     },
     {
@@ -6613,7 +6713,9 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-magic"
+        "alt-magic",
+        "pd-liezi-myth",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -6691,7 +6793,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-opera"
+        "alt-opera",
+        "pd-kouji",
+        "pd-reunion"
       ]
     },
     {
@@ -6707,7 +6811,9 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "alt-care"
+        "alt-care",
+        "pd-mengzi-care",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -7376,7 +7482,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-opera"
+        "alt-opera",
+        "pd-kouji",
+        "pd-reunion"
       ]
     },
     {
@@ -7391,7 +7499,9 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-magic"
+        "alt-magic",
+        "pd-liezi-myth",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -7454,7 +7564,8 @@
         "籌劃"
       ],
       "additionalArticleIds": [
-        "alt-ballad"
+        "alt-ballad",
+        "pd-mulan-scene"
       ]
     },
     {
@@ -7486,7 +7597,9 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-magic"
+        "alt-magic",
+        "pd-liezi-myth",
+        "pd-lunyu-study-think"
       ]
     },
     {
@@ -7720,7 +7833,9 @@
         "隔閡"
       ],
       "additionalArticleIds": [
-        "alt-marginal"
+        "alt-marginal",
+        "pd-horse",
+        "pd-jiasheng"
       ]
     },
     {
@@ -7871,7 +7986,9 @@
         "隔閡"
       ],
       "additionalArticleIds": [
-        "alt-marginal"
+        "alt-marginal",
+        "pd-horse",
+        "pd-jiasheng"
       ]
     },
     {
@@ -7909,7 +8026,9 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "alt-curve"
+        "alt-curve",
+        "pd-kouji",
+        "pd-frontier-flute"
       ]
     },
     {
@@ -9518,7 +9637,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v10",
+    "revision": "lesson-lexicon-v11",
     "entries": [
       {
         "word": "阡陌",
@@ -14269,28 +14388,48 @@
         "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
         "sourceBasis": "rights-holder-published-preview",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "乖僻",
             "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
             "meaning": "性情古怪不合群",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
-            "context": "作者反省自己的個性"
+            "context": "作者反省自己的個性",
+            "char": "僻",
+            "sound": "ㄆㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           },
           {
             "word": "堆砌",
             "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
             "meaning": "不自然地累加文字",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
-            "context": "作者回顧偏重華麗辭藻的寫作方式"
+            "context": "作者回顧偏重華麗辭藻的寫作方式",
+            "char": "砌",
+            "sound": "ㄑㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary",
+            "soundDistractors": [
+              "ㄑㄧㄝˋ",
+              "ㄑㄧ",
+              "ㄑㄧˊ"
+            ]
           },
           {
             "word": "暌",
             "zhuyin": "ㄎㄨㄟˊ",
             "meaning": "分離",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
-            "context": "作者描述長期分開的親人"
+            "context": "作者描述長期分開的親人",
+            "char": "暌",
+            "sound": "ㄎㄨㄟˊ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14302,28 +14441,48 @@
         "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
         "sourceBasis": "rights-holder-published-preview",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "乖僻",
             "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
             "meaning": "性情古怪不合群",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
-            "context": "作者反省自己的個性"
+            "context": "作者反省自己的個性",
+            "char": "僻",
+            "sound": "ㄆㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           },
           {
             "word": "堆砌",
             "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
             "meaning": "不自然地累加文字",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
-            "context": "作者回顧偏重華麗辭藻的寫作方式"
+            "context": "作者回顧偏重華麗辭藻的寫作方式",
+            "char": "砌",
+            "sound": "ㄑㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary",
+            "soundDistractors": [
+              "ㄑㄧㄝˋ",
+              "ㄑㄧ",
+              "ㄑㄧˊ"
+            ]
           },
           {
             "word": "暌",
             "zhuyin": "ㄎㄨㄟˊ",
             "meaning": "分離",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
-            "context": "作者描述長期分開的親人"
+            "context": "作者描述長期分開的親人",
+            "char": "暌",
+            "sound": "ㄎㄨㄟˊ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14335,28 +14494,48 @@
         "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
         "sourceBasis": "rights-holder-published-preview",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "乖僻",
             "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
             "meaning": "性情古怪不合群",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
-            "context": "作者反省自己的個性"
+            "context": "作者反省自己的個性",
+            "char": "僻",
+            "sound": "ㄆㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           },
           {
             "word": "堆砌",
             "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
             "meaning": "不自然地累加文字",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
-            "context": "作者回顧偏重華麗辭藻的寫作方式"
+            "context": "作者回顧偏重華麗辭藻的寫作方式",
+            "char": "砌",
+            "sound": "ㄑㄧˋ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary",
+            "soundDistractors": [
+              "ㄑㄧㄝˋ",
+              "ㄑㄧ",
+              "ㄑㄧˊ"
+            ]
           },
           {
             "word": "暌",
             "zhuyin": "ㄎㄨㄟˊ",
             "meaning": "分離",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
-            "context": "作者描述長期分開的親人"
+            "context": "作者描述長期分開的親人",
+            "char": "暌",
+            "sound": "ㄎㄨㄟˊ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14368,14 +14547,19 @@
         "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
         "sourceBasis": "public-exam-quotation-republished",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "稀疏",
             "zhuyin": "ㄒㄧ ㄕㄨ",
             "meaning": "稀少疏落",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
-            "context": "描寫母親的頭髮"
+            "context": "描寫母親的頭髮",
+            "char": "疏",
+            "sound": "ㄕㄨ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14387,14 +14571,19 @@
         "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
         "sourceBasis": "public-exam-quotation-republished",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "稀疏",
             "zhuyin": "ㄒㄧ ㄕㄨ",
             "meaning": "稀少疏落",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
-            "context": "描寫母親的頭髮"
+            "context": "描寫母親的頭髮",
+            "char": "疏",
+            "sound": "ㄕㄨ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14406,14 +14595,19 @@
         "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
         "sourceBasis": "public-exam-quotation-republished",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "稀疏",
             "zhuyin": "ㄒㄧ ㄕㄨ",
             "meaning": "稀少疏落",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
-            "context": "描寫母親的頭髮"
+            "context": "描寫母親的頭髮",
+            "char": "疏",
+            "sound": "ㄕㄨ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       },
@@ -14425,17 +14619,36 @@
         "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
         "sourceBasis": "public-exam-quotation-republished",
         "publisherNotesVerified": false,
-        "runtimeEnabled": false,
+        "runtimeEnabled": true,
         "words": [
           {
             "word": "稀疏",
             "zhuyin": "ㄒㄧ ㄕㄨ",
             "meaning": "稀少疏落",
             "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
-            "context": "描寫母親的頭髮"
+            "context": "描寫母親的頭髮",
+            "char": "疏",
+            "sound": "ㄕㄨ",
+            "pronunciationEligible": true,
+            "shapeDistractors": [],
+            "referenceKind": "modern-lesson-vocabulary"
           }
         ]
       }
     ]
+  },
+  "publicSupplementMappingNotes": {
+    "ballad": "樂府敘事與人物對話",
+    "marginal": "人才評價與被忽視處境的比較，不把作品人物等同",
+    "care": "推己及人及家庭倫理",
+    "magic": "神話想像、寓言閱讀與學習反思",
+    "opera": "表演場景及藝人今昔",
+    "medicine": "古代醫病對話及謹慎判斷，不作醫療建議",
+    "ai": "自我認知與獨立思考，不考古人科技知識",
+    "curve": "聲音、表演與節奏，並非將唐詩或散文稱為曲",
+    "myth": "神話如何以想像解釋自然",
+    "gender": "人物抉擇、性別角色及不同能力",
+    "secret": "資訊不足時的判斷與認知界限",
+    "light": "光線、視角、觀察現象，不考發光生物機制"
   }
 }

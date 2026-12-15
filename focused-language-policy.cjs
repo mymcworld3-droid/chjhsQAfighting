@@ -32,7 +32,7 @@ function describe(scope,Catalog){
   const classicalContext=PublicEvidence.lookupContext({subject,level:scope.level,bookId:book.bookId,unit:unit.unit});
   const englishEvidence=EnglishEvidence.lookup({subject,level:scope.level,bookId:book.bookId,unit:unit.unit,selected});
   const originalTheme=OriginalTheme.lookup({subject,level:scope.level,bookId:book.bookId,unit:unit.unit,selected});
-  const chineseSupplement=ChineseSupplement.lookup({subject,level:scope.level,bookId:book.bookId,unit:unit.unit,selected,preferLessonWords:true});
+  const chineseSupplement=ChineseSupplement.lookup({subject,level:scope.level,bookId:book.bookId,unit:unit.unit,selected,preferLessonWords:true,includeAllWords:true});
   return {subject,basis:'catalog-outline',...(chineseSupplement?{chineseSupplement}:{}),...(originalTheme?{originalTheme}:{}),bookId:book.bookId,edition:book.edition,lesson:unit.unit,...(evidence?{publicOriginal:evidence}:{}),...(englishEvidence?{englishEvidence}:{}),...(classicalContext?{classicalContext}:{}),
     selected:selected.map(name=>{const c=unit.concepts?.find(x=>x.name===name);return {name,allowed:(c?.allowedContent||[]).slice(0,8),excluded:(c?.excludedContent||[]).slice(0,8)};}),
     balanced:subject==='英文'&&lessonLike&&hasLessonPoint};
@@ -83,7 +83,8 @@ function instruction(context,track=''){
   if(context.englishEvidence){base.push('englishEvidence 是同冊同課名公開學習資源核對的部分常用字詞與教師句型參考，不是完整或最新版出版社詞表；originalPractice 是自編練習方向。不可引用來源例句、課文或現代講義。僅在指定主要觀念及細項相符時使用。若本次為課程相關字彙練習且 words/phrases 可用，優先以其中至少一個實質考點設計新語境；文法練習僅以 grammar 欄已提供的教師參考句型作為分課參考（若 verificationMethod 為公開搜尋索引交叉佐證，不能宣稱已直接讀取教師講義或核實出版社指定文法；originalPractice 是自編例句與解析），不將詞彙延伸方向冒稱指定文法。未列字詞不得聲稱是已核對課本單字。');}
   if(context.originalTheme&&track!=='lesson-outline')base.push('originalTheme 是依課名自編的應用字詞與文法方向，只在已選細項相符時使用；不是指定詞表或句型，不能視為教材核實證據。');
   if(context.subject==='國文'&&ChineseSupplement.guide(track))base.push(ChineseSupplement.guide(track));
-  if(supplement?.dictionary?.some(w=>w.evidenceTier==='public-original-excerpt'))base.push('本題優先使用指定課文的公版原作摘句字詞，而非主題延伸。若字詞資料的 quote 不在 publicOriginal.excerpts，仍可引用該字詞資料中經另行核對的 quote，不得延伸引用未提供的段落。題幹須標明「公版原作」及 title；字音完整引用 quote 並標示考查字，字形只以單一空格替代 quote 中的 word，保留其餘文字及標點。不得宣稱是已核實的出版社原句或注釋。');
+  if(supplement?.dictionary?.some(w=>w.evidenceTier==='public-original-excerpt'))base.push('本題可選指定課文公版原句、課文相關詞彙或已綁定的主題延伸詞，優先考近期未使用的詞。若字詞資料的 quote 不在 publicOriginal.excerpts，仍可引用該字詞資料中經另行核對的 quote，不得延伸引用未提供的段落。若選擇 evidenceTier 為 public-original-excerpt 的詞，題幹須標明「公版原作」及 title；字音完整引用 quote 並標示考查字，字形只以單一空格替代 quote 中的 word，保留其餘文字及標點。不得宣稱是已核實的出版社原句或注釋。');
+  if(supplement?.dictionary?.some(w=>w.referenceKind==='modern-lesson-vocabulary'))base.push('現代文 referenceKind 詞條僅可用自編語境，標示「課文相關詞彙」與 title，不得引用或重建課文原句，不得標示公版原作。考查字音依 sound 及指定干擾音。');
   if(track==='chinese-core'&&context.chineseLexical)base.push(ChineseLexical.instruction(context.chineseLexical));
   if(track==='lesson-outline')base.push('本題為課程索引相關練習：正解須實質考查上述已明示的課程主題、字彙搭配、片語或句型考點；不能只在題幹貼課名、加入不相關主題背景或宣稱未核實的教材詞表。仍保留指定主要觀念與選定範圍。');
   if(track==='application')base.push('本題為範圍內語言遷移練習：以新的自然語境、詞義辨析、文法或應用測驗指定學習目的，不依賴未提供課文原文或指定詞表；不是超出選定細項的自由出題。');
