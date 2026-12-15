@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v24",
+  "revision": "senior-chinese-supplement-v25",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -6995,6 +6995,576 @@
       "pronunciationEligible": true,
       "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "咽喉": {
+      "word": "咽喉",
+      "char": "咽",
+      "sound": "ㄧㄢ",
+      "zhuyin": "ㄧㄢ ㄏㄡˊ",
+      "meaning": "口鼻後方連接呼吸及吞嚥通道的部位，亦比喻重要關口",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41586",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "嗚咽",
+      "soundDistractors": [
+        "ㄧㄝˋ",
+        "ㄧㄢˋ",
+        "ㄧㄝˊ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "嗚咽": {
+      "word": "嗚咽",
+      "char": "咽",
+      "sound": "ㄧㄝˋ",
+      "zhuyin": "ㄨ ㄧㄝˋ",
+      "meaning": "低聲哭泣，亦形容低沉悲涼的聲音",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42670",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "咽喉",
+      "soundDistractors": [
+        "ㄧㄢ",
+        "ㄧㄢˋ",
+        "ㄧㄝˊ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "冠軍": {
+      "word": "冠軍",
+      "char": "冠",
+      "sound": "ㄍㄨㄢˋ",
+      "zhuyin": "ㄍㄨㄢˋ ㄐㄩㄣ",
+      "meaning": "競賽中獲得第一名者",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17440",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "衣冠塚",
+      "soundDistractors": [
+        "ㄍㄨㄢ",
+        "ㄍㄨㄢˊ",
+        "ㄍㄨㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "衣冠塚": {
+      "word": "衣冠塚",
+      "char": "冠",
+      "sound": "ㄍㄨㄢ",
+      "zhuyin": "ㄧ ㄍㄨㄢ ㄓㄨㄥˇ",
+      "meaning": "以死者的衣帽等物品代替遺體安葬的墳墓",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=40250",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "冠軍",
+      "soundDistractors": [
+        "ㄍㄨㄢˊ",
+        "ㄍㄨㄢˇ",
+        "ㄍㄨㄢˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "漂浮": {
+      "word": "漂浮",
+      "char": "漂",
+      "sound": "ㄆㄧㄠ",
+      "zhuyin": "ㄆㄧㄠ ㄈㄨˊ",
+      "meaning": "浮在液面或空中而未沉落",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3080",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "漂白",
+      "soundDistractors": [
+        "ㄆㄧㄠˊ",
+        "ㄆㄧㄠˇ",
+        "ㄆㄧㄠˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "漂白": {
+      "word": "漂白",
+      "char": "漂",
+      "sound": "ㄆㄧㄠˇ",
+      "zhuyin": "ㄆㄧㄠˇ ㄅㄞˊ",
+      "meaning": "去除物品原有的色澤使其變白",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3108",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "漂浮",
+      "soundDistractors": [
+        "ㄆㄧㄠ",
+        "ㄆㄧㄠˊ",
+        "ㄆㄧㄠˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勉勵": {
+      "word": "勉勵",
+      "char": "勵",
+      "sound": "ㄌㄧˋ",
+      "zhuyin": "ㄇㄧㄢˇ ㄌㄧˋ",
+      "meaning": "鼓舞他人努力向前",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4638",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勸勉": {
+      "word": "勸勉",
+      "char": "勉",
+      "sound": "ㄇㄧㄢˇ",
+      "zhuyin": "ㄑㄩㄢˋ ㄇㄧㄢˇ",
+      "meaning": "以言語鼓舞並勸導他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26139",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勉強": {
+      "word": "勉強",
+      "char": "強",
+      "sound": "ㄑㄧㄤˇ",
+      "zhuyin": "ㄇㄧㄢˇ ㄑㄧㄤˇ",
+      "meaning": "在意願或能力不足的情況下仍做某事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4639",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "提拔": {
+      "word": "提拔",
+      "char": "拔",
+      "sound": "ㄅㄚˊ",
+      "zhuyin": "ㄊㄧˊ ㄅㄚˊ",
+      "meaning": "選用人才並提升其職位",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10702",
+      "shapeDistractors": [
+        "提跋",
+        "提鈸",
+        "提茇"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "提攜": {
+      "word": "提攜",
+      "char": "攜",
+      "sound": "ㄒㄧㄝˊ",
+      "zhuyin": "ㄊㄧˊ ㄒㄧㄝˊ",
+      "meaning": "扶助後進或帶領他人成長",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10729",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懇切": {
+      "word": "懇切",
+      "char": "懇",
+      "sound": "ㄎㄣˇ",
+      "zhuyin": "ㄎㄣˇ ㄑㄧㄝˋ",
+      "meaning": "態度真摯且十分熱切",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18484",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "誠懇": {
+      "word": "誠懇",
+      "char": "懇",
+      "sound": "ㄎㄣˇ",
+      "zhuyin": "ㄔㄥˊ ㄎㄣˇ",
+      "meaning": "以真心對待他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32357",
+      "shapeDistractors": [
+        "誠墾",
+        "誠啃",
+        "誠齦"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "誠信": {
+      "word": "誠信",
+      "char": "誠",
+      "sound": "ㄔㄥˊ",
+      "zhuyin": "ㄔㄥˊ ㄒㄧㄣˋ",
+      "meaning": "真實不欺並遵守信用",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32362",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "慷慨": {
+      "word": "慷慨",
+      "char": "慨",
+      "sound": "ㄎㄞˇ",
+      "zhuyin": "ㄎㄤ ㄎㄞˇ",
+      "meaning": "出手大方，或情感激昂",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18499",
+      "shapeDistractors": [
+        "慷概",
+        "慷溉",
+        "慷暨"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "吝嗇": {
+      "word": "吝嗇",
+      "char": "嗇",
+      "sound": "ㄙㄜˋ",
+      "zhuyin": "ㄌㄧㄣˋ ㄙㄜˋ",
+      "meaning": "捨不得付出財物或資源",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=14927",
+      "shapeDistractors": [
+        "吝穡",
+        "吝檣",
+        "吝薔"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "饋贈": {
+      "word": "饋贈",
+      "char": "饋",
+      "sound": "ㄎㄨㄟˋ",
+      "zhuyin": "ㄎㄨㄟˋ ㄗㄥˋ",
+      "meaning": "將禮物送給他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18772",
+      "shapeDistractors": [
+        "潰贈",
+        "簣贈",
+        "憒贈"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "謙遜": {
+      "word": "謙遜",
+      "char": "遜",
+      "sound": "ㄒㄩㄣˋ",
+      "zhuyin": "ㄑㄧㄢ ㄒㄩㄣˋ",
+      "meaning": "不自誇而以低調態度與人相處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25154",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "謙卑": {
+      "word": "謙卑",
+      "char": "卑",
+      "sound": "ㄅㄟ",
+      "zhuyin": "ㄑㄧㄢ ㄅㄟ",
+      "meaning": "不自居高位，願以低姿態待人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25150",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "恭敬": {
+      "word": "恭敬",
+      "char": "恭",
+      "sound": "ㄍㄨㄥ",
+      "zhuyin": "ㄍㄨㄥ ㄐㄧㄥˋ",
+      "meaning": "以尊重而有禮的態度對待他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17859",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "虔誠": {
+      "word": "虔誠",
+      "char": "虔",
+      "sound": "ㄑㄧㄢˊ",
+      "zhuyin": "ㄑㄧㄢˊ ㄔㄥˊ",
+      "meaning": "對信仰或事物抱持敬重真摯的心意",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25227",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懇辭": {
+      "word": "懇辭",
+      "char": "辭",
+      "sound": "ㄘˊ",
+      "zhuyin": "ㄎㄣˇ ㄘˊ",
+      "meaning": "以真心而有禮的態度拒絕邀請或任命",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18488",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "跋扈": {
+      "word": "跋扈",
+      "char": "扈",
+      "sound": "ㄏㄨˋ",
+      "zhuyin": "ㄅㄚˊ ㄏㄨˋ",
+      "meaning": "態度專橫而不受約束",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=58",
+      "shapeDistractors": [
+        "跋戶",
+        "跋滬",
+        "跋瓠"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "驕縱": {
+      "word": "驕縱",
+      "char": "縱",
+      "sound": "ㄗㄨㄥˋ",
+      "zhuyin": "ㄐㄧㄠ ㄗㄨㄥˋ",
+      "meaning": "自高自大而任意行事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22419",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "桀驁": {
+      "word": "桀驁",
+      "char": "驁",
+      "sound": "ㄠˊ",
+      "zhuyin": "ㄐㄧㄝˊ ㄠˊ",
+      "meaning": "性情強悍而不肯受約束",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=45637",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "倨傲": {
+      "word": "倨傲",
+      "char": "倨",
+      "sound": "ㄐㄩˋ",
+      "zhuyin": "ㄐㄩˋ ㄠˋ",
+      "meaning": "態度傲慢而不尊重他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24023",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "藐視": {
+      "word": "藐視",
+      "char": "藐",
+      "sound": "ㄇㄧㄠˇ",
+      "zhuyin": "ㄇㄧㄠˇ ㄕˋ",
+      "meaning": "不把某人或事物放在眼裡",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4562",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蔑視": {
+      "word": "蔑視",
+      "char": "蔑",
+      "sound": "ㄇㄧㄝˋ",
+      "zhuyin": "ㄇㄧㄝˋ ㄕˋ",
+      "meaning": "以看不起的態度對待人事物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4531",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "輕蔑": {
+      "word": "輕蔑",
+      "char": "蔑",
+      "sound": "ㄇㄧㄝˋ",
+      "zhuyin": "ㄑㄧㄥ ㄇㄧㄝˋ",
+      "meaning": "表示瞧不起的態度",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25675",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "睥睨": {
+      "word": "睥睨",
+      "char": "睨",
+      "sound": "ㄋㄧˋ",
+      "zhuyin": "ㄆㄧˋ ㄋㄧˋ",
+      "meaning": "斜眼看人，流露輕視或不服的態度",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1321",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "漠視": {
+      "word": "漠視",
+      "char": "漠",
+      "sound": "ㄇㄛˋ",
+      "zhuyin": "ㄇㄛˋ ㄕˋ",
+      "meaning": "對某事缺少應有的關心與重視",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3741",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "恪守": {
+      "word": "恪守",
+      "char": "恪",
+      "sound": "ㄎㄜˋ",
+      "zhuyin": "ㄎㄜˋ ㄕㄡˇ",
+      "meaning": "慎重遵行既有規範或承諾",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18084",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "提防": {
+      "word": "提防",
+      "char": "提",
+      "sound": "ㄊㄧˊ",
+      "zhuyin": "ㄊㄧˊ ㄈㄤˊ",
+      "meaning": "留心防範可能的危害",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10707",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "防備": {
+      "word": "防備",
+      "char": "備",
+      "sound": "ㄅㄟˋ",
+      "zhuyin": "ㄈㄤˊ ㄅㄟˋ",
+      "meaning": "預作準備以避免危害",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5927",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "戒備": {
+      "word": "戒備",
+      "char": "戒",
+      "sound": "ㄐㄧㄝˋ",
+      "zhuyin": "ㄐㄧㄝˋ ㄅㄟˋ",
+      "meaning": "保持警覺以防突發狀況",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22247",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "警戒": {
+      "word": "警戒",
+      "char": "警",
+      "sound": "ㄐㄧㄥˇ",
+      "zhuyin": "ㄐㄧㄥˇ ㄐㄧㄝˋ",
+      "meaning": "留意危險並加以防範",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23728",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勁敵": {
+      "word": "勁敵",
+      "char": "勁",
+      "sound": "ㄐㄧㄥˋ",
+      "zhuyin": "ㄐㄧㄥˋ ㄉㄧˊ",
+      "meaning": "實力強大而難以擊敗的對手",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23753",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勁頭": {
+      "word": "勁頭",
+      "char": "勁",
+      "sound": "ㄐㄧㄥˋ",
+      "zhuyin": "ㄐㄧㄥˋ ㄊㄡˊ",
+      "meaning": "做事時的力量或精神",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23754",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "泊車": {
+      "word": "泊車",
+      "char": "泊",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄅㄛˊ ㄔㄜ",
+      "meaning": "將車輛停放在適當位置",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=167",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "湖泊": {
+      "word": "湖泊",
+      "char": "泊",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄏㄨˊ ㄅㄛˊ",
+      "meaning": "陸地上較大而有一定深度的積水區域",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19918",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "漂流": {
+      "word": "漂流",
+      "char": "漂",
+      "sound": "ㄆㄧㄠ",
+      "zhuyin": "ㄆㄧㄠ ㄌㄧㄡˊ",
+      "meaning": "隨水流移動，亦比喻居無定所",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3081",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "哽咽": {
+      "word": "哽咽",
+      "char": "哽",
+      "sound": "ㄍㄥˇ",
+      "zhuyin": "ㄍㄥˇ ㄧㄝˋ",
+      "meaning": "因情緒激動而聲音阻塞難以說話",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=16590",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -7048,7 +7618,8 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7089,7 +7660,23 @@
         "和睦",
         "附和",
         "相逢",
-        "相貌"
+        "相貌",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7194,7 +7781,23 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7288,7 +7891,15 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -7337,7 +7948,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -7448,7 +8069,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -7481,7 +8119,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -7530,7 +8170,12 @@
         "悔恨",
         "後悔",
         "校對",
-        "校園"
+        "校園",
+        "咽喉",
+        "嗚咽",
+        "冠軍",
+        "衣冠塚",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -7599,7 +8244,35 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7654,7 +8327,12 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7696,7 +8374,14 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "咽喉",
+        "嗚咽",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -7808,7 +8493,12 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -7959,7 +8649,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8116,7 +8816,25 @@
         "悔恨",
         "後悔",
         "校對",
-        "校園"
+        "校園",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8198,7 +8916,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -8242,7 +8973,23 @@
         "窮困",
         "充裕",
         "應該",
-        "應急"
+        "應急",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -8329,7 +9076,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8396,7 +9153,25 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -8473,7 +9248,19 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "冠軍",
+        "衣冠塚",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -8568,7 +9355,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8610,7 +9413,15 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "咽喉",
+        "嗚咽",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -8650,7 +9461,10 @@
         "蜿蜒",
         "崎嶇",
         "相逢",
-        "相貌"
+        "相貌",
+        "咽喉",
+        "嗚咽",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8887,7 +9701,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8943,7 +9767,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9012,7 +9842,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -9114,7 +9946,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -9175,7 +10009,18 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -9280,7 +10125,15 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "咽喉",
+        "嗚咽",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -9324,7 +10177,10 @@
         "窮困",
         "充裕",
         "折騰",
-        "折扣"
+        "折扣",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -9433,7 +10289,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -9509,7 +10381,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9540,7 +10425,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -9578,7 +10465,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "咽喉",
+        "嗚咽"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -9601,7 +10490,23 @@
         "和睦",
         "附和",
         "相逢",
-        "相貌"
+        "相貌",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -9706,7 +10611,23 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9747,7 +10668,33 @@
         "相逢",
         "相貌",
         "結巴",
-        "結束"
+        "結束",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -9817,7 +10764,10 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9860,7 +10810,10 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10035,7 +10988,10 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "咽喉",
+        "嗚咽",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -10070,7 +11026,15 @@
         "背叛",
         "倒立",
         "跌倒",
-        "寒噤"
+        "寒噤",
+        "冠軍",
+        "衣冠塚",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -10138,7 +11102,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10176,7 +11157,8 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -10210,7 +11192,33 @@
         "相逢",
         "相貌",
         "結巴",
-        "結束"
+        "結束",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -10455,7 +11463,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -10531,7 +11555,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -10841,7 +11878,25 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -10884,7 +11939,10 @@
         "窮困",
         "充裕",
         "折騰",
-        "折扣"
+        "折扣",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -10921,7 +11979,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -11031,7 +12091,10 @@
         "蜿蜒",
         "崎嶇",
         "相逢",
-        "相貌"
+        "相貌",
+        "咽喉",
+        "嗚咽",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11121,7 +12184,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11174,7 +12247,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -11234,7 +12317,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11386,7 +12475,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -11438,7 +12543,17 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11488,7 +12603,17 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -11521,7 +12646,12 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -11648,7 +12778,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -11812,7 +12952,8 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -11915,7 +13056,23 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -12066,7 +13223,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -12119,7 +13293,12 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12195,7 +13374,25 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -12231,7 +13428,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -12432,7 +13631,35 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12578,7 +13805,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12725,7 +13965,12 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -12835,7 +14080,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12965,7 +14216,18 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -13127,7 +14389,14 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "咽喉",
+        "嗚咽",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -13252,7 +14521,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13296,7 +14575,10 @@
         "窮困",
         "充裕",
         "折騰",
-        "折扣"
+        "折扣",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -13362,7 +14644,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -13546,7 +14830,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13702,7 +14996,25 @@
         "悔恨",
         "後悔",
         "校對",
-        "校園"
+        "校園",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -13757,7 +15069,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -13800,7 +15128,18 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -13857,7 +15196,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13913,7 +15258,13 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -13953,7 +15304,10 @@
         "蜿蜒",
         "崎嶇",
         "相逢",
-        "相貌"
+        "相貌",
+        "咽喉",
+        "嗚咽",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13990,7 +15344,23 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -14030,7 +15400,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -14251,7 +15623,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -14426,7 +15814,23 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -14468,7 +15872,12 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -14499,7 +15908,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -14662,7 +16073,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -14752,7 +16180,25 @@
         "悔恨",
         "後悔",
         "校對",
-        "校園"
+        "校園",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -14830,7 +16276,35 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14906,7 +16380,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15095,7 +16575,10 @@
         "窮困",
         "充裕",
         "折騰",
-        "折扣"
+        "折扣",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -15283,7 +16766,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15421,7 +16914,18 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -15494,7 +16998,35 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15820,7 +17352,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -15895,7 +17443,23 @@
         "窮困",
         "充裕",
         "應該",
-        "應急"
+        "應急",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -15968,7 +17532,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -16238,7 +17815,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -16568,7 +18155,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16610,7 +18203,10 @@
         "蜿蜒",
         "崎嶇",
         "相逢",
-        "相貌"
+        "相貌",
+        "咽喉",
+        "嗚咽",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16745,7 +18341,15 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "咽喉",
+        "嗚咽",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -16819,7 +18423,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -16859,7 +18476,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -17030,7 +18649,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17147,7 +18776,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -17248,7 +18894,23 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -17314,7 +18976,18 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -17350,7 +19023,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -17399,7 +19074,12 @@
         "悔恨",
         "後悔",
         "校對",
-        "校園"
+        "校園",
+        "咽喉",
+        "嗚咽",
+        "冠軍",
+        "衣冠塚",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -17548,7 +19228,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17766,7 +19456,20 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "咽喉",
+        "嗚咽",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -17911,7 +19614,24 @@
         "悔恨",
         "後悔",
         "縫紉",
-        "縫隙"
+        "縫隙",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭",
+        "哽咽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -18043,7 +19763,12 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -18088,7 +19813,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -18193,7 +19934,17 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18243,7 +19994,9 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "漂浮",
+        "漂白"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -18296,7 +20049,12 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -18362,7 +20120,13 @@
         "辯證",
         "申辯",
         "徵求",
-        "酌情"
+        "酌情",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18410,7 +20174,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -18452,7 +20232,18 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -18499,7 +20290,23 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -18539,7 +20346,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -18994,7 +20803,25 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "冠軍",
+        "衣冠塚",
+        "勉勵",
+        "勸勉",
+        "勉強",
+        "提拔",
+        "提攜",
+        "懇切",
+        "誠懇",
+        "誠信",
+        "慷慨",
+        "吝嗇",
+        "饋贈",
+        "謙遜",
+        "謙卑",
+        "恭敬",
+        "虔誠",
+        "懇辭"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -19104,7 +20931,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -19150,7 +20979,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "冠軍",
+        "衣冠塚"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -19341,7 +21172,18 @@
         "記載",
         "載重",
         "扁舟",
-        "扁平"
+        "扁平",
+        "漂浮",
+        "漂白",
+        "提防",
+        "防備",
+        "戒備",
+        "警戒",
+        "勁敵",
+        "勁頭",
+        "泊車",
+        "湖泊",
+        "漂流"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -19452,7 +21294,17 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "跋扈",
+        "驕縱",
+        "桀驁",
+        "倨傲",
+        "藐視",
+        "蔑視",
+        "輕蔑",
+        "睥睨",
+        "漠視",
+        "恪守"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -19996,6 +21848,104 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=754",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official indexed entry; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "humility-and-self-regard",
+        "themes": [
+          "ethics",
+          "self",
+          "teacher",
+          "talent",
+          "philosophy",
+          "novel",
+          "portrait",
+          "culture",
+          "friend",
+          "work"
+        ],
+        "items": [
+          {
+            "word": "虛懷若谷",
+            "meaning": "謙虛而願意接受他人意見",
+            "usage": "重點是願意聽取不同意見",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=680",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "目中無人",
+            "meaning": "自視甚高而不尊重旁人",
+            "usage": "不必涉及自身才華",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-400",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "恃才傲物",
+            "meaning": "憑藉自身才華而輕視他人",
+            "usage": "須明確指出以才華作為驕傲的理由",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=896",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "妄自菲薄",
+            "meaning": "不恰當地低估自己的能力或價值",
+            "usage": "重點是心理上過度自我否定",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=208",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "commitment-and-speech",
+        "themes": [
+          "ethics",
+          "friend",
+          "family",
+          "contracts",
+          "rules",
+          "diplomacy",
+          "court",
+          "debate",
+          "truth",
+          "work"
+        ],
+        "items": [
+          {
+            "word": "一諾千金",
+            "meaning": "承諾後切實履行，不輕易失信",
+            "usage": "語境要指出守約行動",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=69",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "言而無信",
+            "meaning": "說過的話或承諾不可靠",
+            "usage": "重點是承諾未履行，不一定反覆改變說法",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=12209",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "出爾反爾",
+            "meaning": "言行前後反覆，推翻先前的說法",
+            "usage": "重點是明確改變原先說法或態度",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=107",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
+          },
+          {
+            "word": "三緘其口",
+            "meaning": "慎言或閉口不談",
+            "usage": "重點是保持沉默",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=341",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official search result matched to headword; independent educational explanation"
           }
         ]
       }

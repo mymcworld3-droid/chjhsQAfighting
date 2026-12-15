@@ -394,3 +394,21 @@ test('batch 38 thematic dictionary vocabulary, paired readings and scoped idioms
  const facet={concept:'詞義辨析',name:'成語運用'};
  for(const id of ['imitation-and-originality','attention-and-decision']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='imitation-and-originality'?'他不顧身形照搬別人的服裝搭配，反而顯得不協調，無異於____。':'他每見到一種新興才藝便放棄原先的學習目標，總是____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
 });
+
+
+test('batch 39 dictionary scope, Taiwan readings and compatible lexical choices',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ for(const [a,b] of [['提防','提拔'],['泊車','湖泊'],['勁敵','勁頭']]){assert.ok(!D.dictionary[a].contrastWord&&!D.dictionary[b].contrastWord);}
+ assert.equal(D.dictionary['提防'].sound,'ㄊㄧˊ');assert.equal(D.dictionary['湖泊'].sound,'ㄅㄛˊ');assert.equal(D.dictionary['勁頭'].sound,'ㄐㄧㄥˋ');
+ for(const word of ["咽喉","嗚咽","冠軍","衣冠塚","漂浮","漂白","勉勵","勸勉","勉強","提拔","提攜","懇切","誠懇","誠信","慷慨","吝嗇","饋贈","謙遜","謙卑","恭敬","虔誠","懇辭","跋扈","驕縱","桀驁","倨傲","藐視","蔑視","輕蔑","睥睨","漠視","恪守","提防","防備","戒備","警戒","勁敵","勁頭","泊車","湖泊","漂流","哽咽"]){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);
+  for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true}),wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),v={q:'「'+word+'」中的「'+w.char+'」怎麼讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord){assert.ok(E.candidateIssue({...v,q:v.q+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));assert.ok(E.candidateIssue({...v,correct:wrong[0],wrong:[w.sound,...wrong.slice(1)]},{chineseSupplement:s},'chinese-pronunciation'));}
+   if(w.shapeDistractors.length===3){const p={q:'請選出表示下列詞義的正確字形：'+w.meaning+'，____。',correct:word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ const facet={concept:'詞義辨析',name:'成語運用'};
+ for(const id of ['humility-and-self-regard','commitment-and-speech']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='humility-and-self-regard'?'他雖然成就非凡，卻仍謙虛聽取不同意見，真是____。':'他答應照顧朋友的家人，即使遭遇困難也確實履約，堪稱____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
+});
