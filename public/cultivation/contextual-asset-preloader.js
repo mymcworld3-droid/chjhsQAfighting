@@ -65,14 +65,14 @@
   }
   // Independent image requests are bounded; the browser cache and
   // service worker handle reuse across actual <img>/CSS usage.
-  const seen=new Map();
+  const seen=new Map(),failedAt=new Map();
   async function warmImage(src){
-    if(seen.has(src))return seen.get(src);
+    if(seen.has(src)){if(!failedAt.has(src)||Date.now()-failedAt.get(src)<30000)return seen.get(src);seen.delete(src);failedAt.delete(src);}
     if(typeof Image!=='function')return false;
     const job=new Promise(resolve=>{
       const image=new Image();let finished=false;
       const done=ok=>{if(finished)return;finished=true;clearTimeout(timeout);
-        image.onload=null;image.onerror=null;resolve(ok);};
+        image.onload=null;image.onerror=null;if(!ok)failedAt.set(src,Date.now());else failedAt.delete(src);resolve(ok);};
       const timeout=setTimeout(()=>done(false),4500);
       image.decoding='async';
       image.fetchPriority='low';

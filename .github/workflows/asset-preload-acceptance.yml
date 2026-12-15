@@ -1,11 +1,15 @@
 name: Context-only asset warmup acceptance
 on:
   push:
-    branches: [stamina-battle]
+    branches: [stamina-battle, Online]
     paths:
       - 'public/sw.js'
       - 'public/game-audio.js'
       - 'public/index.html'
+      - 'public/main-legacy.js'
+      - 'public/main.js'
+      - 'public/cultivation/home-wireframe.js'
+      - 'tests/home-first-frame-preload.test.cjs'
       - 'public/cultivation/startup-resource-preloader.js'
       - 'public/cultivation/contextual-asset-preloader.js'
       - 'public/cultivation/tactical-combat.js'
@@ -33,4 +37,4 @@ jobs:
       - name: Check static asset hash manifest
         run: node scripts/build-module-versions.cjs --check
       - name: Confirm only needed startup, page, skill and scene assets warm
-        run: node --test tests/local-module-cache.test.cjs tests/startup-resource-preloader.test.cjs tests/contextual-image-preloader.test.cjs tests/game-audio.test.cjs
+        run: node --test tests/local-module-cache.test.cjs tests/startup-resource-preloader.test.cjs tests/contextual-image-preloader.test.cjs tests/game-audio.test.cjs tests/home-first-frame-preload.test.cjs

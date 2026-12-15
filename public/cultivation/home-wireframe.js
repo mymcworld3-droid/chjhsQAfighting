@@ -88,6 +88,8 @@ function clearPreviewImage(){
 function decodeScene(url){
   const absolute='/'+url.replace(/^\//,'');
   if(window.QAHomeEntryArt?.has(absolute))return Promise.resolve();
+  const early=window.QAHomeEntryArt?.get?.(absolute);
+  if(early)return early.then(ok=>{if(!ok)throw Error('scene art unavailable');});
   // Some Safari versions can reject or stall decode() even after load.
   // An actual loaded image is usable; a bounded timeout permits fallback.
   return new Promise((resolve,reject)=>{
@@ -145,8 +147,11 @@ function renderPreviewImage(preview,fallbackOnly=false){
   return task;
 }
 window.QAPrepareHomeScene=async()=>{
+  refreshNoviceHome();
+  const portrait=refreshLobbyPortrait();
   refreshFromProgress();
-  await previewImagePending;
+  const cached=peekTowerPreview();if(cached)applyTowerPreview(cached);
+  await Promise.allSettled([previewImagePending,portrait]);
 };
 function display(preview){
   if(!preview)return;
@@ -203,21 +208,32 @@ async function syncTrialState(){
   if(currentUid()===uid&&previewAccountEpoch===accountEpoch&&visible())applyTowerPreview(data);
 }
 const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
+let portraitJob=null;
 function refreshLobbyPortrait() {
-  const portrait = $('sect-lobby-portrait');
-  if (!portrait) return;
-  const uid = currentUid(), player = window.getCurrentUserData?.();
-  const gender = uid && (!player?.uid || player.uid === uid) && player?.storyProgressV1?.gender;
-  if ((gender !== 'female' && gender !== 'male') || $('page-home')?.hasAttribute('data-home-novice')) {
-    portrait.hidden = true;
-    portrait.removeAttribute('src');
-    return;
+  const portrait=$('sect-lobby-portrait');
+  if(!portrait)return Promise.resolve(false);
+  const uid=currentUid(),player=window.getCurrentUserData?.();
+  const gender=uid&&(!player?.uid||player.uid===uid)&&player?.storyProgressV1?.gender;
+  if(!['female','male'].includes(gender)||$('page-home')?.hasAttribute('data-home-novice')){
+    portraitJob=null;portrait.hidden=true;portrait.removeAttribute('src');return Promise.resolve(false);
   }
-  if (!visible()) return;
-  const source = '/assets/home-v2/lobby/player-' + gender + '.webp?v=neutral';
-  if (portrait.getAttribute('src') === source) return;
-  portrait.hidden = true;
-  portrait.src = source;
+  const source='/assets/home-v2/lobby/player-'+gender+'.webp?v=neutral';
+  const key=uid+'|'+source;
+  if(portraitJob?.key===key)return portraitJob.promise;
+  const entry={key,promise:null};portraitJob=entry;
+  const current=()=>portraitJob===entry&&uid===currentUid()&&portrait.getAttribute('src')===source;
+  if(portrait.getAttribute('src')!==source){portrait.hidden=true;portrait.src=source;}
+  const commit=()=>{const ok=!!portrait.naturalWidth&&(!portrait.currentSrc||portrait.currentSrc.endsWith(source));if(current()&&ok)portrait.hidden=false;return current()&&ok;};
+  // The browser can already have decoded the cached image before any load
+  // event listener is installed. Do not wait for a second event.
+  if(portrait.complete&&portrait.naturalWidth){entry.promise=Promise.resolve(commit());return entry.promise;}
+  const warm=window.QAHomeEntryArt?.warmPortrait?.(player,uid);
+  entry.promise=Promise.resolve(warm).then(async()=>{
+    if(!current())return false;
+    try{await portrait.decode?.();}catch(_){}
+    return commit();
+  }).catch(()=>false);
+  return entry.promise;
 }
 function refreshRealmDecoration(){
   const slot=$('xiuxian-avatar-slot'),panel=$('xiuxian-panel'),bar=$('xiuxian-progress');
@@ -310,7 +326,8 @@ function init(){
   });
   window.addEventListener('qingyun:first-guide-progress',update);
   const portrait = $('sect-lobby-portrait');
-  portrait?.addEventListener('load', () => { portrait.hidden = !portrait.naturalWidth; });
+  portrait?.addEventListener('load',()=>{if(portrait.naturalWidth&&portrait.getAttribute('src')&&(!portrait.currentSrc||portrait.currentSrc.endsWith(portrait.getAttribute('src')))&&portraitJob?.key.startsWith(currentUid()+'|'))portrait.hidden=false;});
+  portrait?.addEventListener('error',()=>{portrait.hidden=true;portraitJob=null;});
   $('btn-home-start')?.addEventListener('click',event=>{
     if(event.currentTarget.dataset.homeTrain!=='true')return;
     event.stopImmediatePropagation();

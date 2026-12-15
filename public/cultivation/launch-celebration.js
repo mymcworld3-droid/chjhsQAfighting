@@ -155,13 +155,12 @@ const allArt = [...new Set(Object.values(ART_GROUPS).flat().map(artUrl))];
 const artLoaded = new Set(), artRunning = new Set(), artAttempts = new Map();
 const artFailed = new Set(), artRetryAt = new Map(), artPinned = new Map();
 const artCritical = new Set(ART_GROUPS.overview.slice(0,8).map(artUrl));
-let artQueue = [], artTimer = null, startupArt = false;
+let artQueue = [], artTimer = null;
 function artAllowed() {
   if (!getMainUser()?.uid || document.visibilityState === 'hidden') return false;
   const page = currentId();
   if ([CENTER,SHOP,TRIAL].includes(page)) return true;
-  if (startupArt && !window.__xiuxianFeaturesReady) return true;
-  return page === 'page-home' && (state?.phase !== 'ended' || adminAccount());
+  return page==='page-home' && (live(state)||adminAccount());
 }
 function artProgress() {
   window.dispatchEvent(new CustomEvent('xiuxian:launch-art-warmup',{detail:{
@@ -219,9 +218,10 @@ function pumpArt() {
 function queueArt(group='overview',urgent=false) {
   if(!artAllowed())return;
   const preferred=ART_GROUPS[group]||ART_GROUPS.overview;
-  const ordered=group==='shop' && window.matchMedia?.('(orientation: portrait)')?.matches
-    ? ['shop-portrait.webp',...preferred] : preferred;
-  artQueue=[...new Set([...ordered.map(artUrl),...artQueue,...allArt])]
+  const portrait=window.matchMedia?.('(orientation: portrait)')?.matches;
+  const ordered=group==='shop'?preferred.filter(file=>file!==(portrait?'shop-landscape.webp':'shop-portrait.webp')):preferred;
+  const selected=currentId()==='page-home'&&!urgent?ordered.slice(0,2):ordered;
+  artQueue=[...new Set([...selected.map(artUrl),...artQueue])]
     .filter(url=>!artLoaded.has(url)&&!artRunning.has(url)&&!artFailed.has(url));
   // Only a user intent can accelerate the existing queue; never await images
   // before navigation. Already loaded resources stay deduplicated.
@@ -1145,7 +1145,7 @@ document.addEventListener('submit',event=>{
 // Start on the real home without waiting for the status API, including admin
 // preview and a temporarily unavailable event server. Never run during login.
 const onHome = force => {
-  if(currentId()==='page-home'){queueArt('overview');void window.preloadTacticalBattle?.({ancestral:true});}
+  if(currentId()==='page-home'&&live(state))queueArt('overview');
   if(document.visibilityState==='hidden')return;
   void refresh(force).then(()=>{showBalanceOnHome();updateCollection();scheduleTitles();});
 };
@@ -1163,18 +1163,17 @@ document.addEventListener('focusin',warmOnIntent);
 document.addEventListener('pointerdown',warmOnIntent,{passive:true});
 window.addEventListener('xiuxian:user-data-ready',()=>{
   if(currentId()===WARDROBE)void openWardrobe();
-  startupArt=true;
   Promise.resolve(window.QAHomeEntryArt?.ready).then(()=>queueArt('overview'));
   onHome(false);
 });
-window.addEventListener('xiuxian:features-ready',()=>{if(getMainUser()?.uid)void window.preloadTacticalBattle?.({ancestral:true});});
+window.addEventListener('xiuxian:features-ready',()=>{if(getMainUser()?.uid&&currentId()===TRIAL)void window.preloadTacticalBattle?.({ancestral:true});});
 window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
 window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
   if(page!==CENTER)stopFestivalClock();
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
-  if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(false);}
-  if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
+  if (page==='page-home'||page==='page-gameplay') {onHome(false);}
+  if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);if(page===TRIAL)void window.preloadTacticalBattle?.({ancestral:true});}
   if (page!==WARDROBE)wardrobeSequence++;
   if (page==='page-training') updateCollection();
   scheduleTitles();

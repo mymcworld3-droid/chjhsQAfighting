@@ -1352,15 +1352,14 @@ async function enterHomeWithStartupCloudCurtain() {
     // The early head preloader has a bounded deadline. The normal startup
     // curtain covers first-screen decoding without blocking login indefinitely.
     await window.QAHomeEntryArt?.ready;
-    // Prepare the account's known scene while the home is still hidden.
-    // The compact preloaded CSS fallback remains visible if decode is slow.
-    if(window.QAPrepareHomeScene){
-        let sceneTimer;
-        try{await Promise.race([window.QAPrepareHomeScene(),new Promise(resolve=>{sceneTimer=setTimeout(resolve,1600);})]);}
-        catch(_){/* Scene art cannot prevent login. */}
-        finally{clearTimeout(sceneTimer);}
-    }
-    const entered = await playStartupCloudCurtain(() => {
+    // Warm while the clouds close, then finish the actual DOM first frame
+    // behind the opaque curtain. A failed image must never trap the player.
+    const prepare=Promise.resolve().then(()=>window.QAPrepareHomeScene?.()).catch(()=>{});
+    const entered = await playStartupCloudCurtain(async () => {
+        let timer;
+        try{await Promise.race([prepare,new Promise(resolve=>{timer=setTimeout(resolve,2000);})]);}
+        finally{clearTimeout(timer);}
+        if(!isCurrentGameEntry(entry))return;
         removeGameTitle(entry);
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');
@@ -1604,6 +1603,7 @@ onAuthStateChanged(auth, async (user) => {
             }
             if (!isCurrentGameEntry(entry)) return;
             if (!user.isAnonymous) pendingGuestProgress = null;
+            void window.QAHomeEntryArt?.warmPortrait?.(currentUserData,user.uid);
 
             // Reuse the trusted per-player BD/C completion marker after the first successful setup.
             // Only players without that marker enter migration polling / profile provisioning.

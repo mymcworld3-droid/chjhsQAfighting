@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261214-title-exit';
+import './main-legacy.js?v=20261215-first-frame-v1';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -18,7 +18,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261215-d1-social-v1').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261215-first-frame-v1').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -225,7 +225,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-tower-preload-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-first-frame-v1`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {

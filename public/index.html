@@ -18,47 +18,66 @@
     <link rel="modulepreload" href="cultivation/title-screen/title-screen.js?v=20261214-title-exit">
     
     <!-- Decode first-screen art while the login/startup curtain is still visible. -->
-    <link rel="preload" as="image" href="/assets/launch-celebration/hero-landscape.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/launch-celebration/hero-landscape.webp" fetchpriority="low">
     <link rel="preload" as="image" href="/assets/launch-celebration/seal-mark.webp">
     <link rel="preload" as="image" href="/assets/home-v2/action-meditation.webp">
     <link rel="preload" as="image" href="/assets/home-v2/action-learning.webp">
     <script id="home-entry-art-preload">
     (function(){
-      const home=['/assets/launch-celebration/hero-landscape.webp','/assets/launch-celebration/seal-mark.webp',
-        '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp'];
-      const overview=['promo-seals','activity-login','activity-daily','activity-starter','activity-realm','activity-community','activity-trial']
-        .map(id=>'/assets/launch-celebration/'+id+'.webp');
-      // All five compact portal scenes are small enough to warm once; the
-      // currently selected high-resolution scene is decoded separately.
-      const width=window.innerWidth, high=window.devicePixelRatio>=2;
+      const width=window.innerWidth,high=window.devicePixelRatio>=2;
       const portrait=matchMedia('(orientation: portrait)').matches;
       const backdrop=portrait?(high||width>699?'sect-portrait.webp':'sect-portrait-540.webp'):width<=960?'sect-landscape-960.webp':'sect-landscape.webp';
-      const sceneArt=['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg',backdrop].map(file=>'/assets/home-v2/'+file);
-      const urls=[...home,...sceneArt,...overview], records=new Map(), pinned=new Map();
-      const queue=urls.slice();
-      let finished=0;
-      function warm(url){
-        return new Promise(resolve=>{
-          const im=new Image();let settled=false;
-          const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);im.onload=im.onerror=null;
-            if(ok)pinned.set(url,im);else im.removeAttribute('src');
-            finished++;resolve(ok);};
-          const timer=setTimeout(()=>finish(false),4500);
-          im.decoding='async';im.fetchPriority=home.includes(url)||sceneArt.includes(url)?'high':'auto';
-          const decode=()=>Promise.resolve().then(()=>im.decode?.()).then(()=>finish(im.naturalWidth>0),()=>finish(im.naturalWidth>0));
-          im.onload=decode;im.onerror=()=>finish(false);im.src=url;
+      // Only the visible first frame blocks the entry gate. Festival panels,
+      // alternate biomes and the other gender are not part of startup.
+      const urls=['/assets/home-v2/'+backdrop,'/assets/home-v2/portal-bamboo-320.webp','/assets/home-v2/portal-ring.svg',
+        '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp',
+        '/assets/launch-celebration/hero-landscape.webp','/assets/launch-celebration/seal-mark.webp'];
+      const records=new Map(),pinned=new Map(),queue=[];
+      let running=0;
+      function pump(){
+        while(running<3&&queue.length){
+          const job=queue.shift();running++;
+          const im=new Image();let settled=false,decoding=false;
+          const finish=ok=>{
+            if(settled)return;settled=true;clearTimeout(timer);im.onload=im.onerror=null;
+            if(ok){pinned.set(job.url,im);while(pinned.size>16){const first=pinned.keys().next().value;pinned.delete(first);records.delete(first);}}
+            else{records.delete(job.url);im.removeAttribute('src');}
+            running--;job.resolve(ok);pump();
+          };
+          const timer=setTimeout(()=>finish(im.complete&&im.naturalWidth>0),4200);
+          im.decoding='async';im.fetchPriority=job.priority?'high':'auto';
+          const decode=()=>{
+            if(decoding||settled)return;decoding=true;
+            Promise.resolve().then(()=>im.decode?.()).then(()=>finish(im.naturalWidth>0),()=>finish(im.naturalWidth>0));
+          };
+          im.onload=decode;im.onerror=()=>finish(false);im.src=job.url;
           if(im.complete&&im.naturalWidth>0)decode();
-        });
+        }
       }
-      // Each resource has one shared promise, including resources waiting in the queue.
-      const resolves=new Map();
-      urls.forEach(url=>records.set(url,new Promise(resolve=>resolves.set(url,resolve))));
-      async function worker(){while(queue.length){const url=queue.shift();resolves.get(url)(await warm(url));}}
-      const work=Promise.all(Array.from({length:3},worker));
-      let timer;
-      const ready=Promise.race([work,new Promise(resolve=>{timer=setTimeout(resolve,6500);})])
-        .then(()=>{clearTimeout(timer);return {ready:[...pinned.keys()],total:urls.length,timedOut:finished<urls.length};});
-      window.QAHomeEntryArt={ready,get:url=>records.get(url),has:url=>pinned.has(url)};
+      function warm(url,{priority=false}={}){
+        if(typeof url!=='string'||!/^\/assets\/(?:home-v2|launch-celebration)\//.test(url))return Promise.resolve(false);
+        if(records.has(url)){
+          if(priority){const i=queue.findIndex(x=>x.url===url);if(i>0)queue.unshift(...queue.splice(i,1));}
+          return records.get(url);
+        }
+        let resolve;const promise=new Promise(r=>resolve=r);
+        records.set(url,promise);
+        const job={url,priority,resolve};if(priority)queue.unshift(job);else queue.push(job);
+        pump();return promise;
+      }
+      function warmPortrait(player,uid){
+        const gender=player?.storyProgressV1?.gender;
+        if(!uid||player?.uid&&player.uid!==uid||!['male','female'].includes(gender))return Promise.resolve(false);
+        return warm('/assets/home-v2/lobby/player-'+gender+'.webp?v=neutral',{priority:true});
+      }
+      // The critical scene is queued first; optional home tiles are still
+      // warmed but cannot delay the title-to-home handoff.
+      const critical=urls.slice(0,3).map(url=>warm(url,{priority:true}));
+      urls.slice(3).forEach(url=>void warm(url));
+      let timer,finished=false;
+      const ready=Promise.race([Promise.all(critical).then(()=>{finished=true;}),new Promise(resolve=>{timer=setTimeout(resolve,4500);})])
+        .then(()=>{clearTimeout(timer);return {ready:[...pinned.keys()],total:critical.length,timedOut:!finished};});
+      window.QAHomeEntryArt={ready,warm,warmPortrait,get:url=>records.get(url),has:url=>pinned.has(url)};
     })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -763,7 +782,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
               </picture><span class="home-v2-mist"></span>
               <div class="sect-lobby-art">
-                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
+                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" loading="eager" fetchpriority="high" hidden>
               </div>
               <div class="sect-lobby-motes">
                 <span style="--mote-x:34%;--mote-y:55%;--mote-drift:12px;--mote-duration:18s;--mote-delay:-5s"></span>
@@ -1685,7 +1704,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261215-d1-social-v1"></script>
+    <script type="module" src="main.js?v=20261215-first-frame-v1"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
