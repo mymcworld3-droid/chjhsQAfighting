@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v22",
+  "revision": "senior-chinese-supplement-v23",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5807,6 +5807,532 @@
       "pronunciationEligible": true,
       "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "應該": {
+      "word": "應該",
+      "char": "應",
+      "sound": "ㄧㄥ",
+      "zhuyin": "ㄧㄥ ㄍㄞ",
+      "meaning": "表示有必要或有義務做某事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42410",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "應急",
+      "soundDistractors": [
+        "ㄧㄥˊ",
+        "ㄧㄥˇ",
+        "ㄧㄥˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "應急": {
+      "word": "應急",
+      "char": "應",
+      "sound": "ㄧㄥˋ",
+      "zhuyin": "ㄧㄥˋ ㄐㄧˊ",
+      "meaning": "處理突發的迫切需求",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42586",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "應該",
+      "soundDistractors": [
+        "ㄧㄥ",
+        "ㄧㄥˊ",
+        "ㄧㄥˇ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "薄弱": {
+      "word": "薄弱",
+      "char": "薄",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄅㄛˊ ㄖㄨㄛˋ",
+      "meaning": "力量或基礎不足",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=221",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "薄荷",
+      "soundDistractors": [
+        "ㄅㄛ",
+        "ㄅㄛˇ",
+        "ㄅㄛˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "薄荷": {
+      "word": "薄荷",
+      "char": "薄",
+      "sound": "ㄅㄛˋ",
+      "zhuyin": "ㄅㄛˋ ㄏㄜˊ",
+      "meaning": "具有清涼香氣的草本植物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=245",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "薄弱",
+      "soundDistractors": [
+        "ㄅㄛ",
+        "ㄅㄛˊ",
+        "ㄅㄛˇ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "折騰": {
+      "word": "折騰",
+      "char": "折",
+      "sound": "ㄓㄜ",
+      "zhuyin": "ㄓㄜ ㄊㄥˊ",
+      "meaning": "反覆忙碌或使人受累",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=29479",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "折扣",
+      "soundDistractors": [
+        "ㄓㄜˊ",
+        "ㄓㄜˇ",
+        "ㄓㄜˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "折扣": {
+      "word": "折扣",
+      "char": "折",
+      "sound": "ㄓㄜˊ",
+      "zhuyin": "ㄓㄜˊ ㄎㄡˋ",
+      "meaning": "按原價比例減少的價款",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=29503",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "折騰",
+      "soundDistractors": [
+        "ㄓㄜ",
+        "ㄓㄜˇ",
+        "ㄓㄜˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "解釋": {
+      "word": "解釋",
+      "char": "解",
+      "sound": "ㄐㄧㄝˇ",
+      "zhuyin": "ㄐㄧㄝˇ ㄕˋ",
+      "meaning": "說明內容或事情的原因",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22213",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "解送",
+      "soundDistractors": [
+        "ㄐㄧㄝ",
+        "ㄐㄧㄝˊ",
+        "ㄐㄧㄝˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "解送": {
+      "word": "解送",
+      "char": "解",
+      "sound": "ㄐㄧㄝˋ",
+      "zhuyin": "ㄐㄧㄝˋ ㄙㄨㄥˋ",
+      "meaning": "將受押人員移送至指定地點",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22286",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "解釋",
+      "soundDistractors": [
+        "ㄐㄧㄝ",
+        "ㄐㄧㄝˊ",
+        "ㄐㄧㄝˇ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "記載": {
+      "word": "記載",
+      "char": "載",
+      "sound": "ㄗㄞˇ",
+      "zhuyin": "ㄐㄧˋ ㄗㄞˇ",
+      "meaning": "用文字保存事件或資料",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21615",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "載重",
+      "soundDistractors": [
+        "ㄗㄞ",
+        "ㄗㄞˊ",
+        "ㄗㄞˋ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "載重": {
+      "word": "載重",
+      "char": "載",
+      "sound": "ㄗㄞˋ",
+      "zhuyin": "ㄗㄞˋ ㄓㄨㄥˋ",
+      "meaning": "承載重物或所能負荷的重量",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37101",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "記載",
+      "soundDistractors": [
+        "ㄗㄞ",
+        "ㄗㄞˊ",
+        "ㄗㄞˇ"
+      ],
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "氣餒": {
+      "word": "氣餒",
+      "char": "餒",
+      "sound": "ㄋㄟˇ",
+      "zhuyin": "ㄑㄧˋ ㄋㄟˇ",
+      "meaning": "遇到阻礙而失去繼續努力的勇氣",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24680",
+      "shapeDistractors": [
+        "氣妥",
+        "氣綏",
+        "氣緌"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懊悔": {
+      "word": "懊悔",
+      "char": "懊",
+      "sound": "ㄠˋ",
+      "zhuyin": "ㄠˋ ㄏㄨㄟˇ",
+      "meaning": "因先前的行為感到自責與遺憾",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39638",
+      "shapeDistractors": [
+        "澳悔",
+        "奧悔",
+        "噢悔"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "悔恨": {
+      "word": "悔恨",
+      "char": "悔",
+      "sound": "ㄏㄨㄟˇ",
+      "zhuyin": "ㄏㄨㄟˇ ㄏㄣˋ",
+      "meaning": "對已發生的事深感後悔",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20595",
+      "shapeDistractors": [
+        "誨恨",
+        "晦恨",
+        "侮恨"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "後悔": {
+      "word": "後悔",
+      "char": "悔",
+      "sound": "ㄏㄨㄟˇ",
+      "zhuyin": "ㄏㄡˋ ㄏㄨㄟˇ",
+      "meaning": "事後認為先前的選擇不妥",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19576",
+      "shapeDistractors": [
+        "後誨",
+        "後晦",
+        "後侮"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "剝削": {
+      "word": "剝削",
+      "char": "削",
+      "sound": "ㄒㄩㄝˋ",
+      "zhuyin": "ㄅㄛ ㄒㄩㄝˋ",
+      "meaning": "不公平地攫取他人的利益",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=140",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "榨取": {
+      "word": "榨取",
+      "char": "榨",
+      "sound": "ㄓㄚˋ",
+      "zhuyin": "ㄓㄚˋ ㄑㄩˇ",
+      "meaning": "擠出液體或不公平地取得他人利益",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=29471",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "壓榨": {
+      "word": "壓榨",
+      "char": "榨",
+      "sound": "ㄓㄚˋ",
+      "zhuyin": "ㄧㄚ ㄓㄚˋ",
+      "meaning": "以壓力攫取利益或擠出汁液",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=40802",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "宰割": {
+      "word": "宰割",
+      "char": "宰",
+      "sound": "ㄗㄞˇ",
+      "zhuyin": "ㄗㄞˇ ㄍㄜ",
+      "meaning": "比喻任意控制或欺壓他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37048",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "掣肘": {
+      "word": "掣肘",
+      "char": "掣",
+      "sound": "ㄔㄜˋ",
+      "zhuyin": "ㄔㄜˋ ㄓㄡˇ",
+      "meaning": "阻礙他人的行動或工作",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31672",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "遏止": {
+      "word": "遏止",
+      "char": "遏",
+      "sound": "ㄜˋ",
+      "zhuyin": "ㄜˋ ㄓˇ",
+      "meaning": "阻止事情繼續發生或發展",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39474",
+      "shapeDistractors": [
+        "竭止",
+        "謁止",
+        "揭止"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "遏制": {
+      "word": "遏制",
+      "char": "遏",
+      "sound": "ㄜˋ",
+      "zhuyin": "ㄜˋ ㄓˋ",
+      "meaning": "限制不良現象的發展",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39475",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "竄改": {
+      "word": "竄改",
+      "char": "竄",
+      "sound": "ㄘㄨㄢˋ",
+      "zhuyin": "ㄘㄨㄢˋ ㄍㄞˇ",
+      "meaning": "不當更動原有文字或資料",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38389",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "削減": {
+      "word": "削減",
+      "char": "削",
+      "sound": "ㄒㄩㄝˋ",
+      "zhuyin": "ㄒㄩㄝˋ ㄐㄧㄢˇ",
+      "meaning": "使原有數量減少",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28555",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "謄寫": {
+      "word": "謄寫",
+      "char": "謄",
+      "sound": "ㄊㄥˊ",
+      "zhuyin": "ㄊㄥˊ ㄒㄧㄝˇ",
+      "meaning": "將已有文字另行抄寫",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10667",
+      "shapeDistractors": [
+        "騰寫",
+        "藤寫",
+        "滕寫"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "編纂": {
+      "word": "編纂",
+      "char": "纂",
+      "sound": "ㄗㄨㄢˇ",
+      "zhuyin": "ㄅㄧㄢ ㄗㄨㄢˇ",
+      "meaning": "整理材料並編成書冊",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1570",
+      "shapeDistractors": [
+        "編篡",
+        "編竄",
+        "編攥"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "撰寫": {
+      "word": "撰寫",
+      "char": "撰",
+      "sound": "ㄓㄨㄢˋ",
+      "zhuyin": "ㄓㄨㄢˋ ㄒㄧㄝˇ",
+      "meaning": "構思並寫成文章或其他文字作品",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31014",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "撰述": {
+      "word": "撰述",
+      "char": "撰",
+      "sound": "ㄓㄨㄢˋ",
+      "zhuyin": "ㄓㄨㄢˋ ㄕㄨˋ",
+      "meaning": "寫作並敘述所要表達的內容",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31015",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "撰文": {
+      "word": "撰文",
+      "char": "撰",
+      "sound": "ㄓㄨㄢˋ",
+      "zhuyin": "ㄓㄨㄢˋ ㄨㄣˊ",
+      "meaning": "寫作文章",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31016",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "彙編": {
+      "word": "彙編",
+      "char": "彙",
+      "sound": "ㄏㄨㄟˋ",
+      "zhuyin": "ㄏㄨㄟˋ ㄅㄧㄢ",
+      "meaning": "收集相關資料後整理成冊",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20706",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "繕寫": {
+      "word": "繕寫",
+      "char": "繕",
+      "sound": "ㄕㄢˋ",
+      "zhuyin": "ㄕㄢˋ ㄒㄧㄝˇ",
+      "meaning": "照原有內容抄寫",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34542",
+      "shapeDistractors": [
+        "膳寫",
+        "擅寫",
+        "鄯寫"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "謄錄": {
+      "word": "謄錄",
+      "char": "謄",
+      "sound": "ㄊㄥˊ",
+      "zhuyin": "ㄊㄥˊ ㄌㄨˋ",
+      "meaning": "將資料另行抄錄",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10666",
+      "shapeDistractors": [
+        "騰錄",
+        "藤錄",
+        "滕錄"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "記述": {
+      "word": "記述",
+      "char": "述",
+      "sound": "ㄕㄨˋ",
+      "zhuyin": "ㄐㄧˋ ㄕㄨˋ",
+      "meaning": "記錄並敘說事情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21614",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "甄選": {
+      "word": "甄選",
+      "char": "甄",
+      "sound": "ㄓㄣ",
+      "zhuyin": "ㄓㄣ ㄒㄩㄢˇ",
+      "meaning": "依條件審查並挑選合適者",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30024",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "遴選": {
+      "word": "遴選",
+      "char": "遴",
+      "sound": "ㄌㄧㄣˊ",
+      "zhuyin": "ㄌㄧㄣˊ ㄒㄩㄢˇ",
+      "meaning": "慎重地挑選合適的人或事物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=14865",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "草擬": {
+      "word": "草擬",
+      "char": "擬",
+      "sound": "ㄋㄧˇ",
+      "zhuyin": "ㄘㄠˇ ㄋㄧˇ",
+      "meaning": "先寫成尚待修改的初稿",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38074",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -5960,7 +6486,27 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -6011,7 +6557,25 @@
         "數落",
         "數量",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "薄弱",
+        "薄荷",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -6090,7 +6654,18 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -6146,7 +6721,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -6216,7 +6797,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -6264,7 +6849,22 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6455,7 +7055,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -6500,7 +7102,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6551,7 +7165,18 @@
         "窮困",
         "充裕",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6602,7 +7227,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -6667,7 +7304,15 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6732,7 +7377,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -6774,7 +7427,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "應該",
+        "應急"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -6820,7 +7475,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6862,7 +7528,21 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -6912,7 +7592,23 @@
         "背負",
         "背叛",
         "著作",
-        "著力"
+        "著力",
+        "解釋",
+        "解送",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -7022,7 +7718,11 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "應該",
+        "應急",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -7111,7 +7811,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7214,7 +7926,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7251,7 +7974,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7281,7 +8017,9 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -7314,7 +8052,11 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -7350,7 +8092,16 @@
         "隱諱",
         "蒙蔽",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -7388,7 +8139,11 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -7443,7 +8198,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -7483,7 +8242,9 @@
         "參加",
         "參差",
         "處事",
-        "處所"
+        "處所",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -7523,7 +8284,16 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -7565,7 +8335,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -7610,7 +8382,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -7714,7 +8488,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7769,7 +8551,9 @@
         "強壯",
         "倒立",
         "跌倒",
-        "寒噤"
+        "寒噤",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -7851,7 +8635,27 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8070,7 +8874,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8147,7 +8963,11 @@
         "瞬息",
         "抱怨",
         "埋沒",
-        "寒噤"
+        "寒噤",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -8242,7 +9062,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8366,7 +9192,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -8572,7 +9410,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -8617,7 +9463,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8670,7 +9528,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8793,7 +9663,34 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "應該",
+        "應急",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -8834,7 +9731,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -8867,7 +9766,11 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -8912,7 +9815,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -9003,7 +9918,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9041,7 +9967,16 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -9082,7 +10017,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9157,7 +10105,16 @@
         "隱諱",
         "蒙蔽",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -9238,7 +10195,16 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9279,7 +10245,16 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -9308,7 +10283,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -9351,7 +10328,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -9393,7 +10372,18 @@
         "隱諱",
         "蒙蔽",
         "不禁",
-        "禁令"
+        "禁令",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -9455,7 +10445,21 @@
         "著作",
         "著力",
         "結巴",
-        "結束"
+        "結束",
+        "解釋",
+        "解送",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -9591,7 +10595,27 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9638,7 +10662,16 @@
         "隱諱",
         "蒙蔽",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -9710,7 +10743,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -9804,7 +10843,21 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -9869,7 +10922,18 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -9919,7 +10983,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -9972,7 +11048,22 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10095,7 +11186,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -10169,7 +11268,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10200,7 +11311,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -10289,7 +11402,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10337,7 +11463,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10390,7 +11528,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -10445,7 +11587,9 @@
         "怠惰",
         "驅策",
         "磨練",
-        "石磨"
+        "石磨",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -10492,7 +11636,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10612,7 +11768,18 @@
         "窮困",
         "充裕",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10654,7 +11821,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -10716,7 +11885,11 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -10761,7 +11934,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10836,7 +12021,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10886,7 +12082,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -10951,7 +12159,15 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11030,7 +12246,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -11068,7 +12286,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11112,7 +12343,11 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "應該",
+        "應急",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11225,7 +12460,11 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -11276,7 +12515,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11322,7 +12573,23 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -11407,7 +12674,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11464,7 +12743,27 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11502,7 +12801,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -11594,7 +12895,18 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -11671,7 +12983,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11751,7 +13069,15 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11808,7 +13134,22 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11865,7 +13206,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11913,7 +13267,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12029,7 +13395,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -12109,7 +13477,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12160,7 +13540,18 @@
         "窮困",
         "充裕",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12225,7 +13616,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -12282,7 +13675,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -12334,7 +13731,22 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12508,7 +13920,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12557,7 +13981,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12670,7 +14106,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "應該",
+        "應急"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -12726,7 +14164,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12768,7 +14214,23 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -12817,7 +14279,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -12868,7 +14342,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12912,7 +14397,23 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -12957,7 +14458,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13006,7 +14519,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13037,7 +14562,9 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13075,7 +14602,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13170,7 +14710,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -13212,7 +14764,16 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -13269,7 +14830,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13305,7 +14874,11 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -13333,7 +14906,28 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -13351,7 +14945,9 @@
         "歧見",
         "斡旋",
         "謹慎",
-        "妥協"
+        "妥協",
+        "折騰",
+        "折扣"
       ],
       "additionalArticleIds": [
         "alt-contracts",
@@ -13397,7 +14993,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13498,7 +15105,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -13553,7 +15166,27 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13613,7 +15246,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -13686,7 +15323,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -13797,7 +15438,18 @@
         "窮困",
         "充裕",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13844,7 +15496,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13893,7 +15557,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13952,7 +15628,15 @@
         "專著",
         "著述",
         "閒暇",
-        "寒噤"
+        "寒噤",
+        "折騰",
+        "折扣",
+        "解釋",
+        "解送",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13995,7 +15679,9 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -14079,7 +15765,13 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -14205,7 +15897,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -14305,7 +15999,18 @@
         "結巴",
         "結束",
         "匡正",
-        "釀成"
+        "釀成",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14439,7 +16144,20 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "應該",
+        "應急",
+        "解釋",
+        "解送",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14510,7 +16228,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "薄弱",
+        "薄荷"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -14584,7 +16304,11 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -14629,7 +16353,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14682,7 +16418,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -14734,7 +16482,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14783,7 +16543,19 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14820,7 +16592,18 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -14897,7 +16680,21 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "記載",
+        "載重",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -14995,7 +16792,11 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -15037,7 +16838,11 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "氣餒",
+        "懊悔",
+        "悔恨",
+        "後悔"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -15063,7 +16868,21 @@
         "著作",
         "著力",
         "結巴",
-        "結束"
+        "結束",
+        "解釋",
+        "解送",
+        "謄寫",
+        "編纂",
+        "撰寫",
+        "撰述",
+        "撰文",
+        "彙編",
+        "繕寫",
+        "謄錄",
+        "記述",
+        "甄選",
+        "遴選",
+        "草擬"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -15132,7 +16951,18 @@
         "窘困",
         "貧乏",
         "窮困",
-        "充裕"
+        "充裕",
+        "折騰",
+        "折扣",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -15182,7 +17012,11 @@
         "抱怨",
         "埋沒",
         "相逢",
-        "相貌"
+        "相貌",
+        "折騰",
+        "折扣",
+        "記載",
+        "載重"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -15278,7 +17112,16 @@
         "不禁",
         "禁令",
         "匡正",
-        "釀成"
+        "釀成",
+        "剝削",
+        "榨取",
+        "壓榨",
+        "宰割",
+        "掣肘",
+        "遏止",
+        "遏制",
+        "竄改",
+        "削減"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -15624,6 +17467,106 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=235",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "emphasis-and-proportion",
+        "themes": [
+          "art",
+          "poetry",
+          "lyric",
+          "rhetoric",
+          "novel",
+          "teacher",
+          "report",
+          "media",
+          "debate",
+          "architecture",
+          "culture"
+        ],
+        "items": [
+          {
+            "word": "畫龍點睛",
+            "meaning": "用關鍵的一筆或一句話使整體更加出色",
+            "usage": "須有原有作品及少量關鍵增益",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=382",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "畫蛇添足",
+            "meaning": "做多餘的事而破壞原有成果",
+            "usage": "重點為本已足夠卻另加無益內容",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "喧賓奪主",
+            "meaning": "次要人物或元素搶走主要者的風采",
+            "usage": "重點為附屬元素過度突出而遮蔽主體",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=705",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "本末倒置",
+            "meaning": "將根本與枝節的優先次序顛倒",
+            "usage": "重點為決策上把次要工作當首要工作",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5456",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          }
+        ]
+      },
+      {
+        "id": "evidence-and-independent-judgment",
+        "themes": [
+          "science",
+          "truth",
+          "report",
+          "media",
+          "debate",
+          "teacher",
+          "philosophy",
+          "ethics",
+          "history",
+          "ai",
+          "justice"
+        ],
+        "items": [
+          {
+            "word": "實事求是",
+            "meaning": "根據可查證的事實尋求可靠結論",
+            "usage": "重點是以實際證據檢驗主張",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1196",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "捕風捉影",
+            "meaning": "憑空猜測或以不可靠線索推斷",
+            "usage": "重點是推論本身缺少證據",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5625",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "以訛傳訛",
+            "meaning": "將不正確的消息繼續傳播",
+            "usage": "重點是既有錯誤資訊再次流傳",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=323",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          },
+          {
+            "word": "人云亦云",
+            "meaning": "缺少自己的判斷而盲從他人的說法",
+            "usage": "重點是沒有主見，不必然傳播錯誤事實",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=427",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
           }
         ]
       }
