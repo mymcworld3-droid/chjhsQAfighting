@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v20",
+  "revision": "senior-chinese-supplement-v21",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -4585,6 +4585,710 @@
       ],
       "sourceBasis": "dictionary-entry-reference; independently authored educational definition; individual page or search-index evidence",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "埋怨": {
+      "word": "埋怨",
+      "char": "埋",
+      "sound": "ㄇㄢˊ",
+      "zhuyin": "ㄇㄢˊ ㄩㄢˋ",
+      "meaning": "因不滿而責怪",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4121",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "埋藏",
+      "soundDistractors": [
+        "ㄇㄞˊ",
+        "ㄇㄢˇ",
+        "ㄇㄞˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "埋藏": {
+      "word": "埋藏",
+      "char": "埋",
+      "sound": "ㄇㄞˊ",
+      "zhuyin": "ㄇㄞˊ ㄘㄤˊ",
+      "meaning": "將物品藏於土中或深處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3793",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "埋怨",
+      "soundDistractors": [
+        "ㄇㄢˊ",
+        "ㄇㄢˇ",
+        "ㄇㄞˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "背負": {
+      "word": "背負",
+      "char": "背",
+      "sound": "ㄅㄟ",
+      "zhuyin": "ㄅㄟ ㄈㄨˋ",
+      "meaning": "以背承載或擔當責任",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=490",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "背叛",
+      "soundDistractors": [
+        "ㄅㄟˊ",
+        "ㄅㄟˇ",
+        "ㄅㄟˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "背叛": {
+      "word": "背叛",
+      "char": "背",
+      "sound": "ㄅㄟˋ",
+      "zhuyin": "ㄅㄟˋ ㄆㄢˋ",
+      "meaning": "違背原有的信任或承諾",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=554",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "背負",
+      "soundDistractors": [
+        "ㄅㄟ",
+        "ㄅㄟˊ",
+        "ㄅㄟˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "調整": {
+      "word": "調整",
+      "char": "調",
+      "sound": "ㄊㄧㄠˊ",
+      "zhuyin": "ㄊㄧㄠˊ ㄓㄥˇ",
+      "meaning": "改動安排使之適合現況",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=11011",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "調查",
+      "soundDistractors": [
+        "ㄉㄧㄠˋ",
+        "ㄊㄧㄠˋ",
+        "ㄉㄧㄠˊ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "調查": {
+      "word": "調查",
+      "char": "調",
+      "sound": "ㄉㄧㄠˋ",
+      "zhuyin": "ㄉㄧㄠˋ ㄔㄚˊ",
+      "meaning": "蒐集資訊以弄清實情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=8755",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "調整",
+      "soundDistractors": [
+        "ㄊㄧㄠˊ",
+        "ㄊㄧㄠˋ",
+        "ㄉㄧㄠˊ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "假設": {
+      "word": "假設",
+      "char": "假",
+      "sound": "ㄐㄧㄚˇ",
+      "zhuyin": "ㄐㄧㄚˇ ㄕㄜˋ",
+      "meaning": "先設定尚未確定的條件供推論",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21923",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "假期",
+      "soundDistractors": [
+        "ㄐㄧㄚ",
+        "ㄐㄧㄚˊ",
+        "ㄐㄧㄚˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "假期": {
+      "word": "假期",
+      "char": "假",
+      "sound": "ㄐㄧㄚˋ",
+      "zhuyin": "ㄐㄧㄚˋ ㄑㄧˊ",
+      "meaning": "不必照常上課或上班的時段",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21951",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "假設",
+      "soundDistractors": [
+        "ㄐㄧㄚ",
+        "ㄐㄧㄚˊ",
+        "ㄐㄧㄚˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "處事": {
+      "word": "處事",
+      "char": "處",
+      "sound": "ㄔㄨˇ",
+      "zhuyin": "ㄔㄨˇ ㄕˋ",
+      "meaning": "應對與辦理各種事務",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32661",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "處所",
+      "soundDistractors": [
+        "ㄔㄨ",
+        "ㄔㄨˊ",
+        "ㄔㄨˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "處所": {
+      "word": "處所",
+      "char": "處",
+      "sound": "ㄔㄨˋ",
+      "zhuyin": "ㄔㄨˋ ㄙㄨㄛˇ",
+      "meaning": "可供停留或活動的地方",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32686",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "處事",
+      "soundDistractors": [
+        "ㄔㄨ",
+        "ㄔㄨˊ",
+        "ㄔㄨˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "露水": {
+      "word": "露水",
+      "char": "露",
+      "sound": "ㄌㄨˋ",
+      "zhuyin": "ㄌㄨˋ ㄕㄨㄟˇ",
+      "meaning": "水氣在較冷表面凝聚的小水滴",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=15379",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "露面",
+      "soundDistractors": [
+        "ㄌㄡˋ",
+        "ㄌㄨˊ",
+        "ㄌㄡˊ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "露面": {
+      "word": "露面",
+      "char": "露",
+      "sound": "ㄌㄡˋ",
+      "zhuyin": "ㄌㄡˋ ㄇㄧㄢˋ",
+      "meaning": "出現在別人看得見的場合",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=13709",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "露水",
+      "soundDistractors": [
+        "ㄌㄨˋ",
+        "ㄌㄨˊ",
+        "ㄌㄡˊ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "倒立": {
+      "word": "倒立",
+      "char": "倒",
+      "sound": "ㄉㄠˋ",
+      "zhuyin": "ㄉㄠˋ ㄌㄧˋ",
+      "meaning": "身體頭朝下而足朝上",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=7689",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "跌倒",
+      "soundDistractors": [
+        "ㄉㄠ",
+        "ㄉㄠˊ",
+        "ㄉㄠˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "跌倒": {
+      "word": "跌倒",
+      "char": "倒",
+      "sound": "ㄉㄠˇ",
+      "zhuyin": "ㄉㄧㄝ ㄉㄠˇ",
+      "meaning": "失去平衡而倒下",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=8608",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "倒立",
+      "soundDistractors": [
+        "ㄉㄠ",
+        "ㄉㄠˊ",
+        "ㄉㄠˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "散步": {
+      "word": "散步",
+      "char": "散",
+      "sound": "ㄙㄢˋ",
+      "zhuyin": "ㄙㄢˋ ㄅㄨˋ",
+      "meaning": "從容步行以休息或活動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38938",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "散文",
+      "soundDistractors": [
+        "ㄙㄢ",
+        "ㄙㄢˊ",
+        "ㄙㄢˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "散文": {
+      "word": "散文",
+      "char": "散",
+      "sound": "ㄙㄢˇ",
+      "zhuyin": "ㄙㄢˇ ㄨㄣˊ",
+      "meaning": "不受固定韻律與對偶限制的文體",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38930",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "散步",
+      "soundDistractors": [
+        "ㄙㄢ",
+        "ㄙㄢˊ",
+        "ㄙㄢˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "鞭策": {
+      "word": "鞭策",
+      "char": "鞭",
+      "sound": "ㄅㄧㄢ",
+      "zhuyin": "ㄅㄧㄢ ㄘㄜˋ",
+      "meaning": "督促自己或他人繼續努力",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1579",
+      "shapeDistractors": [
+        "編策",
+        "邊策",
+        "蝙策"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懈怠": {
+      "word": "懈怠",
+      "char": "懈",
+      "sound": "ㄒㄧㄝˋ",
+      "zhuyin": "ㄒㄧㄝˋ ㄉㄞˋ",
+      "meaning": "鬆懶而不肯盡力",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26847",
+      "shapeDistractors": [
+        "械怠",
+        "誡怠",
+        "蟹怠"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "挫折": {
+      "word": "挫折",
+      "char": "挫",
+      "sound": "ㄘㄨㄛˋ",
+      "zhuyin": "ㄘㄨㄛˋ ㄓㄜˊ",
+      "meaning": "努力受阻而未能順利達成目標",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38318",
+      "shapeDistractors": [
+        "銼折",
+        "矬折",
+        "痤折"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "堅毅": {
+      "word": "堅毅",
+      "char": "毅",
+      "sound": "ㄧˋ",
+      "zhuyin": "ㄐㄧㄢ ㄧˋ",
+      "meaning": "意志堅定且不輕易屈服",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22816",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "堅韌": {
+      "word": "堅韌",
+      "char": "韌",
+      "sound": "ㄖㄣˋ",
+      "zhuyin": "ㄐㄧㄢ ㄖㄣˋ",
+      "meaning": "結實不易折損或意志不易動搖",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22815",
+      "shapeDistractors": [
+        "堅紉",
+        "堅刃",
+        "堅認"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "毅力": {
+      "word": "毅力",
+      "char": "毅",
+      "sound": "ㄧˋ",
+      "zhuyin": "ㄧˋ ㄌㄧˋ",
+      "meaning": "持續努力而不輕易放棄的意志",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=40720",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "怠惰": {
+      "word": "怠惰",
+      "char": "怠",
+      "sound": "ㄉㄞˋ",
+      "zhuyin": "ㄉㄞˋ ㄉㄨㄛˋ",
+      "meaning": "懶散而缺乏行動意願",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=7539",
+      "shapeDistractors": [
+        "殆惰",
+        "怡惰",
+        "迨惰"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "驅策": {
+      "word": "驅策",
+      "char": "驅",
+      "sound": "ㄑㄩ",
+      "zhuyin": "ㄑㄩ ㄘㄜˋ",
+      "meaning": "推動或督促人採取行動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25898",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "譴責": {
+      "word": "譴責",
+      "char": "譴",
+      "sound": "ㄑㄧㄢˇ",
+      "zhuyin": "ㄑㄧㄢˇ ㄗㄜˊ",
+      "meaning": "對不當言行表示嚴厲批評",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25292",
+      "shapeDistractors": [
+        "遣責",
+        "繾責",
+        "槌責"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "詆毀": {
+      "word": "詆毀",
+      "char": "詆",
+      "sound": "ㄉㄧˇ",
+      "zhuyin": "ㄉㄧˇ ㄏㄨㄟˇ",
+      "meaning": "以言語損害他人名聲",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=8394",
+      "shapeDistractors": [
+        "抵毀",
+        "低毀",
+        "邸毀"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "詭辯": {
+      "word": "詭辯",
+      "char": "詭",
+      "sound": "ㄍㄨㄟˇ",
+      "zhuyin": "ㄍㄨㄟˇ ㄅㄧㄢˋ",
+      "meaning": "以不合邏輯的說法強行辯解",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17274",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "敷衍": {
+      "word": "敷衍",
+      "char": "衍",
+      "sound": "ㄧㄢˇ",
+      "zhuyin": "ㄈㄨ ㄧㄢˇ",
+      "meaning": "草率應付而未認真處理",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6302",
+      "shapeDistractors": [
+        "敷衝",
+        "敷街",
+        "敷衡"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "隱瞞": {
+      "word": "隱瞞",
+      "char": "瞞",
+      "sound": "ㄇㄢˊ",
+      "zhuyin": "ㄧㄣˇ ㄇㄢˊ",
+      "meaning": "有意不讓他人知道實情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42161",
+      "shapeDistractors": [
+        "隱滿",
+        "隱蹣",
+        "隱蟎"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "隱諱": {
+      "word": "隱諱",
+      "char": "諱",
+      "sound": "ㄏㄨㄟˋ",
+      "zhuyin": "ㄧㄣˇ ㄏㄨㄟˋ",
+      "meaning": "因有所顧忌而不公開談論",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42170",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蒙蔽": {
+      "word": "蒙蔽",
+      "char": "蔽",
+      "sound": "ㄅㄧˋ",
+      "zhuyin": "ㄇㄥˊ ㄅㄧˋ",
+      "meaning": "使他人無法得知真相",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4329",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "喧囂": {
+      "word": "喧囂",
+      "char": "囂",
+      "sound": "ㄒㄧㄠ",
+      "zhuyin": "ㄒㄩㄢ ㄒㄧㄠ",
+      "meaning": "聲音嘈雜而不安靜",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28586",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "靜謐": {
+      "word": "靜謐",
+      "char": "謐",
+      "sound": "ㄇㄧˋ",
+      "zhuyin": "ㄐㄧㄥˋ ㄇㄧˋ",
+      "meaning": "安靜而少有聲響",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23780",
+      "shapeDistractors": [
+        "靜溢",
+        "靜益",
+        "靜蜜"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寧謐": {
+      "word": "寧謐",
+      "char": "謐",
+      "sound": "ㄇㄧˋ",
+      "zhuyin": "ㄋㄧㄥˊ ㄇㄧˋ",
+      "meaning": "安定而平靜",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=12894",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "澎湃": {
+      "word": "澎湃",
+      "char": "湃",
+      "sound": "ㄆㄞˋ",
+      "zhuyin": "ㄆㄥˊ ㄆㄞˋ",
+      "meaning": "水勢激盪或情緒十分激昂",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2890",
+      "shapeDistractors": [
+        "澎拜",
+        "澎排",
+        "澎牌"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蜿蜒": {
+      "word": "蜿蜒",
+      "char": "蜿",
+      "sound": "ㄨㄢ",
+      "zhuyin": "ㄨㄢ ㄧㄢˊ",
+      "meaning": "曲折地向前延伸",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=43635",
+      "shapeDistractors": [
+        "婉蜒",
+        "碗蜒",
+        "宛蜒"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "崎嶇": {
+      "word": "崎嶇",
+      "char": "嶇",
+      "sound": "ㄑㄩ",
+      "zhuyin": "ㄑㄧˊ ㄑㄩ",
+      "meaning": "地勢不平或經歷艱難",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24523",
+      "shapeDistractors": [
+        "崎區",
+        "崎驅",
+        "崎軀"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "奔波": {
+      "word": "奔波",
+      "char": "奔",
+      "sound": "ㄅㄣ",
+      "zhuyin": "ㄅㄣ ㄅㄛ",
+      "meaning": "為生活或事務來回忙碌",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1039",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "投奔": {
+      "word": "投奔",
+      "char": "奔",
+      "sound": "ㄅㄣ",
+      "zhuyin": "ㄊㄡˊ ㄅㄣ",
+      "meaning": "前往依靠某人或某個團體",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10289",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "剎那": {
+      "word": "剎那",
+      "char": "剎",
+      "sound": "ㄔㄚˋ",
+      "zhuyin": "ㄔㄚˋ ㄋㄚˋ",
+      "meaning": "非常短的一瞬間",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31623",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "霎時": {
+      "word": "霎時",
+      "char": "霎",
+      "sound": "ㄕㄚˋ",
+      "zhuyin": "ㄕㄚˋ ㄕˊ",
+      "meaning": "極短的時間內",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33887",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "頃刻": {
+      "word": "頃刻",
+      "char": "頃",
+      "sound": "ㄑㄧㄥˇ",
+      "zhuyin": "ㄑㄧㄥˇ ㄎㄜˋ",
+      "meaning": "短暫的一段時間",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25805",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "瞬息": {
+      "word": "瞬息",
+      "char": "瞬",
+      "sound": "ㄕㄨㄣˋ",
+      "zhuyin": "ㄕㄨㄣˋ ㄒㄧˊ",
+      "meaning": "極短的片刻",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35757",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "抱怨": {
+      "word": "抱怨",
+      "char": "抱",
+      "sound": "ㄅㄠˋ",
+      "zhuyin": "ㄅㄠˋ ㄩㄢˋ",
+      "meaning": "表達心中的不滿",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=784",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "埋沒": {
+      "word": "埋沒",
+      "char": "沒",
+      "sound": "ㄇㄛˋ",
+      "zhuyin": "ㄇㄞˊ ㄇㄛˋ",
+      "meaning": "使事物或才能不能被看見或發揮",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3785",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -4628,7 +5332,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -4663,7 +5375,9 @@
         "歧見",
         "由衷",
         "斡旋",
-        "協調"
+        "協調",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -4696,7 +5410,17 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -4731,7 +5455,19 @@
         "角度",
         "差異",
         "累積",
-        "勞累"
+        "勞累",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -4758,7 +5494,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -4816,7 +5559,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -4833,7 +5588,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -4862,7 +5627,19 @@
         "惆悵",
         "徘徊",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -4893,7 +5670,20 @@
         "稱讚",
         "稱職",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "處事",
+        "處所",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -4927,7 +5717,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -4959,7 +5759,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -4985,7 +5793,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5019,7 +5835,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -5044,7 +5866,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -5069,7 +5897,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5101,7 +5939,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5132,7 +5977,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -5169,7 +6022,23 @@
         "惆悵",
         "徘徊",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -5205,7 +6074,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -5235,7 +6116,9 @@
         "惆悵",
         "徘徊",
         "稱讚",
-        "稱職"
+        "稱職",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -5262,7 +6145,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -5313,7 +6207,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -5334,7 +6230,11 @@
         "縝密",
         "梗概",
         "傳記",
-        "傳承"
+        "傳承",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -5408,7 +6308,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5428,7 +6330,11 @@
       "lexicon": [
         "隔閡",
         "澄清",
-        "謹慎"
+        "謹慎",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -5460,7 +6366,13 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5489,7 +6401,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5518,7 +6440,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -5533,7 +6462,9 @@
       "lexicon": [
         "抉擇",
         "澄清",
-        "躊躇"
+        "躊躇",
+        "調整",
+        "調查"
       ],
       "additionalArticleIds": [
         "alt-ai",
@@ -5560,7 +6491,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5587,7 +6529,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5628,7 +6574,19 @@
         "謹慎",
         "倉促",
         "強迫",
-        "強壯"
+        "強壯",
+        "背負",
+        "背叛",
+        "倒立",
+        "跌倒",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -5655,7 +6613,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -5675,7 +6640,15 @@
         "砥礪",
         "憧憬",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -5708,7 +6681,27 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -5746,7 +6739,9 @@
         "斑駁",
         "休憩",
         "參加",
-        "參差"
+        "參差",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -5772,7 +6767,11 @@
         "踐踏",
         "蹂躪",
         "強迫",
-        "強壯"
+        "強壯",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -5798,7 +6797,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "處事",
+        "處所",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -5823,7 +6830,17 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -5856,7 +6873,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -5886,7 +6905,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -5901,7 +6932,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -5928,7 +6969,9 @@
         "差別",
         "出差",
         "強迫",
-        "強壯"
+        "強壯",
+        "倒立",
+        "跌倒"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -5945,7 +6988,9 @@
         "歧見",
         "由衷",
         "斡旋",
-        "協調"
+        "協調",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -5978,7 +7023,17 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -6013,7 +7068,9 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -6063,7 +7120,17 @@
         "行走",
         "行業",
         "遷徙",
-        "遷移"
+        "遷移",
+        "埋怨",
+        "埋藏",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6088,7 +7155,17 @@
         "行走",
         "行業",
         "遷徙",
-        "遷移"
+        "遷移",
+        "埋怨",
+        "埋藏",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6133,7 +7210,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6162,7 +7249,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -6188,7 +7282,17 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "埋怨",
+        "埋藏",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -6218,7 +7322,11 @@
         "惆悵",
         "徘徊",
         "強迫",
-        "強壯"
+        "強壯",
+        "背負",
+        "背叛",
+        "倒立",
+        "跌倒"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -6252,7 +7360,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -6280,7 +7400,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -6308,7 +7436,9 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -6340,7 +7470,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -6408,7 +7546,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -6464,7 +7609,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -6494,7 +7641,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -6519,7 +7678,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6552,7 +7721,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -6582,7 +7759,13 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -6631,7 +7814,29 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "背負",
+        "背叛",
+        "假設",
+        "假期",
+        "處事",
+        "處所",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -6656,7 +7861,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "處事",
+        "處所",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -6677,7 +7890,19 @@
         "謹慎",
         "倉促",
         "強迫",
-        "強壯"
+        "強壯",
+        "背負",
+        "背叛",
+        "倒立",
+        "跌倒",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -6702,7 +7927,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -6736,7 +7971,13 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6766,7 +8007,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6793,7 +8045,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -6824,7 +8083,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6852,7 +8115,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -6879,7 +8149,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -6905,7 +8182,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -6937,7 +8216,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6967,7 +8253,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -6990,7 +8283,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -7013,7 +8312,17 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -7044,7 +8353,16 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "處事",
+        "處所",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -7066,7 +8384,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7162,7 +8488,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7193,7 +8527,17 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7231,7 +8575,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -7277,7 +8628,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -7309,7 +8672,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7368,7 +8741,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -7425,7 +8808,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -7461,7 +8852,20 @@
         "稱讚",
         "稱職",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "處事",
+        "處所",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7487,7 +8891,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7546,7 +8958,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7562,7 +8986,18 @@
         "隔閡",
         "澄清",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "埋怨",
+        "埋藏",
+        "露水",
+        "露面",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -7589,7 +9024,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7614,7 +9059,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -7630,7 +9081,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -7655,7 +9108,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -7685,7 +9144,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7713,7 +9176,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7744,7 +9217,27 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -7787,7 +9280,17 @@
         "縝密",
         "啟發",
         "累積",
-        "勞累"
+        "勞累",
+        "調整",
+        "調查",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -7814,7 +9317,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7839,7 +9352,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -7868,7 +9389,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7896,7 +9424,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7922,7 +9457,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "處事",
+        "處所",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -7970,7 +9513,19 @@
         "謹慎",
         "倉促",
         "強迫",
-        "強壯"
+        "強壯",
+        "背負",
+        "背叛",
+        "倒立",
+        "跌倒",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -7995,7 +9550,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8051,7 +9616,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8081,7 +9657,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -8118,7 +9702,23 @@
         "惆悵",
         "徘徊",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8152,7 +9752,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8177,7 +9779,15 @@
         "踐踏",
         "遷徙",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -8205,7 +9815,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8231,7 +9845,17 @@
         "強迫",
         "強壯",
         "累積",
-        "勞累"
+        "勞累",
+        "倒立",
+        "跌倒",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8263,7 +9887,13 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8284,7 +9914,15 @@
         "由衷",
         "慰藉",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -8302,7 +9940,15 @@
         "砥礪",
         "憧憬",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -8333,7 +9979,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8360,7 +10016,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -8384,7 +10051,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -8413,7 +10082,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8444,7 +10123,17 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8476,7 +10165,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -8491,7 +10186,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -8601,7 +10306,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8619,7 +10336,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -8651,7 +10370,23 @@
         "惆悵",
         "徘徊",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8691,7 +10426,20 @@
         "稱讚",
         "稱職",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "處事",
+        "處所",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8738,7 +10486,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8766,7 +10518,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8792,7 +10554,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8819,7 +10589,15 @@
         "抉擇",
         "脈絡",
         "蹉跎",
-        "遷徙"
+        "遷徙",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-time",
@@ -8847,7 +10625,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "處事",
+        "處所",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -8872,7 +10658,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -8901,7 +10693,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8933,7 +10735,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8951,7 +10760,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -8976,7 +10787,17 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -9011,7 +10832,27 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -9046,7 +10887,20 @@
         "稱讚",
         "稱職",
         "反省",
-        "節省"
+        "節省",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "處事",
+        "處所",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9078,7 +10932,15 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -9105,7 +10967,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -9128,7 +10997,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -9175,7 +11050,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9204,7 +11089,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9232,7 +11127,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -9293,7 +11190,9 @@
         "惆悵",
         "徘徊",
         "稱讚",
-        "稱職"
+        "稱職",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -9320,7 +11219,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9343,7 +11254,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -9372,7 +11294,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -9404,7 +11334,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9429,7 +11370,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -9454,7 +11406,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9483,7 +11445,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9532,7 +11504,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9566,7 +11542,13 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9599,7 +11581,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -9627,7 +11617,11 @@
         "踐踏",
         "蹂躪",
         "強迫",
-        "強壯"
+        "強壯",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -9655,7 +11649,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9673,7 +11679,15 @@
         "砥礪",
         "憧憬",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -9694,7 +11708,14 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "角度"
+        "角度",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -9739,7 +11760,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9762,7 +11794,9 @@
         "供給",
         "供奉",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查"
       ],
       "additionalArticleIds": [
         "alt-energy",
@@ -9812,7 +11846,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -9841,7 +11887,17 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "假設",
+        "假期",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9879,7 +11935,27 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -9899,7 +11975,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -9928,7 +12014,19 @@
         "惆悵",
         "徘徊",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -9951,7 +12049,15 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10011,7 +12117,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10038,7 +12151,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10067,7 +12190,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10097,7 +12230,19 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -10120,7 +12265,17 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -10145,7 +12300,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10176,7 +12333,19 @@
         "反省",
         "節省",
         "累積",
-        "勞累"
+        "勞累",
+        "埋怨",
+        "埋藏",
+        "背負",
+        "背叛",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10194,7 +12363,9 @@
         "斟酌",
         "籌劃",
         "斡旋",
-        "駁斥"
+        "駁斥",
+        "背負",
+        "背叛"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10263,7 +12434,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -10288,7 +12465,13 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -10312,7 +12495,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -10357,7 +12542,18 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "調整",
+        "調查",
+        "假設",
+        "假期",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10391,7 +12587,17 @@
       "lexicon": [
         "斑駁",
         "凝視",
-        "眷戀"
+        "眷戀",
+        "處事",
+        "處所",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10423,7 +12629,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10460,7 +12676,11 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "處事",
+        "處所"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10487,7 +12707,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -10511,7 +12733,15 @@
         "踐踏",
         "遷徙",
         "反省",
-        "節省"
+        "節省",
+        "調整",
+        "調查",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -10537,7 +12767,9 @@
         "衡量",
         "反思",
         "反省",
-        "節省"
+        "節省",
+        "假設",
+        "假期"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10561,7 +12793,19 @@
         "謹慎",
         "倉促",
         "強迫",
-        "強壯"
+        "強壯",
+        "背負",
+        "背叛",
+        "倒立",
+        "跌倒",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -10586,7 +12830,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10619,7 +12873,15 @@
         "陶冶",
         "薰陶",
         "稱讚",
-        "稱職"
+        "稱職",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -10651,7 +12913,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10680,7 +12952,17 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "露水",
+        "露面",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10735,7 +13017,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -10793,7 +13082,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -10832,7 +13128,15 @@
         "砥礪",
         "憧憬",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -10856,7 +13160,15 @@
         "砥礪",
         "憧憬",
         "稱讚",
-        "稱職"
+        "稱職",
+        "鞭策",
+        "懈怠",
+        "挫折",
+        "堅毅",
+        "堅韌",
+        "毅力",
+        "怠惰",
+        "驅策"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -10903,7 +13215,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -10956,7 +13275,27 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "假設",
+        "假期",
+        "倒立",
+        "跌倒",
+        "散步",
+        "散文",
+        "喧囂",
+        "靜謐",
+        "寧謐",
+        "澎湃",
+        "蜿蜒",
+        "崎嶇",
+        "奔波",
+        "投奔",
+        "剎那",
+        "霎時",
+        "頃刻",
+        "瞬息",
+        "抱怨",
+        "埋沒"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -11003,7 +13342,14 @@
         "壓抑",
         "逼迫",
         "衡量",
-        "反思"
+        "反思",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -11030,7 +13376,14 @@
         "衡量",
         "反思",
         "強迫",
-        "強壯"
+        "強壯",
+        "譴責",
+        "詆毀",
+        "詭辯",
+        "敷衍",
+        "隱瞞",
+        "隱諱",
+        "蒙蔽"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -11174,6 +13527,106 @@
             "usage": "強調知識整合，而非僅按順序學習",
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=665",
             "sourceCheckedAt": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "id": "persistence-and-efficiency",
+        "themes": [
+          "teacher",
+          "self",
+          "science",
+          "talent",
+          "art",
+          "work",
+          "survival",
+          "invention",
+          "hero",
+          "philosophy"
+        ],
+        "items": [
+          {
+            "word": "鍥而不捨",
+            "meaning": "持續努力而不放棄",
+            "usage": "重點是持續克服困難",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=9162",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "半途而廢",
+            "meaning": "進行到一半就停止而沒有完成",
+            "usage": "重點是尚未完成便放棄",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=152",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "一曝十寒",
+            "meaning": "努力短暫而中斷甚久，缺少持續性",
+            "usage": "重點是時勤時懶；一暴十寒也是合法寫法",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=2016",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "事半功倍",
+            "meaning": "用較少的投入獲得較大的成果",
+            "usage": "重點是方法得宜與效率，不只是努力",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=273",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "sincerity-and-conduct",
+        "themes": [
+          "ethics",
+          "friend",
+          "family",
+          "debate",
+          "satire",
+          "justice",
+          "loyal",
+          "power",
+          "court",
+          "portrait",
+          "novel",
+          "truth"
+        ],
+        "items": [
+          {
+            "word": "口是心非",
+            "meaning": "口中表示認同，心中卻有不同想法",
+            "usage": "重點是說法與內心不一致",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5444",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "陽奉陰違",
+            "meaning": "表面遵從要求，暗中卻不照辦",
+            "usage": "須有明確的指令或規範及暗中違反行為",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=940",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "推心置腹",
+            "meaning": "以真誠態度與對方交心",
+            "usage": "重點是對他人坦誠相待",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=82",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
+          },
+          {
+            "word": "表裡如一",
+            "meaning": "外在言行與內心想法一致",
+            "usage": "重點是內外一致，不必涉及向他人傾訴",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=8205",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "individual official entry search index; independent educational explanation"
           }
         ]
       }
