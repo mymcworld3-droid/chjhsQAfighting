@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v34",
+  "revision": "senior-chinese-supplement-v35",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -10647,6 +10647,316 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary retrieved search result includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "長度": {
+      "word": "長度",
+      "char": "長",
+      "sound": "ㄔㄤˊ",
+      "zhuyin": "ㄔㄤˊ ㄉㄨˋ",
+      "meaning": "物體兩端之間的距離",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32114",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "長輩",
+      "soundDistractors": [
+        "ㄓㄤˇ",
+        "ㄔㄤ",
+        "ㄔㄤˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "長輩": {
+      "word": "長輩",
+      "char": "長",
+      "sound": "ㄓㄤˇ",
+      "zhuyin": "ㄓㄤˇ ㄅㄟˋ",
+      "meaning": "輩分較高或年紀較大的人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30149",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "長度",
+      "soundDistractors": [
+        "ㄔㄤˊ",
+        "ㄓㄤ",
+        "ㄓㄤˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "少年": {
+      "word": "少年",
+      "char": "少",
+      "sound": "ㄕㄠˋ",
+      "zhuyin": "ㄕㄠˋ ㄋㄧㄢˊ",
+      "meaning": "年輕時期，亦指年輕男子",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34067",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "少許",
+      "soundDistractors": [
+        "ㄕㄠˇ",
+        "ㄕㄠ",
+        "ㄕㄠˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "少許": {
+      "word": "少許",
+      "char": "少",
+      "sound": "ㄕㄠˇ",
+      "zhuyin": "ㄕㄠˇ ㄒㄩˇ",
+      "meaning": "數量不多的一點",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34060",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "少年",
+      "soundDistractors": [
+        "ㄕㄠˋ",
+        "ㄕㄠ",
+        "ㄕㄠˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "程度": {
+      "word": "程度",
+      "char": "度",
+      "sound": "ㄉㄨˋ",
+      "zhuyin": "ㄔㄥˊ ㄉㄨˋ",
+      "meaning": "用來衡量事物達到何種水準",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32403",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "猜度",
+      "soundDistractors": [
+        "ㄉㄨㄛˋ",
+        "ㄉㄨ",
+        "ㄉㄨˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "猜度": {
+      "word": "猜度",
+      "char": "度",
+      "sound": "ㄉㄨㄛˋ",
+      "zhuyin": "ㄘㄞ ㄉㄨㄛˋ",
+      "meaning": "在未完全確知的情況下推想",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37923",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "程度",
+      "soundDistractors": [
+        "ㄉㄨˋ",
+        "ㄉㄨㄛ",
+        "ㄉㄨㄛˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "塞責": {
+      "word": "塞責",
+      "char": "塞",
+      "sound": "ㄙㄜˋ",
+      "zhuyin": "ㄙㄜˋ ㄗㄜˊ",
+      "meaning": "敷衍本應承擔的責任",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38758",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "塞內",
+      "soundDistractors": [
+        "ㄙㄞˋ",
+        "ㄙㄜ",
+        "ㄙㄜˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "塞內": {
+      "word": "塞內",
+      "char": "塞",
+      "sound": "ㄙㄞˋ",
+      "zhuyin": "ㄙㄞˋ ㄋㄟˋ",
+      "meaning": "古代所稱長城以內的區域",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38774",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "塞責",
+      "soundDistractors": [
+        "ㄙㄜˋ",
+        "ㄙㄞ",
+        "ㄙㄞˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "分量": {
+      "word": "分量",
+      "char": "分",
+      "sound": "ㄈㄣˋ",
+      "zhuyin": "ㄈㄣˋ ㄌㄧㄤˋ",
+      "meaning": "事物的輕重或多寡，也指地位的重要程度",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5842",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "分寸",
+      "soundDistractors": [
+        "ㄈㄣ",
+        "ㄈㄣˊ",
+        "ㄈㄣˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "分寸": {
+      "word": "分寸",
+      "char": "分",
+      "sound": "ㄈㄣ",
+      "zhuyin": "ㄈㄣ ㄘㄨㄣˋ",
+      "meaning": "言行適當的界限",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5775",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "分量",
+      "soundDistractors": [
+        "ㄈㄣˋ",
+        "ㄈㄣˊ",
+        "ㄈㄣˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "堤防": {
+      "word": "堤防",
+      "char": "堤",
+      "sound": "ㄊㄧˊ",
+      "zhuyin": "ㄊㄧˊ ㄈㄤˊ",
+      "meaning": "在水域岸邊築起以防洪水或波浪侵害的設施",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10699",
+      "shapeDistractors": [
+        "題防",
+        "啼防",
+        "蹄防"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蓬勃": {
+      "word": "蓬勃",
+      "char": "勃",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄆㄥˊ ㄅㄛˊ",
+      "meaning": "充滿生機或發展旺盛",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2905",
+      "shapeDistractors": [
+        "蓬渤",
+        "蓬脖",
+        "蓬搏"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "提倡": {
+      "word": "提倡",
+      "char": "倡",
+      "sound": "ㄔㄤˋ",
+      "zhuyin": "ㄊㄧˊ ㄔㄤˋ",
+      "meaning": "鼓勵某種理念或做法得到推廣",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10734",
+      "shapeDistractors": [
+        "提唱",
+        "提猖",
+        "提娼"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "便捷": {
+      "word": "便捷",
+      "char": "捷",
+      "sound": "ㄐㄧㄝˊ",
+      "zhuyin": "ㄅㄧㄢˋ ㄐㄧㄝˊ",
+      "meaning": "便利而快速",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1627",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "夾雜": {
+      "word": "夾雜",
+      "char": "夾",
+      "sound": "ㄐㄧㄚˊ",
+      "zhuyin": "ㄐㄧㄚˊ ㄗㄚˊ",
+      "meaning": "不同事物混合在一起",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21876",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "夾克": {
+      "word": "夾克",
+      "char": "夾",
+      "sound": "ㄐㄧㄚˊ",
+      "zhuyin": "ㄐㄧㄚˊ ㄎㄜˋ",
+      "meaning": "較短而寬鬆的外套",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21871",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "角逐": {
+      "word": "角逐",
+      "char": "角",
+      "sound": "ㄐㄧㄠˇ",
+      "zhuyin": "ㄐㄧㄠˇ ㄓㄨˊ",
+      "meaning": "競爭以取得勝利",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22432",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "關口": {
+      "word": "關口",
+      "char": "關",
+      "sound": "ㄍㄨㄢ",
+      "zhuyin": "ㄍㄨㄢ ㄎㄡˇ",
+      "meaning": "必經的要道或事情發展中的關鍵階段",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17368",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "水準": {
+      "word": "水準",
+      "char": "準",
+      "sound": "ㄓㄨㄣˇ",
+      "zhuyin": "ㄕㄨㄟˇ ㄓㄨㄣˇ",
+      "meaning": "衡量表現的標準或程度",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35678",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -10742,7 +11052,9 @@
         "籌劃",
         "梗概",
         "可汗",
-        "血汗"
+        "血汗",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -10813,7 +11125,9 @@
         "殷勤",
         "殷紅",
         "切磋",
-        "切身"
+        "切身",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -10974,7 +11288,19 @@
         "切磋",
         "切身",
         "切實",
-        "睿智"
+        "睿智",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "提倡",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11152,7 +11478,19 @@
         "切斷",
         "折斷",
         "分隔",
-        "切實"
+        "切實",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "堤防",
+        "蓬勃",
+        "便捷",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -11396,7 +11734,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11450,7 +11792,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -11542,7 +11886,9 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11679,7 +12025,14 @@
         "切身",
         "睿智",
         "恣意",
-        "人間"
+        "人間",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11776,7 +12129,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -11844,7 +12198,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "堤防"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -12351,7 +12706,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -12479,7 +12835,9 @@
         "恐懼",
         "冀望",
         "踱步",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12640,7 +12998,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12731,7 +13094,9 @@
         "侍奉",
         "服侍",
         "侍候",
-        "人間"
+        "人間",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -12846,7 +13211,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12974,7 +13344,13 @@
         "棋譜",
         "祈求",
         "民間",
-        "間諜"
+        "間諜",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "蓬勃",
+        "夾克"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13132,7 +13508,11 @@
         "禪讓",
         "民間",
         "間諜",
-        "睿智"
+        "睿智",
+        "塞責",
+        "塞內",
+        "角逐",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -13256,7 +13636,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -13330,7 +13712,9 @@
         "災難",
         "傳播",
         "恐懼",
-        "減弱"
+        "減弱",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -13574,7 +13958,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13722,7 +14108,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13807,7 +14198,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13859,7 +14253,9 @@
         "開墾",
         "傳統",
         "畜牧",
-        "畜生"
+        "畜生",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13920,7 +14316,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "角逐"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -13994,7 +14391,9 @@
         "上當",
         "供詞",
         "口供",
-        "惶惑"
+        "惶惑",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -14050,7 +14449,9 @@
         "對稱",
         "嫻熟",
         "棋譜",
-        "睿智"
+        "睿智",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -14161,7 +14562,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "便捷",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -14246,7 +14650,10 @@
         "縱橫",
         "橫財",
         "間隔",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "堤防"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -14328,7 +14735,10 @@
         "間諜",
         "削弱",
         "減弱",
-        "切斷"
+        "切斷",
+        "塞責",
+        "塞內",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -14396,7 +14806,10 @@
         "縱橫",
         "橫財",
         "間隔",
-        "分隔"
+        "分隔",
+        "堤防",
+        "便捷",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -14537,7 +14950,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -14692,7 +15107,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14744,7 +15164,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -14872,7 +15294,9 @@
         "殷勤",
         "殷紅",
         "切磋",
-        "切身"
+        "切身",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -15033,7 +15457,19 @@
         "切磋",
         "切身",
         "切實",
-        "睿智"
+        "睿智",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "提倡",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15132,7 +15568,8 @@
         "窺伺",
         "詼諧",
         "幽默",
-        "踱步"
+        "踱步",
+        "夾克"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -15452,7 +15889,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -15699,7 +16138,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -15849,7 +16292,8 @@
         "窺伺",
         "詼諧",
         "幽默",
-        "踱步"
+        "踱步",
+        "夾克"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -15984,7 +16428,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -16076,7 +16521,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -16093,7 +16540,9 @@
         "籌劃",
         "梗概",
         "可汗",
-        "血汗"
+        "血汗",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -16186,7 +16635,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -16341,7 +16792,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -16588,7 +17044,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -16639,7 +17096,8 @@
         "繚繞",
         "迴盪",
         "迴旋",
-        "嫻熟"
+        "嫻熟",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -16837,7 +17295,16 @@
         "削弱",
         "切割",
         "切斷",
-        "切實"
+        "切實",
+        "塞責",
+        "塞內",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "便捷",
+        "角逐",
+        "關口",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -16904,7 +17371,10 @@
         "縱橫",
         "橫財",
         "間隔",
-        "分隔"
+        "分隔",
+        "堤防",
+        "便捷",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -16965,7 +17435,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "角逐"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -17274,7 +17745,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17354,7 +17830,8 @@
         "民間",
         "間諜",
         "削弱",
-        "恣意"
+        "恣意",
+        "角逐"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -17443,7 +17920,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17493,7 +17973,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -17567,7 +18049,9 @@
         "上當",
         "供詞",
         "口供",
-        "惶惑"
+        "惶惑",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -17635,7 +18119,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -17983,7 +18469,9 @@
         "服侍",
         "侍候",
         "民間",
-        "間諜"
+        "間諜",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -18101,7 +18589,10 @@
         "比擬",
         "襯托",
         "詼諧",
-        "幽默"
+        "幽默",
+        "分量",
+        "分寸",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -18360,7 +18851,19 @@
         "切磋",
         "切身",
         "切實",
-        "睿智"
+        "睿智",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "提倡",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -18445,7 +18948,9 @@
         "上當",
         "供詞",
         "口供",
-        "惶惑"
+        "惶惑",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -18464,7 +18969,9 @@
         "籌劃",
         "梗概",
         "可汗",
-        "血汗"
+        "血汗",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -18588,7 +19095,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -18683,7 +19194,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -18820,7 +19332,13 @@
         "棋譜",
         "祈求",
         "民間",
-        "間諜"
+        "間諜",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "蓬勃",
+        "夾克"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -18877,7 +19395,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -19057,7 +19577,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -19199,7 +19720,14 @@
         "切身",
         "睿智",
         "恣意",
-        "人間"
+        "人間",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19451,7 +19979,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -19504,7 +20037,9 @@
         "伺候",
         "窺伺",
         "民間",
-        "間諜"
+        "間諜",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -19824,7 +20359,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20047,7 +20585,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "便捷",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -20132,7 +20673,8 @@
         "切身",
         "折疊",
         "切割",
-        "切斷"
+        "切斷",
+        "便捷"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -20306,7 +20848,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "堤防"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -20357,7 +20900,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -20525,7 +21070,10 @@
         "縱橫",
         "橫財",
         "間隔",
-        "分隔"
+        "分隔",
+        "堤防",
+        "便捷",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -20615,7 +21163,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "角逐"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -20876,7 +21425,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21009,7 +21563,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -21137,7 +21692,9 @@
         "恐懼",
         "冀望",
         "踱步",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -21213,7 +21770,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -21297,7 +21856,10 @@
         "畜生",
         "迴旋",
         "減弱",
-        "折斷"
+        "折斷",
+        "堤防",
+        "蓬勃",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -21383,7 +21945,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21664,7 +22229,9 @@
         "對稱",
         "嫻熟",
         "棋譜",
-        "睿智"
+        "睿智",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -21912,7 +22479,9 @@
         "省略",
         "省親",
         "間隔",
-        "切實"
+        "切實",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -21978,7 +22547,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -22252,7 +22823,19 @@
         "切磋",
         "切身",
         "切實",
-        "睿智"
+        "睿智",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "提倡",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -22361,7 +22944,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -22402,7 +22987,9 @@
         "籌劃",
         "梗概",
         "可汗",
-        "血汗"
+        "血汗",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -22594,7 +23181,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -22743,7 +23334,9 @@
         "恐懼",
         "冀望",
         "踱步",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -22889,7 +23482,14 @@
         "切身",
         "睿智",
         "恣意",
-        "人間"
+        "人間",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23004,7 +23604,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23282,7 +23885,10 @@
         "縱橫",
         "橫財",
         "間隔",
-        "分隔"
+        "分隔",
+        "堤防",
+        "便捷",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -23751,7 +24357,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "便捷",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -23892,7 +24501,14 @@
         "切身",
         "睿智",
         "恣意",
-        "人間"
+        "人間",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23994,7 +24610,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -24357,7 +24975,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -24485,7 +25105,9 @@
         "侍奉",
         "服侍",
         "侍候",
-        "人間"
+        "人間",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -24637,7 +25259,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -24764,7 +25391,9 @@
         "省略",
         "省親",
         "間隔",
-        "切實"
+        "切實",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -24896,7 +25525,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -25016,7 +25646,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -25145,7 +25780,9 @@
         "省略",
         "省親",
         "間隔",
-        "切實"
+        "切實",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -25424,7 +26061,9 @@
         "開墾",
         "傳統",
         "畜牧",
-        "畜生"
+        "畜生",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -25510,7 +26149,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -25726,7 +26368,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -25810,7 +26453,10 @@
         "間諜",
         "削弱",
         "減弱",
-        "切斷"
+        "切斷",
+        "塞責",
+        "塞內",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -25963,7 +26609,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -26017,7 +26668,9 @@
         "對稱",
         "嫻熟",
         "棋譜",
-        "睿智"
+        "睿智",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -26089,7 +26742,9 @@
         "當然",
         "上當",
         "渲染",
-        "惶惑"
+        "惶惑",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -26229,7 +26884,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -26415,7 +27075,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -26572,7 +27236,19 @@
         "切磋",
         "切身",
         "切實",
-        "睿智"
+        "睿智",
+        "長度",
+        "長輩",
+        "少年",
+        "少許",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "蓬勃",
+        "提倡",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -26688,7 +27364,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "便捷",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -26745,7 +27424,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -26837,7 +27518,9 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -27417,7 +28100,12 @@
         "民間",
         "間諜",
         "折斷",
-        "恣意"
+        "恣意",
+        "少年",
+        "少許",
+        "夾雜",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -27640,7 +28328,11 @@
         "服侍",
         "侍候",
         "切割",
-        "分隔"
+        "分隔",
+        "長度",
+        "長輩",
+        "少年",
+        "少許"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -27879,7 +28571,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -27900,7 +28594,9 @@
         "籌劃",
         "梗概",
         "可汗",
-        "血汗"
+        "血汗",
+        "塞責",
+        "塞內"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -28014,7 +28710,12 @@
         "切磋",
         "切身",
         "削弱",
-        "切實"
+        "切實",
+        "程度",
+        "猜度",
+        "分量",
+        "分寸",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -28087,7 +28788,9 @@
         "盤桓",
         "寧靜",
         "省略",
-        "省親"
+        "省親",
+        "長度",
+        "長輩"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -28182,7 +28885,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -28277,7 +28981,10 @@
         "切磋",
         "切身",
         "切實",
-        "恣意"
+        "恣意",
+        "塞責",
+        "塞內",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -28346,7 +29053,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -28429,7 +29138,10 @@
         "畜生",
         "迴旋",
         "減弱",
-        "折斷"
+        "折斷",
+        "堤防",
+        "蓬勃",
+        "提倡"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -28497,7 +29209,9 @@
         "禪讓",
         "棋譜",
         "睿智",
-        "人間"
+        "人間",
+        "程度",
+        "猜度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -28561,7 +29275,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "角逐"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -28808,7 +29523,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "恣意"
+        "恣意",
+        "水準"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -29138,7 +29854,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -29264,7 +29982,13 @@
         "棋譜",
         "祈求",
         "民間",
-        "間諜"
+        "間諜",
+        "長度",
+        "長輩",
+        "塞責",
+        "塞內",
+        "蓬勃",
+        "夾克"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -29316,7 +30040,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -29393,7 +30119,9 @@
         "對稱",
         "嫻熟",
         "棋譜",
-        "睿智"
+        "睿智",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -29453,7 +30181,9 @@
         "對稱",
         "嫻熟",
         "棋譜",
-        "睿智"
+        "睿智",
+        "角逐",
+        "水準"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -29516,7 +30246,10 @@
         "比擬",
         "襯托",
         "詼諧",
-        "幽默"
+        "幽默",
+        "分量",
+        "分寸",
+        "夾雜"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -29563,7 +30296,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -29714,7 +30449,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "便捷",
+        "夾克",
+        "關口"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -29787,7 +30525,9 @@
         "好奇",
         "友好",
         "民間",
-        "間諜"
+        "間諜",
+        "分量",
+        "分寸"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -31250,6 +31990,156 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=751&webMd=2",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom entry opened page confirms headword, senses and usage; educational explanation and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "fairness-and-private-interest",
+        "themes": [
+          "justice",
+          "ethics",
+          "rules",
+          "court",
+          "power",
+          "teacher",
+          "care",
+          "work",
+          "history",
+          "contracts",
+          "oppression"
+        ],
+        "items": [
+          {
+            "word": "一視同仁",
+            "meaning": "平等看待不同對象，不因親疏而區別",
+            "usage": "凸顯不同身分的人得到相同待遇，不只泛指公正",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-135&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "厚此薄彼",
+            "meaning": "優待一方而冷落另一方",
+            "usage": "須有不同對象待遇失衡，不暗示必然違法",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=8036&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "徇私作弊",
+            "meaning": "為私人利益而違規作假",
+            "usage": "明示為自己或親近者謀利並造假；徇私舞弊為同義異形詞，不作錯誤選項",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=15758&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "大公無私",
+            "meaning": "秉持公義處事而不存私心",
+            "usage": "重點是捨棄個人私利而按公義判斷；與一視同仁有交集，語境不足不得互作干擾",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=234&powerMode=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "response-to-pressure",
+        "themes": [
+          "hero",
+          "war",
+          "soldier",
+          "history",
+          "work",
+          "teacher",
+          "science",
+          "survival",
+          "self",
+          "rules",
+          "debate",
+          "invention"
+        ],
+        "items": [
+          {
+            "word": "破釜沉舟",
+            "meaning": "下定決心不再回頭，全力完成目標",
+            "usage": "凸顯主動放棄退路的決心",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-5598&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "臨陣脫逃",
+            "meaning": "面對即將開始的挑戰卻因退怯而逃避",
+            "usage": "須寫出接近上場時退縮的行為",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-116432&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "飲鴆止渴",
+            "meaning": "為解除當下困難而採用會造成更大禍患的方法",
+            "usage": "凸顯短期收益伴隨明確長期危害",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-104&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "畫餅充飢",
+            "meaning": "以空想或無實效的形式取代實際行動",
+            "usage": "限空想無益義，凸顯完全未落實的承諾",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=955&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "income-and-expenditure",
+        "themes": [
+          "work",
+          "contracts",
+          "family",
+          "home",
+          "rural",
+          "history",
+          "power",
+          "rules",
+          "food",
+          "survival"
+        ],
+        "items": [
+          {
+            "word": "入不敷出",
+            "meaning": "收入不足以支付支出",
+            "usage": "須明示收支差額，不必有預支未來收入",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1070",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "寅吃卯糧",
+            "meaning": "提前耗用未來才會取得的資源",
+            "usage": "強調預先動用下一期收入，與入不敷出可有交集，需限定考點",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-1230&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom search-returned entry text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "量入為出",
+            "meaning": "按可取得的收入決定開支上限",
+            "usage": "須明確按既定收入訂出支出上限，不強調增加財源",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=6910&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom search-returned entry text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "開源節流",
+            "meaning": "一面增加收入來源，一面減少不必要支出",
+            "usage": "須同時寫出增加來源與縮減開銷兩項措施",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5539&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom search-returned entry text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
           }
         ]
       }
