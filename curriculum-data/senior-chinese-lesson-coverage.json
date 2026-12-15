@@ -1,0 +1,3460 @@
+{
+  "schema": 1,
+  "revision": "lesson-lexicon-v8",
+  "basis": "coverage audit only; no new runtime use; partial data is not a completed lesson",
+  "rows": [
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第1課 桃花源記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 2,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "桃花源記",
+          "url": "https://zh.wikisource.org/wiki/桃花源記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第2課 再別康橋",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "再別康橋",
+          "url": "https://zh.wikisource.org/zh-hant/再別康橋"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第3課 樂府古詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第4課 小王子與狐狸",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第5課 師說",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "師說",
+          "url": "https://zh.wikisource.org/wiki/師說"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第6課 發現事理的樂趣",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第7課 范進中舉",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "范進中舉",
+          "url": "https://zh.wikisource.org/zh-hant/儒林外史/第03回"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第8課 孔乙己",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "孔乙己",
+          "url": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第9課 髻",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第10課 項脊軒志",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "項脊軒志",
+          "url": "https://zh.wikisource.org/wiki/項脊軒志"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第11課 煤炭堆上的黃蝴蝶",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "文教1 中華文化基本教材（一）論語選讀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第1課 醉翁亭記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "醉翁亭記",
+          "url": "https://zh.wikisource.org/wiki/醉翁亭記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第2課 水證據－給河流",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第3課 晚遊六橋待月記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "晚遊六橋待月記",
+          "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第4課 玉山去來",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第5課 丁挽",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第6課 唐宋詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第7課 一桿「稱仔」",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "一桿稱仔",
+          "url": "https://zh.wikisource.org/zh-hant/一桿稱仔"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第8課 臺灣女性古典詩文選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第9課 天才夢",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第10課 劉姥姥進大觀園",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "劉姥姥進大觀園",
+          "url": "https://zh.wikisource.org/zh-hant/紅樓夢/第040回"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第11課 我們都失智",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "文教2 中華文化基本教材（二）孟子選讀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 1,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第1課 飛魚季——Arayo",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第2課 出師表",
+      "sourceTier": "public-original-reference",
+      "wordCount": 7,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "出師表",
+          "url": "https://zh.wikisource.org/wiki/出師表"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第3課 兩個孔明的文化玄機",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第4課 勞山道士",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勞山道士",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/160"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第5課 散戲",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第6課 赤壁賦",
+      "sourceTier": "public-original-reference",
+      "wordCount": 5,
+      "shapeCount": 1,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "赤壁賦",
+          "url": "https://zh.wikisource.org/wiki/前赤壁賦"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第7課 扼口",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第8課 詞選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第9課 新詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第10課 燭之武退秦師",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "燭之武退秦師",
+          "url": "https://zh.wikisource.org/wiki/燭之武退秦師"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第11課 真愛",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "文教3 中華文化基本教材（三）墨韓選讀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第1課 大同與小康",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "大同與小康",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/135"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第2課 第九味",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第3課 虬髯客傳",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "虯髯客傳",
+          "url": "https://zh.wikisource.org/zh-hant/虯髯客傳"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第4課 潛藏在認知裡的「錯誤知識」",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第5課 諫逐客書",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "諫逐客書",
+          "url": "https://zh.wikisource.org/wiki/諫逐客書"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第6課 壯遊",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第7課 曲選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第8課 和好的藝術",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第9課 戰士，乾杯！",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第10課 鹿港乘桴記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "鹿港乘桴記",
+          "url": "https://zh.wikisource.org/zh-hant/鹿港乘桴記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第11課 池上日記",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "文教4 中華文化基本教材（四）老莊選讀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第1課 世說新語選（雪夜訪戴、坦腹東床）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "世說新語選（雪夜訪戴、坦腹東床）",
+          "url": "https://zh.wikisource.org/zh-hant/世說新語/任誕"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第2課 項脊軒志",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "項脊軒志",
+          "url": "https://zh.wikisource.org/wiki/項脊軒志"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第3課 初經‧人事",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第4課 小王子選（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第5課 師說",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "師說",
+          "url": "https://zh.wikisource.org/wiki/師說"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第6課 吶喊自序",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "吶喊自序",
+          "url": "https://zh.wikisource.org/wiki/吶喊"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第7課 JADA，我不要作山地人",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第8課 渡台悲歌（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第9課 他鄉與故鄉",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第10課 禹鯀治水",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第11課 蒹葭",
+      "sourceTier": "public-original-reference",
+      "wordCount": 3,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "蒹葭",
+          "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第12課 燭之武退秦師",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "燭之武退秦師",
+          "url": "https://zh.wikisource.org/wiki/燭之武退秦師"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第1課 父後七日",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第2課 寄遠戍東引的莫凡",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第3課 種花",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第4課 與元微之書",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "與元微之書",
+          "url": "https://zh.wikisource.org/zh-hant/與元微之書"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第5課 愛情‧鮮花‧夢想的莊園──殷海光（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第7課 童女之舞（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第8課 男人的撒嬌文化",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第9課 鴻門宴",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "鴻門宴",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/140"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第10課 古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）",
+          "url": "https://zh.wikisource.org/zh-hant/東門行"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "中華文化基本教材第一單元：人文精神",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "中華文化基本教材第二單元：人性與安身立命",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第1課 紅樓夢（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第2課 現代詩選（大安、車過東港不老橋）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第3課 一首詩的完成（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第4課 世界鋼琴家訪問錄－齊瑪漫（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第5課 桃花源記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 2,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "桃花源記",
+          "url": "https://zh.wikisource.org/wiki/桃花源記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第6課 門（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第7課 福和橋",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第8課 虯髯客傳",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "虯髯客傳",
+          "url": "https://zh.wikisource.org/zh-hant/虯髯客傳"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
+          "url": "https://zh.wikisource.org/zh-hant/登高"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第10課 五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 3,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "中華文化基本教材第三單元：人際的互動與衝突",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "中華文化基本教材第四單元：公共領域的構成與治理",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第1課 大同與小康",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "大同與小康",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/135"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第2課 勸和論",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勸和論",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/164"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第3課 自以為的客觀性",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第4課 赤壁賦",
+      "sourceTier": "public-original-reference",
+      "wordCount": 5,
+      "shapeCount": 1,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "赤壁賦",
+          "url": "https://zh.wikisource.org/wiki/前赤壁賦"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第5課 無怨",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第6課 服妖之鑑（節錄）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第7課 黑潮の親子舟",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第8課 火車與稻田",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第9課 竇娥冤",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "竇娥冤",
+          "url": "https://zh.wikisource.org/zh-hant/竇娥冤"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第10課 晚遊六橋待月記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "晚遊六橋待月記",
+          "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "中華文化基本教材第五單元：語言、知識與經典",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "中華文化基本教材第六單元：通往自由與幸福的道路",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第1課 桃花源記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 2,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "桃花源記",
+          "url": "https://zh.wikisource.org/wiki/桃花源記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第2課 再別康橋",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "再別康橋",
+          "url": "https://zh.wikisource.org/zh-hant/再別康橋"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第3課 師說",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "師說",
+          "url": "https://zh.wikisource.org/wiki/師說"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第4課 從「感覺」到「事實」的差距",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第5課 樂府詩選（陌上桑、長干行）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 3,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "樂府詩選（陌上桑、長干行）",
+          "url": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第6課 髻",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第7課 醉翁亭記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "醉翁亭記",
+          "url": "https://zh.wikisource.org/wiki/醉翁亭記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第8課 怪獸臺灣",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第9課 項脊軒志",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "項脊軒志",
+          "url": "https://zh.wikisource.org/wiki/項脊軒志"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第10課 孔乙己",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "孔乙己",
+          "url": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第11課 文學門縫",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "文化教材 論語選讀（找到自己的志向、如何立身處世、為學的方法）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第1課 晚遊六橋待月記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "晚遊六橋待月記",
+          "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第2課 詠物篇",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第3課 劉姥姥進大觀園",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "劉姥姥進大觀園",
+          "url": "https://zh.wikisource.org/zh-hant/紅樓夢/第040回"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第4課 祕密頻道",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第5課 古詩選（生年不滿百、詠史）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第6課 鬼頭刀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第7課 出師表",
+      "sourceTier": "public-original-reference",
+      "wordCount": 7,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "出師表",
+          "url": "https://zh.wikisource.org/wiki/出師表"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第8課 玉山去來",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第9課 岳陽樓記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "岳陽樓記",
+          "url": "https://zh.wikisource.org/zh-hant/岳陽樓記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第10課 現代詩選（狼之獨步、山雨）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第11課 壯遊",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第1課 勞山道士",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勞山道士",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/160"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第2課 發明為需求之母",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第3課 近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
+          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第4課 水證據——給河流",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第5課 燭之武退秦師",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "燭之武退秦師",
+          "url": "https://zh.wikisource.org/wiki/燭之武退秦師"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第6課 一桿「稱仔」",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "一桿稱仔",
+          "url": "https://zh.wikisource.org/zh-hant/一桿稱仔"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第7課 鹿港乘桴記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "鹿港乘桴記",
+          "url": "https://zh.wikisource.org/zh-hant/鹿港乘桴記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第8課 祖靈遺忘的孩子",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第9課 虬髯客傳",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "虯髯客傳",
+          "url": "https://zh.wikisource.org/zh-hant/虯髯客傳"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第10課 現代詩選（坤伶、愛的辯證）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第11課 散戲",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
+          "url": "https://zh.wikisource.org/zh-hant/墨子/兼愛上"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第1課 張李德和詩文選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第2課 天才夢",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第3課 赤壁賦",
+      "sourceTier": "public-original-reference",
+      "wordCount": 5,
+      "shapeCount": 1,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "赤壁賦",
+          "url": "https://zh.wikisource.org/wiki/前赤壁賦"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第4課 尋熊記",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第5課 大同與小康",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "大同與小康",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/135"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第6課 死去活來",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第7課 詞選（浪淘沙、一剪梅、破陣子）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 3,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "詞選（浪淘沙、一剪梅、破陣子）",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第8課 豐富我的天使們",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第9課 諫逐客書",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "諫逐客書",
+          "url": "https://zh.wikisource.org/wiki/諫逐客書"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第10課 現代詩選（小站、雁）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第11課 俊興街二二四巷",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
+          "url": "https://zh.wikisource.org/zh-hant/道德經"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第1課 現代詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第2課 師說",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "師說",
+          "url": "https://zh.wikisource.org/wiki/師說"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第3課 鬼頭刀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第4課 項脊軒志",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "項脊軒志",
+          "url": "https://zh.wikisource.org/wiki/項脊軒志"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第5課 驚情",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第6課 樂府詩選──陌上桑",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "樂府詩選──陌上桑",
+          "url": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第7課 孔乙己",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "孔乙己",
+          "url": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第8課 桃花源記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 2,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "桃花源記",
+          "url": "https://zh.wikisource.org/wiki/桃花源記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第9課 髻",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第10課 左忠毅公逸事",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "左忠毅公逸事",
+          "url": "https://zh.wikisource.org/wiki/左忠毅公軼事"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第11課 天才夢",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "文教 論語選（一）、（二）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第1課 岳陽樓記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "岳陽樓記",
+          "url": "https://zh.wikisource.org/zh-hant/岳陽樓記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第2課 現代詩選（錯誤、愛的辯證（一題二式））",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第3課 晚遊六橋待月記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "晚遊六橋待月記",
+          "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第4課 青春並不消逝，只是遷徙",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第5課 鹿港乘桴記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "鹿港乘桴記",
+          "url": "https://zh.wikisource.org/zh-hant/鹿港乘桴記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第6課 高尾山紀事",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第7課 古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
+          "url": "https://zh.wikisource.org/zh-hant/詠史詩_(弱冠弄柔翰)"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第8課 一桿「稱仔」",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "一桿稱仔",
+          "url": "https://zh.wikisource.org/zh-hant/一桿稱仔"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第9課 出師表",
+      "sourceTier": "public-original-reference",
+      "wordCount": 7,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "出師表",
+          "url": "https://zh.wikisource.org/wiki/出師表"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第10課 雨神眷顧的平原",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第11課 出走與回家",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "文教 論語選：群己與處世、領導與管理",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "自學 馬祖藍眼淚",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第1課 燭之武退秦師",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "燭之武退秦師",
+          "url": "https://zh.wikisource.org/wiki/燭之武退秦師"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第2課 玉山去來",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第3課 勞山道士",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勞山道士",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/160"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第4課 現代詩選（狼之獨步、雁）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第5課 先秦韻文選（詩經・蒹葭、楚辭・漁父）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 4,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "先秦韻文選（詩經・蒹葭、楚辭・漁父）",
+          "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第6課 赤壁賦",
+      "sourceTier": "public-original-reference",
+      "wordCount": 5,
+      "shapeCount": 1,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "赤壁賦",
+          "url": "https://zh.wikisource.org/wiki/前赤壁賦"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第7課 散戲",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第8課 長照食堂",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第9課 劉姥姥",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "劉姥姥進大觀園",
+          "url": "https://zh.wikisource.org/zh-hant/紅樓夢/第040回"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第10課 映照你我的鏡",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第11課 梵谷的向日葵",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "文教 孟子選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 1,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "自學 廢墟裡的少年",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第1課 現代詩選（水之湄、孤獨）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第2課 唐宋詩選（石壕吏、寄黃幾復）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "唐宋詩選（石壕吏、寄黃幾復）",
+          "url": "https://zh.wikisource.org/zh-hant/石壕吏"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第3課 第九味",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第4課 大同與小康",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "大同與小康",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/135"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第5課 詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第7課 戰士，乾杯！",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第8課 七日讀",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第9課 諫逐客書",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "諫逐客書",
+          "url": "https://zh.wikisource.org/wiki/諫逐客書"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第10課 愛與死與IG網紅",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第11課 威尼斯商人",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "文教 墨韓選讀：公輸、猛狗社鼠",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "文教 墨韓選讀：公輸、猛狗社鼠",
+          "url": "https://zh.wikisource.org/zh-hant/墨子/公輸"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "自學 在地的能源革命：德國能源村的故事",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第1課 桃花源記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 2,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "桃花源記",
+          "url": "https://zh.wikisource.org/wiki/桃花源記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第2課 爸爸的花兒落了",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第3課 師說",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "師說",
+          "url": "https://zh.wikisource.org/wiki/師說"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第4課 旅遊紀聞",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第5課 項脊軒志",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "項脊軒志",
+          "url": "https://zh.wikisource.org/wiki/項脊軒志"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第6課 夏之絕句",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第7課 晚遊六橋待月記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "晚遊六橋待月記",
+          "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第8課 梧桐樹",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第9課 一桿稱仔",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "一桿稱仔",
+          "url": "https://zh.wikisource.org/zh-hant/一桿稱仔"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第10課 詩經選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "第11課 新詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "level": "高中一年級",
+      "unit": "自學 世說新語選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第1回 做田",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第2回 出師表",
+      "sourceTier": "public-original-reference",
+      "wordCount": 7,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "出師表",
+          "url": "https://zh.wikisource.org/wiki/出師表"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第3回 髻",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第4回 左忠毅公軼事",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "左忠毅公逸事",
+          "url": "https://zh.wikisource.org/wiki/左忠毅公軼事"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第5回 散戲",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第6回 勞山道士",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勞山道士",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/160"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第7回 八通關種種",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第8回 飛魚季",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第9回 漁父",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "漁父",
+          "url": "https://zh.wikisource.org/zh-hant/漁父"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第10回 樂府古詩選",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "第11回 容忍與自由",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "level": "高中一年級",
+      "unit": "自學 陽羨書生",
+      "sourceTier": "public-original-reference",
+      "wordCount": 3,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "陽羨書生",
+          "url": "https://zh.wikisource.org/zh-hant/説郛_(四庫全書本)/卷115下"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第1回 雅舍",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第2回 醉翁亭記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "醉翁亭記",
+          "url": "https://zh.wikisource.org/wiki/醉翁亭記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第3回 岳陽樓記",
+      "sourceTier": "public-original-reference",
+      "wordCount": 6,
+      "shapeCount": 1,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "岳陽樓記",
+          "url": "https://zh.wikisource.org/zh-hant/岳陽樓記"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第4回 空山靈雨選（暗途、生）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第5回 荒野發聲",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第6回 赤壁賦",
+      "sourceTier": "public-original-reference",
+      "wordCount": 5,
+      "shapeCount": 1,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "赤壁賦",
+          "url": "https://zh.wikisource.org/wiki/前赤壁賦"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第7回 虯髯客傳",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "虯髯客傳",
+          "url": "https://zh.wikisource.org/zh-hant/虯髯客傳"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第8回 漂鳥集選四首",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第9回 畫菊自序",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第10回 唐宋詩選（旅夜書懷、泊船瓜洲）",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 2,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "唐宋詩選（旅夜書懷、泊船瓜洲）",
+          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第11回 新詩選（鹽、水手刀）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "第12回 孔乙己",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 1,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "孔乙己",
+          "url": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "level": "高中二年級",
+      "unit": "自學 用奇謀孔明借箭",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "自學 用奇謀孔明借箭",
+          "url": "https://zh.wikisource.org/zh-hant/三國演義/第046回"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第1回 黃昏裡的祭典",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第2回 燭之武退秦師",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 5,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "燭之武退秦師",
+          "url": "https://zh.wikisource.org/wiki/燭之武退秦師"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第3回 子非魚安知魚之樂",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "子非魚安知魚之樂",
+          "url": "https://zh.wikisource.org/zh-hant/濠梁之辯"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第4回 諫逐客書",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 3,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "諫逐客書",
+          "url": "https://zh.wikisource.org/wiki/諫逐客書"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第5回 馮諼客孟嘗君",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 6,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "馮諼客孟嘗君",
+          "url": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第6回 我的四個假想敵",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第7回 鴻門宴",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 4,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "鴻門宴",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/140"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第8回 魚",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第9回 翡冷翠在下雨",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第10回 詞曲選（破陣子、落梅風）",
+      "sourceTier": "publisher-excerpt-not-confirmed",
+      "wordCount": 0,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [],
+      "status": "missing-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "第11回 勸和論",
+      "sourceTier": "public-original-reference",
+      "wordCount": 1,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "勸和論",
+          "url": "https://cerclearning.tp.edu.tw/classical/datapage/164"
+        }
+      ],
+      "status": "partial-word-data"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "level": "高中二年級",
+      "unit": "自學 林冲夜奔",
+      "sourceTier": "public-original-reference",
+      "wordCount": 2,
+      "shapeCount": 0,
+      "senseCount": 0,
+      "publisherNotesVerified": false,
+      "sourceCandidates": [
+        {
+          "title": "自學 林冲夜奔",
+          "url": "https://zh.wikisource.org/zh-hant/夜奔"
+        }
+      ],
+      "status": "partial-word-data"
+    }
+  ]
+}
