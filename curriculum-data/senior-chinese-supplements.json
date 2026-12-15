@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v30",
+  "revision": "senior-chinese-supplement-v31",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -9475,6 +9475,266 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry content confirms exact headword and complete reading; educational explanation independently authored; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "航行": {
+      "word": "航行",
+      "char": "行",
+      "sound": "ㄒㄧㄥˊ",
+      "zhuyin": "ㄏㄤˊ ㄒㄧㄥˊ",
+      "meaning": "船或飛機在航路上前進",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19793",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "銀行",
+      "soundDistractors": [
+        "ㄏㄤˊ",
+        "ㄒㄧㄥ",
+        "ㄒㄧㄥˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "銀行": {
+      "word": "銀行",
+      "char": "行",
+      "sound": "ㄏㄤˊ",
+      "zhuyin": "ㄧㄣˊ ㄏㄤˊ",
+      "meaning": "提供存款、貸款等服務的金融機構",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=42074",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "航行",
+      "soundDistractors": [
+        "ㄒㄧㄥˊ",
+        "ㄏㄤ",
+        "ㄏㄤˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "省略": {
+      "word": "省略",
+      "char": "省",
+      "sound": "ㄕㄥˇ",
+      "zhuyin": "ㄕㄥˇ ㄌㄩㄝˋ",
+      "meaning": "把不必要的部分略去",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35173",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "省親",
+      "soundDistractors": [
+        "ㄒㄧㄥˇ",
+        "ㄕㄥ",
+        "ㄕㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "省親": {
+      "word": "省親",
+      "char": "省",
+      "sound": "ㄒㄧㄥˇ",
+      "zhuyin": "ㄒㄧㄥˇ ㄑㄧㄣ",
+      "meaning": "前往探望親人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28280",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "省略",
+      "soundDistractors": [
+        "ㄕㄥˇ",
+        "ㄒㄧㄥ",
+        "ㄒㄧㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary radical index confirms full Zhuyin and links ID 28280; character entry ID 28279 confirms visiting sense; individual word page unavailable; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "稱號": {
+      "word": "稱號",
+      "char": "稱",
+      "sound": "ㄔㄥ",
+      "zhuyin": "ㄔㄥ ㄏㄠˋ",
+      "meaning": "用來指稱人的名號或特定名稱",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32261",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "對稱",
+      "soundDistractors": [
+        "ㄔㄥˋ",
+        "ㄔㄥˊ",
+        "ㄔㄥˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "對稱": {
+      "word": "對稱",
+      "char": "稱",
+      "sound": "ㄔㄥˋ",
+      "zhuyin": "ㄉㄨㄟˋ ㄔㄥˋ",
+      "meaning": "物體相對於一條軸線等呈現相應的形態",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=9553",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "稱號",
+      "soundDistractors": [
+        "ㄔㄥ",
+        "ㄔㄥˊ",
+        "ㄔㄥˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "好奇": {
+      "word": "好奇",
+      "char": "好",
+      "sound": "ㄏㄠˋ",
+      "zhuyin": "ㄏㄠˋ ㄑㄧˊ",
+      "meaning": "對陌生或不理解的事物感到興趣",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19466",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "友好",
+      "soundDistractors": [
+        "ㄏㄠˇ",
+        "ㄏㄠ",
+        "ㄏㄠˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "友好": {
+      "word": "友好",
+      "char": "好",
+      "sound": "ㄏㄠˇ",
+      "zhuyin": "ㄧㄡˇ ㄏㄠˇ",
+      "meaning": "彼此相處親善",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41403",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "好奇",
+      "soundDistractors": [
+        "ㄏㄠˋ",
+        "ㄏㄠ",
+        "ㄏㄠˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search index confirms full Zhuyin and exact word entry result ID 41403; individual word page unavailable; character entry ID 19419 lists example; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "航程": {
+      "word": "航程",
+      "char": "航",
+      "sound": "ㄏㄤˊ",
+      "zhuyin": "ㄏㄤˊ ㄔㄥˊ",
+      "meaning": "船舶或飛機行經的路程",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19794",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "盡頭": {
+      "word": "盡頭",
+      "char": "盡",
+      "sound": "ㄐㄧㄣˋ",
+      "zhuyin": "ㄐㄧㄣˋ ㄊㄡˊ",
+      "meaning": "路程或空間的末端",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23391",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "渲染": {
+      "word": "渲染",
+      "char": "渲",
+      "sound": "ㄒㄩㄢˋ",
+      "zhuyin": "ㄒㄩㄢˋ ㄖㄢˇ",
+      "meaning": "繪畫以水墨或色彩呈現明暗，也比喻誇大敘述",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28678",
+      "shapeDistractors": [
+        "喧染",
+        "暄染",
+        "瑄染"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "晦暗": {
+      "word": "晦暗",
+      "char": "晦",
+      "sound": "ㄏㄨㄟˋ",
+      "zhuyin": "ㄏㄨㄟˋ ㄢˋ",
+      "meaning": "光線不足而顯得陰沉",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20624",
+      "shapeDistractors": [
+        "悔暗",
+        "誨暗",
+        "侮暗"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "譬喻": {
+      "word": "譬喻",
+      "char": "譬",
+      "sound": "ㄆㄧˋ",
+      "zhuyin": "ㄆㄧˋ ㄩˋ",
+      "meaning": "利用事物的相似之處來說明另一事物的修辭方法",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3065",
+      "shapeDistractors": [
+        "僻喻",
+        "劈喻",
+        "闢喻"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "烘托": {
+      "word": "烘托",
+      "char": "烘",
+      "sound": "ㄏㄨㄥ",
+      "zhuyin": "ㄏㄨㄥ ㄊㄨㄛ",
+      "meaning": "借周圍事物讓主要對象更加突出",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21049",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "比擬": {
+      "word": "比擬",
+      "char": "擬",
+      "sound": "ㄋㄧˇ",
+      "zhuyin": "ㄅㄧˇ ㄋㄧˇ",
+      "meaning": "拿事物互相比較或模擬",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1223",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "襯托": {
+      "word": "襯托",
+      "char": "襯",
+      "sound": "ㄔㄣˋ",
+      "zhuyin": "ㄔㄣˋ ㄊㄨㄛ",
+      "meaning": "利用其他事物凸顯主體的特徵",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32077",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -9536,7 +9796,10 @@
         "繫鞋帶",
         "驀然",
         "倏忽",
-        "盤桓"
+        "盤桓",
+        "省略",
+        "省親",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -9609,7 +9872,9 @@
         "假裝",
         "假日",
         "酬謝",
-        "矜持"
+        "矜持",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -9758,7 +10023,10 @@
         "效率",
         "祕訣",
         "訣竅",
-        "折服"
+        "折服",
+        "好奇",
+        "友好",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9913,7 +10181,13 @@
         "效率",
         "祕訣",
         "訣竅",
-        "貽誤"
+        "貽誤",
+        "航行",
+        "銀行",
+        "稱號",
+        "對稱",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -9978,7 +10252,8 @@
         "假裝",
         "假日",
         "當然",
-        "上當"
+        "上當",
+        "渲染"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10127,7 +10402,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10179,7 +10456,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10457,7 +10736,11 @@
         "曲折",
         "曲調",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "盡頭",
+        "渲染",
+        "晦暗",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10513,7 +10796,10 @@
         "種類",
         "種植",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -10558,7 +10844,8 @@
         "凜冽",
         "朝陽",
         "朝廷",
-        "寧靜"
+        "寧靜",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10643,7 +10930,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -10724,7 +11014,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10935,7 +11230,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -11050,7 +11352,8 @@
         "假裝",
         "假日",
         "矜持",
-        "寧靜"
+        "寧靜",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11178,7 +11481,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11249,7 +11559,9 @@
         "脆弱",
         "孱弱",
         "羸弱",
-        "酬謝"
+        "酬謝",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -11357,7 +11669,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11471,7 +11785,11 @@
         "珍藏",
         "寶藏",
         "傳統",
-        "傳奇"
+        "傳奇",
+        "省略",
+        "省親",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -11609,7 +11927,11 @@
         "效率",
         "傳統",
         "傳奇",
-        "貽誤"
+        "貽誤",
+        "航行",
+        "銀行",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -11663,7 +11985,8 @@
         "薰陶",
         "曲折",
         "曲調",
-        "傳奇"
+        "傳奇",
+        "烘托"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -11857,7 +12180,8 @@
         "鮮豔",
         "激動",
         "曲折",
-        "曲調"
+        "曲調",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11942,7 +12266,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11989,7 +12318,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -12130,7 +12461,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12433,7 +12766,9 @@
         "興奮",
         "興趣",
         "彰顯",
-        "折服"
+        "折服",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -12530,7 +12865,13 @@
         "開闢",
         "堵塞",
         "要塞",
-        "盤桓"
+        "盤桓",
+        "航行",
+        "銀行",
+        "好奇",
+        "友好",
+        "航程",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -12607,7 +12948,9 @@
         "要塞",
         "屏息",
         "屏風",
-        "傳統"
+        "傳統",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -12737,7 +13080,9 @@
         "方便",
         "開闢",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -12991,7 +13336,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13041,7 +13393,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -13152,7 +13506,9 @@
         "假裝",
         "假日",
         "酬謝",
-        "矜持"
+        "矜持",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -13301,7 +13657,10 @@
         "效率",
         "祕訣",
         "訣竅",
-        "折服"
+        "折服",
+        "好奇",
+        "友好",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13382,7 +13741,9 @@
         "鮮豔",
         "屏息",
         "屏風",
-        "矜持"
+        "矜持",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -13457,7 +13818,10 @@
         "湖泊",
         "漂流",
         "蕭條",
-        "開墾"
+        "開墾",
+        "省略",
+        "省親",
+        "航程"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13505,7 +13869,10 @@
         "湖泊",
         "漂流",
         "蕭條",
-        "開墾"
+        "開墾",
+        "省略",
+        "省親",
+        "航程"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13607,7 +13974,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13654,7 +14026,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13865,7 +14239,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -13911,7 +14287,10 @@
         "繫鞋帶",
         "驀然",
         "倏忽",
-        "盤桓"
+        "盤桓",
+        "省略",
+        "省親",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -13985,7 +14364,9 @@
         "鮮豔",
         "屏息",
         "屏風",
-        "矜持"
+        "矜持",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -14096,7 +14477,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -14184,7 +14572,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -14399,7 +14789,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14480,7 +14877,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14592,7 +14994,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -14816,7 +15225,9 @@
         "酬勞",
         "祕訣",
         "訣竅",
-        "貽誤"
+        "貽誤",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -14877,7 +15288,9 @@
         "方便",
         "開闢",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -15008,7 +15421,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -15070,7 +15488,8 @@
         "鮮豔",
         "激動",
         "曲折",
-        "曲調"
+        "曲調",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15181,7 +15600,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15380,7 +15801,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -15682,7 +16105,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -15877,7 +16303,8 @@
         "凜冽",
         "朝陽",
         "朝廷",
-        "寧靜"
+        "寧靜",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -15936,7 +16363,14 @@
         "參與",
         "與其",
         "轉折",
-        "折服"
+        "折服",
+        "省略",
+        "省親",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -16023,7 +16457,10 @@
         "繫鞋帶",
         "驀然",
         "倏忽",
-        "盤桓"
+        "盤桓",
+        "省略",
+        "省親",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -16170,7 +16607,10 @@
         "效率",
         "祕訣",
         "訣竅",
-        "折服"
+        "折服",
+        "好奇",
+        "友好",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -16371,7 +16811,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -16449,7 +16891,11 @@
         "曲折",
         "曲調",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "盡頭",
+        "渲染",
+        "晦暗",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -16572,7 +17018,11 @@
         "珍藏",
         "寶藏",
         "傳統",
-        "傳奇"
+        "傳奇",
+        "省略",
+        "省親",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -16627,7 +17077,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -16783,7 +17235,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -16957,7 +17416,8 @@
         "凜冽",
         "朝陽",
         "朝廷",
-        "寧靜"
+        "寧靜",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -17120,7 +17580,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -17250,7 +17717,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17290,7 +17762,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -17513,7 +17988,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17608,7 +18088,13 @@
         "開闢",
         "堵塞",
         "要塞",
-        "盤桓"
+        "盤桓",
+        "航行",
+        "銀行",
+        "好奇",
+        "友好",
+        "航程",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -17683,7 +18169,9 @@
         "率領",
         "效率",
         "祕訣",
-        "訣竅"
+        "訣竅",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -17766,7 +18254,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17815,7 +18308,10 @@
         "種類",
         "種植",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -17862,7 +18358,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -18021,7 +18519,9 @@
         "方便",
         "開闢",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -18181,7 +18681,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18213,7 +18718,8 @@
         "薰陶",
         "曲折",
         "曲調",
-        "傳奇"
+        "傳奇",
+        "烘托"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -18321,7 +18827,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18430,7 +18938,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -18545,7 +19060,8 @@
         "假裝",
         "假日",
         "矜持",
-        "寧靜"
+        "寧靜",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -18917,7 +19433,8 @@
         "鮮豔",
         "激動",
         "曲折",
-        "曲調"
+        "曲調",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19030,7 +19547,9 @@
         "興奮",
         "興趣",
         "彰顯",
-        "折服"
+        "折服",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -19117,7 +19636,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19244,7 +19768,9 @@
         "空缺",
         "彰顯",
         "傳播",
-        "轉折"
+        "轉折",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -19390,7 +19916,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19537,7 +20068,10 @@
         "效率",
         "祕訣",
         "訣竅",
-        "折服"
+        "折服",
+        "好奇",
+        "友好",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -19584,7 +20118,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -19634,7 +20171,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -19840,7 +20379,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -19973,7 +20514,8 @@
         "假裝",
         "假日",
         "矜持",
-        "寧靜"
+        "寧靜",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -20289,7 +20831,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20334,7 +20881,8 @@
         "凜冽",
         "朝陽",
         "朝廷",
-        "寧靜"
+        "寧靜",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -20437,7 +20985,9 @@
         "方便",
         "開闢",
         "堵塞",
-        "要塞"
+        "要塞",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -20558,7 +21108,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20843,7 +21398,13 @@
         "開闢",
         "堵塞",
         "要塞",
-        "盤桓"
+        "盤桓",
+        "航行",
+        "銀行",
+        "好奇",
+        "友好",
+        "航程",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -21022,7 +21583,8 @@
         "朝陽",
         "朝廷",
         "旋轉",
-        "旋風"
+        "旋風",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -21067,7 +21629,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -21206,7 +21770,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21291,7 +21860,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21389,7 +21963,8 @@
         "薰陶",
         "曲折",
         "曲調",
-        "傳奇"
+        "傳奇",
+        "烘托"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -21461,7 +22036,9 @@
         "脆弱",
         "孱弱",
         "羸弱",
-        "酬謝"
+        "酬謝",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -21580,7 +22157,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -21703,7 +22287,9 @@
         "空缺",
         "彰顯",
         "傳播",
-        "轉折"
+        "轉折",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -21811,7 +22397,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -21924,7 +22517,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -22049,7 +22644,9 @@
         "空缺",
         "彰顯",
         "傳播",
-        "轉折"
+        "轉折",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -22130,7 +22727,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22215,7 +22817,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22408,7 +23015,8 @@
         "鮮豔",
         "激動",
         "曲折",
-        "曲調"
+        "曲調",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22520,7 +23128,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -22710,7 +23325,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -22759,7 +23381,9 @@
         "興奮",
         "興趣",
         "彰顯",
-        "折服"
+        "折服",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -22829,7 +23453,8 @@
         "旋轉",
         "旋風",
         "當然",
-        "上當"
+        "上當",
+        "渲染"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -22852,7 +23477,9 @@
         "折扣",
         "當然",
         "上當",
-        "酬勞"
+        "酬勞",
+        "航行",
+        "銀行"
       ],
       "additionalArticleIds": [
         "alt-contracts",
@@ -22960,7 +23587,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23118,7 +23747,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -23263,7 +23894,10 @@
         "效率",
         "祕訣",
         "訣竅",
-        "折服"
+        "折服",
+        "好奇",
+        "友好",
+        "譬喻"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -23365,7 +23999,13 @@
         "開闢",
         "堵塞",
         "要塞",
-        "盤桓"
+        "盤桓",
+        "航行",
+        "銀行",
+        "好奇",
+        "友好",
+        "航程",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -23420,7 +24060,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -23536,7 +24178,8 @@
         "凜冽",
         "朝陽",
         "朝廷",
-        "寧靜"
+        "寧靜",
+        "晦暗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -23760,7 +24403,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23845,7 +24493,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23967,7 +24620,14 @@
         "假日",
         "矜持",
         "傳奇",
-        "忌憚"
+        "忌憚",
+        "省略",
+        "省親",
+        "好奇",
+        "友好",
+        "晦暗",
+        "烘托",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -24159,7 +24819,9 @@
         "激動",
         "假裝",
         "假日",
-        "傳統"
+        "傳統",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -24212,7 +24874,8 @@
         "薰陶",
         "曲折",
         "曲調",
-        "傳奇"
+        "傳奇",
+        "烘托"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -24307,7 +24970,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "航行",
+        "銀行",
+        "航程"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -24494,7 +25160,9 @@
         "轉折",
         "當然",
         "上當",
-        "折服"
+        "折服",
+        "譬喻",
+        "比擬"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -24565,7 +25233,9 @@
         "假裝",
         "假日",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "省略",
+        "省親"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -24643,7 +25313,11 @@
         "曲折",
         "曲調",
         "盤桓",
-        "寧靜"
+        "寧靜",
+        "盡頭",
+        "渲染",
+        "晦暗",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -25071,7 +25745,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25183,7 +25862,14 @@
         "屏息",
         "屏風",
         "曲折",
-        "曲調"
+        "曲調",
+        "稱號",
+        "對稱",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -25271,7 +25957,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25356,7 +26047,12 @@
         "鮮明",
         "鮮少",
         "鮮豔",
-        "寧靜"
+        "寧靜",
+        "晦暗",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25449,7 +26145,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -25561,7 +26259,11 @@
         "珍藏",
         "寶藏",
         "傳統",
-        "傳奇"
+        "傳奇",
+        "省略",
+        "省親",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -25609,7 +26311,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -25681,7 +26385,9 @@
         "興奮",
         "興趣",
         "彰顯",
-        "折服"
+        "折服",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -25736,7 +26442,9 @@
         "興奮",
         "興趣",
         "彰顯",
-        "折服"
+        "折服",
+        "稱號",
+        "對稱"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -25790,7 +26498,14 @@
         "參與",
         "與其",
         "轉折",
-        "折服"
+        "折服",
+        "省略",
+        "省親",
+        "渲染",
+        "譬喻",
+        "烘托",
+        "比擬",
+        "襯托"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -25833,7 +26548,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -25970,7 +26687,13 @@
         "開闢",
         "堵塞",
         "要塞",
-        "盤桓"
+        "盤桓",
+        "航行",
+        "銀行",
+        "好奇",
+        "友好",
+        "航程",
+        "盡頭"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -26037,7 +26760,9 @@
         "申辯",
         "徵求",
         "酌情",
-        "朝政"
+        "朝政",
+        "好奇",
+        "友好"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -27236,6 +27961,105 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=148&webMd=2",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom entry retrieved text confirms headword and definition; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "integrity-and-public-action",
+        "themes": [
+          "ethics",
+          "justice",
+          "power",
+          "oppression",
+          "history",
+          "loyal",
+          "court",
+          "friend",
+          "rules",
+          "humanity",
+          "satire"
+        ],
+        "items": [
+          {
+            "word": "明哲保身",
+            "meaning": "看清情勢而避開可能危及自身的事情",
+            "usage": "只考避免危險或政治牽連的義項；不能把所有自保行為一概貶抑",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=207&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry search excerpt confirms headword and sense; page unavailable; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "潔身自好",
+            "meaning": "維持自身操守，不參與不正當行為",
+            "usage": "限正面操守義，明確指出拒絕不道德行為；不考只顧自己的另一義項",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7637&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom reference entry full text confirms headword and selected sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "同流合汙",
+            "meaning": "跟隨品行不良的人共同從事不正當行為",
+            "usage": "明示實際參與惡行，不只是受潮流影響",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1702&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "仗義執言",
+            "meaning": "為維護正義而勇於發言",
+            "usage": "明示公開替受不公待遇者說話，不只是自己拒絕參與",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7556&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom reference entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "speech-evidence-and-certainty",
+        "themes": [
+          "truth",
+          "media",
+          "debate",
+          "rhetoric",
+          "report",
+          "science",
+          "history",
+          "justice",
+          "philosophy",
+          "secret"
+        ],
+        "items": [
+          {
+            "word": "道聽塗說",
+            "meaning": "未經核實便轉述聽來的消息",
+            "usage": "凸顯聽自他人且未查證，不假定消息已被證明為假",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1146&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "耳聞目睹",
+            "meaning": "自己親身聽見與看見",
+            "usage": "明示親歷的感官經驗，不保證由此作出的推論正確",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=9474&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom reference entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "言之鑿鑿",
+            "meaning": "所說的話確實而有依據",
+            "usage": "凸顯言論本身有具體證據，不把語氣肯定當成證據",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=6832&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom reference entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "姑妄言之",
+            "meaning": "姑且說出一種未必正確的看法",
+            "usage": "凸顯說話者自己明言不保證正確，不強調轉述他人傳聞",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=959&webMd=2",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
           }
         ]
       }
