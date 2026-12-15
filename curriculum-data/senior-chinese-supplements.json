@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v25",
+  "revision": "senior-chinese-supplement-v26",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -7565,6 +7565,444 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official entry title matched by public search or opened page; independent educational definition and distractors; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "差遣": {
+      "word": "差遣",
+      "char": "差",
+      "sound": "ㄔㄞ",
+      "zhuyin": "ㄔㄞ ㄑㄧㄢˇ",
+      "meaning": "指派某人執行指定事務",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31707",
+      "shapeDistractors": [
+        "差譴",
+        "差繾",
+        "差謙"
+      ],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "差錯",
+      "soundDistractors": [
+        "ㄔㄚ",
+        "ㄔㄚˋ",
+        "ㄔㄞˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "差錯": {
+      "word": "差錯",
+      "char": "差",
+      "sound": "ㄔㄚ",
+      "zhuyin": "ㄔㄚ ㄘㄨㄛˋ",
+      "meaning": "辦事時發生的錯誤",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31529",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "差遣",
+      "soundDistractors": [
+        "ㄔㄞ",
+        "ㄔㄚˋ",
+        "ㄔㄞˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "奔喪": {
+      "word": "奔喪",
+      "char": "喪",
+      "sound": "ㄙㄤ",
+      "zhuyin": "ㄅㄣ ㄙㄤ",
+      "meaning": "趕回去處理親人去世後的事務",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1050",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "喪失",
+      "soundDistractors": [
+        "ㄙㄤˊ",
+        "ㄙㄤˇ",
+        "ㄙㄤˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "喪失": {
+      "word": "喪失",
+      "char": "喪",
+      "sound": "ㄙㄤˋ",
+      "zhuyin": "ㄙㄤˋ ㄕ",
+      "meaning": "原來擁有的資格或事物不再保有",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38984",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "奔喪",
+      "soundDistractors": [
+        "ㄙㄤ",
+        "ㄙㄤˊ",
+        "ㄙㄤˇ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "盛飯": {
+      "word": "盛飯",
+      "char": "盛",
+      "sound": "ㄔㄥˊ",
+      "zhuyin": "ㄔㄥˊ ㄈㄢˋ",
+      "meaning": "把煮熟的米飯裝到容器中",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=46002",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "盛大",
+      "soundDistractors": [
+        "ㄕㄥˋ",
+        "ㄔㄥˋ",
+        "ㄕㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "盛大": {
+      "word": "盛大",
+      "char": "盛",
+      "sound": "ㄕㄥˋ",
+      "zhuyin": "ㄕㄥˋ ㄉㄚˋ",
+      "meaning": "儀式或活動的場面規模宏大",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35195",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "盛飯",
+      "soundDistractors": [
+        "ㄔㄥˊ",
+        "ㄔㄥˋ",
+        "ㄕㄥˊ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "降落": {
+      "word": "降落",
+      "char": "降",
+      "sound": "ㄐㄧㄤˋ",
+      "zhuyin": "ㄐㄧㄤˋ ㄌㄨㄛˋ",
+      "meaning": "從較高處移至較低處或地面",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23513",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "投降",
+      "soundDistractors": [
+        "ㄒㄧㄤˊ",
+        "ㄐㄧㄤˊ",
+        "ㄒㄧㄤˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "投降": {
+      "word": "投降",
+      "char": "降",
+      "sound": "ㄒㄧㄤˊ",
+      "zhuyin": "ㄊㄡˊ ㄒㄧㄤˊ",
+      "meaning": "放棄對抗而服從對方",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10313",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "降落",
+      "soundDistractors": [
+        "ㄐㄧㄤˋ",
+        "ㄐㄧㄤˊ",
+        "ㄒㄧㄤˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "行列": {
+      "word": "行列",
+      "char": "行",
+      "sound": "ㄏㄤˊ",
+      "zhuyin": "ㄏㄤˊ ㄌㄧㄝˋ",
+      "meaning": "按一定方式排列成的隊伍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19767",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "行為",
+      "soundDistractors": [
+        "ㄒㄧㄥˊ",
+        "ㄏㄤˋ",
+        "ㄒㄧㄥˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "行為": {
+      "word": "行為",
+      "char": "行",
+      "sound": "ㄒㄧㄥˊ",
+      "zhuyin": "ㄒㄧㄥˊ ㄨㄟˊ",
+      "meaning": "個人實際表現於外的動作或舉止",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28273",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "行列",
+      "soundDistractors": [
+        "ㄏㄤˊ",
+        "ㄏㄤˋ",
+        "ㄒㄧㄥˋ"
+      ],
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "模樣": {
+      "word": "模樣",
+      "char": "模",
+      "sound": "ㄇㄛˊ",
+      "zhuyin": "ㄇㄛˊ ㄧㄤˋ",
+      "meaning": "人物的外觀或事物的形態",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3667",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "模型": {
+      "word": "模型",
+      "char": "模",
+      "sound": "ㄇㄛˊ",
+      "zhuyin": "ㄇㄛˊ ㄒㄧㄥˊ",
+      "meaning": "依實物外形製成供展示或研究的樣品",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3664",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "角落": {
+      "word": "角落",
+      "char": "角",
+      "sound": "ㄐㄧㄠˇ",
+      "zhuyin": "ㄐㄧㄠˇ ㄌㄨㄛˋ",
+      "meaning": "邊緣交接或較少受到注意的地方",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22430",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "姿態": {
+      "word": "姿態",
+      "char": "姿",
+      "sound": "ㄗ",
+      "zhuyin": "ㄗ ㄊㄞˋ",
+      "meaning": "人呈現的體態或舉止",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=36631",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "舛錯": {
+      "word": "舛錯",
+      "char": "舛",
+      "sound": "ㄔㄨㄢˇ",
+      "zhuyin": "ㄔㄨㄢˇ ㄘㄨㄛˋ",
+      "meaning": "事務或記錄中的錯誤",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32872",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "失誤": {
+      "word": "失誤",
+      "char": "誤",
+      "sound": "ㄨˋ",
+      "zhuyin": "ㄕ ㄨˋ",
+      "meaning": "因判斷或操作不當而出現錯誤",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33188",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "閃失": {
+      "word": "閃失",
+      "char": "閃",
+      "sound": "ㄕㄢˇ",
+      "zhuyin": "ㄕㄢˇ ㄕ",
+      "meaning": "未預料到的疏失或意外",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34494",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "排列": {
+      "word": "排列",
+      "char": "列",
+      "sound": "ㄌㄧㄝˋ",
+      "zhuyin": "ㄆㄞˊ ㄌㄧㄝˋ",
+      "meaning": "依某種次序放置或組成隊伍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2542",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "淪喪": {
+      "word": "淪喪",
+      "char": "淪",
+      "sound": "ㄌㄨㄣˊ",
+      "zhuyin": "ㄌㄨㄣˊ ㄙㄤˋ",
+      "meaning": "原有的價值、道德或秩序逐漸失去",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=15567",
+      "shapeDistractors": [
+        "倫喪",
+        "輪喪",
+        "論喪"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "樂意": {
+      "word": "樂意",
+      "char": "樂",
+      "sound": "ㄌㄜˋ",
+      "zhuyin": "ㄌㄜˋ ㄧˋ",
+      "meaning": "出於自身意願而接受或從事某事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=13266",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official entry page: headword and full reading checked; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "舉動": {
+      "word": "舉動",
+      "char": "舉",
+      "sound": "ㄐㄩˇ",
+      "zhuyin": "ㄐㄩˇ ㄉㄨㄥˋ",
+      "meaning": "人所採取的具體動作",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23936",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "行動": {
+      "word": "行動",
+      "char": "行",
+      "sound": "ㄒㄧㄥˊ",
+      "zhuyin": "ㄒㄧㄥˊ ㄉㄨㄥˋ",
+      "meaning": "實際從事某項活動或付諸實踐",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28215",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "隆重": {
+      "word": "隆重",
+      "char": "隆",
+      "sound": "ㄌㄨㄥˊ",
+      "zhuyin": "ㄌㄨㄥˊ ㄓㄨㄥˋ",
+      "meaning": "典禮或接待等十分正式且規模不小",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=15625",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "盛況": {
+      "word": "盛況",
+      "char": "盛",
+      "sound": "ㄕㄥˋ",
+      "zhuyin": "ㄕㄥˋ ㄎㄨㄤˋ",
+      "meaning": "活動熱烈且規模宏大的情景",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35200",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "樂器": {
+      "word": "樂器",
+      "char": "樂",
+      "sound": "ㄩㄝˋ",
+      "zhuyin": "ㄩㄝˋ ㄑㄧˋ",
+      "meaning": "演奏音樂時使用的器具",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=44664",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "感染": {
+      "word": "感染",
+      "char": "染",
+      "sound": "ㄖㄢˇ",
+      "zhuyin": "ㄍㄢˇ ㄖㄢˇ",
+      "meaning": "受到病原侵入，或受到他人情緒思想影響",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=16442",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "傳染": {
+      "word": "傳染",
+      "char": "傳",
+      "sound": "ㄔㄨㄢˊ",
+      "zhuyin": "ㄔㄨㄢˊ ㄖㄢˇ",
+      "meaning": "病原或疾病由一個來源傳給其他個體",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32860",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "自傳": {
+      "word": "自傳",
+      "char": "傳",
+      "sound": "ㄓㄨㄢˋ",
+      "zhuyin": "ㄗˋ ㄓㄨㄢˋ",
+      "meaning": "作者敘寫自己一生或部分人生經歷的作品",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=36866",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "著陸": {
+      "word": "著陸",
+      "char": "著",
+      "sound": "ㄓㄨㄛˊ",
+      "zhuyin": "ㄓㄨㄛˊ ㄌㄨˋ",
+      "meaning": "飛行物體由空中落到地面",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30821",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "屏障": {
+      "word": "屏障",
+      "char": "屏",
+      "sound": "ㄆㄧㄥˊ",
+      "zhuyin": "ㄆㄧㄥˊ ㄓㄤˋ",
+      "meaning": "具有遮蔽或防護作用的物體或條件",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3398",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -7619,7 +8057,9 @@
         "埋沒",
         "相逢",
         "相貌",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7676,7 +8116,11 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7797,7 +8241,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7899,7 +8351,24 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "降落",
+        "投降",
+        "行列",
+        "行為",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -8086,7 +8555,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8121,7 +8598,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -8175,7 +8654,14 @@
         "嗚咽",
         "冠軍",
         "衣冠塚",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8272,7 +8758,21 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8741,7 +9241,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -8834,7 +9343,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8929,7 +9446,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -8989,7 +9517,11 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -9086,7 +9618,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9171,7 +9707,21 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -9260,7 +9810,27 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "降落",
+        "投降",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -9421,7 +9991,12 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -9711,7 +10286,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9773,7 +10352,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9805,7 +10392,9 @@
         "著述",
         "閒暇",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -9844,7 +10433,9 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -9904,7 +10495,11 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -10020,7 +10615,17 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "降落",
+        "投降",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -10076,7 +10681,11 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10133,7 +10742,9 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -10180,7 +10791,10 @@
         "折扣",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -10235,7 +10849,9 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -10394,7 +11010,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -10427,7 +11054,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10506,7 +11135,11 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -10627,7 +11260,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -10694,7 +11335,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -10991,7 +11636,13 @@
         "後悔",
         "咽喉",
         "嗚咽",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -11034,7 +11685,13 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "降落",
+        "投降",
+        "行列",
+        "行為"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -11119,7 +11776,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11158,7 +11823,9 @@
         "埋沒",
         "相逢",
         "相貌",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -11218,7 +11885,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -11301,7 +11972,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -11568,7 +12248,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11720,7 +12411,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11756,7 +12456,10 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -11896,7 +12599,24 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "盛飯",
+        "盛大",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -11942,7 +12662,10 @@
         "折扣",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -11981,7 +12704,9 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -12194,7 +12919,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12323,7 +13052,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12428,7 +13165,11 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -12704,7 +13445,9 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -12788,7 +13531,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -12953,7 +13698,9 @@
         "埋沒",
         "相逢",
         "相貌",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -13072,7 +13819,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13143,7 +13898,11 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -13240,7 +13999,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -13392,7 +14159,21 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13430,7 +14211,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -13557,7 +14340,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -13659,7 +14451,21 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13727,7 +14533,11 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -13818,7 +14628,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14086,7 +14907,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14227,7 +15056,17 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "降落",
+        "投降",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -14284,7 +15123,13 @@
         "磨練",
         "石磨",
         "記載",
-        "載重"
+        "載重",
+        "降落",
+        "投降",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -14578,7 +15423,10 @@
         "折扣",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -14646,7 +15494,9 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -14840,7 +15690,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14921,7 +15775,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -15014,7 +15877,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -15139,7 +16010,12 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -15202,7 +16078,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15264,7 +16148,9 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -15360,7 +16246,11 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -15578,7 +16468,20 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -15830,7 +16733,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15910,7 +16821,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -16090,7 +17003,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -16198,7 +17119,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -16304,7 +17233,21 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16386,7 +17329,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16578,7 +17529,10 @@
         "折扣",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -16851,7 +17805,9 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -16925,7 +17881,17 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "降落",
+        "投降",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -17026,7 +17992,21 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "差遣",
+        "差錯",
+        "奔喪",
+        "喪失",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17459,7 +18439,11 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -17545,7 +18529,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -17643,7 +18638,20 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -17723,7 +18731,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -17825,7 +18842,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -17925,7 +18946,20 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -18098,7 +19132,9 @@
         "著述",
         "閒暇",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -18161,7 +19197,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18290,7 +19334,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -18349,7 +19402,9 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -18436,7 +19491,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -18659,7 +19725,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18793,7 +19863,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -18910,7 +19988,15 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -18987,7 +20073,17 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "降落",
+        "投降",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -19025,7 +20121,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -19079,7 +20177,14 @@
         "嗚咽",
         "冠軍",
         "衣冠塚",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -19144,7 +20249,11 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -19469,7 +20578,18 @@
         "睥睨",
         "漠視",
         "恪守",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -19522,7 +20642,9 @@
         "勘察",
         "勘查",
         "勘測",
-        "勘驗"
+        "勘驗",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -19631,7 +20753,15 @@
         "恭敬",
         "虔誠",
         "懇辭",
-        "哽咽"
+        "哽咽",
+        "奔喪",
+        "喪失",
+        "盛飯",
+        "盛大",
+        "淪喪",
+        "樂意",
+        "舉動",
+        "行動"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -19944,7 +21074,11 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19996,7 +21130,9 @@
         "解剖",
         "剖開",
         "漂浮",
-        "漂白"
+        "漂白",
+        "盛飯",
+        "盛大"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -20126,7 +21262,15 @@
         "戒備",
         "警戒",
         "勁敵",
-        "勁頭"
+        "勁頭",
+        "差遣",
+        "差錯",
+        "行列",
+        "行為",
+        "舛錯",
+        "失誤",
+        "閃失",
+        "排列"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20243,7 +21387,12 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -20348,7 +21497,9 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "降落",
+        "投降"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -20500,7 +21651,16 @@
         "縫合",
         "接縫",
         "解剖",
-        "剖開"
+        "剖開",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -20821,7 +21981,21 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "盛飯",
+        "盛大",
+        "模樣",
+        "模型",
+        "角落",
+        "姿態",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -21183,7 +22357,17 @@
         "勁頭",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "降落",
+        "投降",
+        "隆重",
+        "盛況",
+        "樂器",
+        "感染",
+        "傳染",
+        "自傳",
+        "著陸",
+        "屏障"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -21946,6 +23130,105 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=341",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official search result matched to headword; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "achievement-and-setbacks",
+        "themes": [
+          "teacher",
+          "self",
+          "hero",
+          "talent",
+          "work",
+          "science",
+          "invention",
+          "history",
+          "survival",
+          "philosophy"
+        ],
+        "items": [
+          {
+            "word": "一鳴驚人",
+            "meaning": "平常未受矚目，突然展現令人驚訝的成就",
+            "usage": "題幹要指出原先並不出名與突然亮眼的表現",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=59",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "一蹶不振",
+            "meaning": "受到挫敗之後長期無法恢復原有的精神或局面",
+            "usage": "重點是挫敗後一直未能恢復",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=836",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "東山再起",
+            "meaning": "原本失勢或退出的人重新取得地位或有所成就",
+            "usage": "須有退出或挫敗後再次出發並恢復的情節",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-52",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "功虧一簣",
+            "meaning": "事情即將完成，卻因未堅持到最後而失敗",
+            "usage": "須突出最後一步未完成，而非一般挫折",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-57",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "perspective-and-ambition",
+        "themes": [
+          "science",
+          "truth",
+          "debate",
+          "report",
+          "philosophy",
+          "teacher",
+          "history",
+          "self",
+          "ideal",
+          "work",
+          "ecology"
+        ],
+        "items": [
+          {
+            "word": "高瞻遠矚",
+            "meaning": "考慮範圍廣且能預見較長遠的發展",
+            "usage": "重點是眼光與決策兼顧長期影響",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1099",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "坐井觀天",
+            "meaning": "因接觸範圍有限而見識狹窄",
+            "usage": "須凸顯生活或見聞範圍狹窄，不宜與片面取證混用",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=73",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "管窺蠡測",
+            "meaning": "以有限的觀察或資料推論整體，見識不夠全面",
+            "usage": "重點是取樣或觀察片面卻推論整體；與坐井觀天有語義交集，需獨立審題",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=667",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          },
+          {
+            "word": "鴻鵠之志",
+            "meaning": "抱持遠大的理想或志向",
+            "usage": "重點是個人追求的目標，而非對局勢的分析",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1486",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
           }
         ]
       }
