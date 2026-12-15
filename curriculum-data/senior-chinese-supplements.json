@@ -5798,11 +5798,7 @@
         "workTitles": [
           "蒹葭"
         ],
-        "shapeDistractors": [
-          "蒹瑕",
-          "蒹遐",
-          "兼葭"
-        ],
+        "shapeDistractors": [],
         "pronunciationEligible": true,
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15"
