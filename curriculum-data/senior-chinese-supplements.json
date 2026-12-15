@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v5",
+  "revision": "senior-chinese-supplement-v6",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5679,5 +5679,2239 @@
         "textSource": "https://zh.wikisource.org/zh-hant/桃花源記"
       }
     ]
+  },
+  "lessonLexicon": {
+    "revision": "lesson-lexicon-v1",
+    "entries": [
+      {
+        "word": "阡陌",
+        "char": "阡",
+        "sound": "ㄑㄧㄢ",
+        "zhuyin": "ㄑㄧㄢ ㄇㄛˋ",
+        "meaning": "田間道路",
+        "title": "桃花源記",
+        "quote": "阡陌交通",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=100547",
+        "textSource": "https://zh.wikisource.org/wiki/桃花源記",
+        "workTitles": [
+          "桃花源記"
+        ],
+        "shapeDistractors": [
+          "芊陌",
+          "阡墨",
+          "阡莫"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "枇杷",
+        "char": "杷",
+        "sound": "ㄆㄚˊ",
+        "zhuyin": "ㄆㄧˊ ㄆㄚˊ",
+        "meaning": "果樹及其果實",
+        "title": "項脊軒志",
+        "quote": "庭有枇杷樹",
+        "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2980",
+        "textSource": "https://zh.wikisource.org/wiki/項脊軒志",
+        "workTitles": [
+          "項脊軒志"
+        ],
+        "shapeDistractors": [
+          "枇琶",
+          "批杷",
+          "枇耙"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "臧否",
+        "char": "否",
+        "sound": "ㄆㄧˇ",
+        "zhuyin": "ㄗㄤ ㄆㄧˇ",
+        "meaning": "善惡、褒貶",
+        "title": "出師表",
+        "quote": "陟罰臧否，不宜異同",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=139019",
+        "textSource": "https://zh.wikisource.org/wiki/出師表",
+        "workTitles": [
+          "出師表"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "須臾",
+        "char": "臾",
+        "sound": "ㄩˊ",
+        "zhuyin": "ㄒㄩ ㄩˊ",
+        "meaning": "短暫的時間",
+        "title": "赤壁賦",
+        "quote": "哀吾生之須臾，羨長江之無窮",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=111400",
+        "textSource": "https://zh.wikisource.org/wiki/前赤壁賦",
+        "workTitles": [
+          "赤壁賦"
+        ],
+        "shapeDistractors": [
+          "須庾",
+          "鬚臾",
+          "須叟"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "泬寥",
+        "char": "泬",
+        "sound": "ㄒㄩㄝˋ",
+        "zhuyin": "ㄒㄩㄝˋ ㄌㄧㄠˊ",
+        "meaning": "空曠寂寥",
+        "title": "鹿港乘桴記",
+        "quote": "邑里猶是，而泬寥矣",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=111883",
+        "textSource": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "workTitles": [
+          "鹿港乘桴記"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "蒹葭",
+        "char": "葭",
+        "sound": "ㄐㄧㄚ",
+        "zhuyin": "ㄐㄧㄢ ㄐㄧㄚ",
+        "meaning": "水邊的蘆荻類植物",
+        "title": "蒹葭",
+        "quote": "蒹葭蒼蒼，白露為霜",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=92798",
+        "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+        "workTitles": [
+          "蒹葭"
+        ],
+        "shapeDistractors": [
+          "蒹瑕",
+          "蒹遐",
+          "兼葭"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "溯洄",
+        "char": "洄",
+        "sound": "ㄏㄨㄟˊ",
+        "zhuyin": "ㄙㄨˋ ㄏㄨㄟˊ",
+        "meaning": "逆流而上",
+        "title": "蒹葭",
+        "quote": "溯洄從之，道阻且長",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=145525",
+        "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+        "workTitles": [
+          "蒹葭"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "莞爾",
+        "char": "莞",
+        "sound": "ㄨㄢˇ",
+        "zhuyin": "ㄨㄢˇ ㄦˇ",
+        "meaning": "微笑的樣子",
+        "title": "漁父",
+        "quote": "漁父莞爾而笑",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=161693",
+        "textSource": "https://zh.wikisource.org/zh-hant/漁父",
+        "workTitles": [
+          "漁父"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "長鋏",
+        "char": "鋏",
+        "sound": "ㄐㄧㄚˊ",
+        "zhuyin": "ㄔㄤˊ ㄐㄧㄚˊ",
+        "meaning": "長劍",
+        "title": "馮諼客孟嘗君",
+        "quote": "長鋏歸來乎",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=123645",
+        "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "workTitles": [
+          "馮諼客孟嘗君"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "碌碌",
+        "char": "碌",
+        "sound": "ㄌㄨˋ",
+        "zhuyin": "ㄌㄨˋ ㄌㄨˋ",
+        "meaning": "平庸的樣子",
+        "title": "左忠毅公逸事",
+        "quote": "吾諸兒碌碌，他日繼吾志事，惟此生耳",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=66044",
+        "textSource": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+        "workTitles": [
+          "左忠毅公逸事"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "危檣",
+        "char": "檣",
+        "sound": "ㄑㄧㄤˊ",
+        "zhuyin": "ㄨㄟˊ ㄑㄧㄤˊ",
+        "meaning": "高聳的船桅",
+        "title": "旅夜書懷",
+        "quote": "細草微風岸，危檣獨夜舟。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=160727",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403",
+        "workTitles": [
+          "唐宋詩選（旅夜書懷、泊船瓜洲）",
+          "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      }
+    ],
+    "rows": [
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第1課 桃花源記",
+        "wordIds": [
+          "阡陌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第2課 再別康橋",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 樂府古詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第4課 小王子與狐狸",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第5課 師說",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 發現事理的樂趣",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第7課 范進中舉",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第8課 孔乙己",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 髻",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第10課 項脊軒志",
+        "wordIds": [
+          "枇杷"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 煤炭堆上的黃蝴蝶",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "文教1 中華文化基本教材（一）論語選讀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第1課 醉翁亭記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第2課 水證據－給河流",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3課 晚遊六橋待月記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第4課 玉山去來",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第5課 丁挽",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6課 唐宋詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第7課 一桿「稱仔」",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8課 臺灣女性古典詩文選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9課 天才夢",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第10課 劉姥姥進大觀園",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第11課 我們都失智",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "文教2 中華文化基本教材（二）孟子選讀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第1課 飛魚季——Arayo",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第2課 出師表",
+        "wordIds": [
+          "臧否"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第3課 兩個孔明的文化玄機",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第4課 勞山道士",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第5課 散戲",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第6課 赤壁賦",
+        "wordIds": [
+          "須臾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第7課 扼口",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8課 詞選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第9課 新詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第10課 燭之武退秦師",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第11課 真愛",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "文教3 中華文化基本教材（三）墨韓選讀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第1課 大同與小康",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2課 第九味",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第3課 虬髯客傳",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第4課 潛藏在認知裡的「錯誤知識」",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第5課 諫逐客書",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第6課 壯遊",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7課 曲選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第8課 和好的藝術",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第9課 戰士，乾杯！",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第10課 鹿港乘桴記",
+        "wordIds": [
+          "泬寥"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第11課 池上日記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "文教4 中華文化基本教材（四）老莊選讀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第1課 世說新語選（雪夜訪戴、坦腹東床）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第2課 項脊軒志",
+        "wordIds": [
+          "枇杷"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 初經‧人事",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第4課 小王子選（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第5課 師說",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 吶喊自序",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第7課 JADA，我不要作山地人",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第8課 渡台悲歌（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 他鄉與故鄉",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第10課 禹鯀治水",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 蒹葭",
+        "wordIds": [
+          "蒹葭",
+          "溯洄"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第12課 燭之武退秦師",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第1課 父後七日",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第2課 寄遠戍東引的莫凡",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3課 種花",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第4課 與元微之書",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第5課 愛情‧鮮花‧夢想的莊園──殷海光（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第7課 童女之舞（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8課 男人的撒嬌文化",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9課 鴻門宴",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第10課 古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "中華文化基本教材第一單元：人文精神",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "中華文化基本教材第二單元：人性與安身立命",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第1課 紅樓夢（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第2課 現代詩選（大安、車過東港不老橋）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第3課 一首詩的完成（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第4課 世界鋼琴家訪問錄－齊瑪漫（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第5課 桃花源記",
+        "wordIds": [
+          "阡陌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第6課 門（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第7課 福和橋",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8課 虯髯客傳",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第10課 五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "中華文化基本教材第三單元：人際的互動與衝突",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "中華文化基本教材第四單元：公共領域的構成與治理",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第1課 大同與小康",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2課 勸和論",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第3課 自以為的客觀性",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第4課 赤壁賦",
+        "wordIds": [
+          "須臾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第5課 無怨",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第6課 服妖之鑑（節錄）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7課 黑潮の親子舟",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第8課 火車與稻田",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第9課 竇娥冤",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第10課 晚遊六橋待月記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "中華文化基本教材第五單元：語言、知識與經典",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "kiwi-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "中華文化基本教材第六單元：通往自由與幸福的道路",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第1課 桃花源記",
+        "wordIds": [
+          "阡陌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第2課 再別康橋",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 師說",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第4課 從「感覺」到「事實」的差距",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第5課 樂府詩選（陌上桑、長干行）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 髻",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第7課 醉翁亭記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第8課 怪獸臺灣",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 項脊軒志",
+        "wordIds": [
+          "枇杷"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第10課 孔乙己",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 文學門縫",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "文化教材 論語選讀（找到自己的志向、如何立身處世、為學的方法）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第1課 晚遊六橋待月記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第2課 詠物篇",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3課 劉姥姥進大觀園",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第4課 祕密頻道",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第5課 古詩選（生年不滿百、詠史）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6課 鬼頭刀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第7課 出師表",
+        "wordIds": [
+          "臧否"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8課 玉山去來",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9課 岳陽樓記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第10課 現代詩選（狼之獨步、山雨）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第11課 壯遊",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第1課 勞山道士",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第2課 發明為需求之母",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第3課 近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
+        "wordIds": [
+          "危檣"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第4課 水證據——給河流",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第5課 燭之武退秦師",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第6課 一桿「稱仔」",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第7課 鹿港乘桴記",
+        "wordIds": [
+          "泬寥"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8課 祖靈遺忘的孩子",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第9課 虬髯客傳",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第10課 現代詩選（坤伶、愛的辯證）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第11課 散戲",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第1課 張李德和詩文選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2課 天才夢",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第3課 赤壁賦",
+        "wordIds": [
+          "須臾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第4課 尋熊記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第5課 大同與小康",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第6課 死去活來",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7課 詞選（浪淘沙、一剪梅、破陣子）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第8課 豐富我的天使們",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第9課 諫逐客書",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第10課 現代詩選（小站、雁）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第11課 俊興街二二四巷",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第1課 現代詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第2課 師說",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 鬼頭刀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第4課 項脊軒志",
+        "wordIds": [
+          "枇杷"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第5課 驚情",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 樂府詩選──陌上桑",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第7課 孔乙己",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第8課 桃花源記",
+        "wordIds": [
+          "阡陌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 髻",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第10課 左忠毅公逸事",
+        "wordIds": [
+          "碌碌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 天才夢",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "文教 論語選（一）、（二）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第1課 岳陽樓記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第2課 現代詩選（錯誤、愛的辯證（一題二式））",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3課 晚遊六橋待月記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第4課 青春並不消逝，只是遷徙",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第5課 鹿港乘桴記",
+        "wordIds": [
+          "泬寥"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6課 高尾山紀事",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第7課 古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8課 一桿「稱仔」",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9課 出師表",
+        "wordIds": [
+          "臧否"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第10課 雨神眷顧的平原",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第11課 出走與回家",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "文教 論語選：群己與處世、領導與管理",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "自學 馬祖藍眼淚",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第1課 燭之武退秦師",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第2課 玉山去來",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第3課 勞山道士",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第4課 現代詩選（狼之獨步、雁）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第5課 先秦韻文選（詩經・蒹葭、楚辭・漁父）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第6課 赤壁賦",
+        "wordIds": [
+          "須臾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第7課 散戲",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8課 長照食堂",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第9課 劉姥姥",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第10課 映照你我的鏡",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第11課 梵谷的向日葵",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "文教 孟子選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "自學 廢墟裡的少年",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第1課 現代詩選（水之湄、孤獨）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2課 唐宋詩選（石壕吏、寄黃幾復）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第3課 第九味",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第4課 大同與小康",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第5課 詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7課 戰士，乾杯！",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第8課 七日讀",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第9課 諫逐客書",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第10課 愛與死與IG網紅",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第11課 威尼斯商人",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "文教 墨韓選讀：公輸、猛狗社鼠",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "hanlin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "自學 在地的能源革命：德國能源村的故事",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第1課 桃花源記",
+        "wordIds": [
+          "阡陌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第2課 爸爸的花兒落了",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 師說",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第4課 旅遊紀聞",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第5課 項脊軒志",
+        "wordIds": [
+          "枇杷"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 夏之絕句",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第7課 晚遊六橋待月記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第8課 梧桐樹",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 一桿稱仔",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第10課 詩經選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 新詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "自學 世說新語選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第1回 做田",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第2回 出師表",
+        "wordIds": [
+          "臧否"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3回 髻",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第4回 左忠毅公軼事",
+        "wordIds": [
+          "碌碌"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第5回 散戲",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6回 勞山道士",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第7回 八通關種種",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8回 飛魚季",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9回 漁父",
+        "wordIds": [
+          "莞爾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第10回 樂府古詩選",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第11回 容忍與自由",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "自學 陽羨書生",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第1回 雅舍",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第2回 醉翁亭記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第3回 岳陽樓記",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第4回 空山靈雨選（暗途、生）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第5回 荒野發聲",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第6回 赤壁賦",
+        "wordIds": [
+          "須臾"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第7回 虯髯客傳",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8回 漂鳥集選四首",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第9回 畫菊自序",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第10回 唐宋詩選（旅夜書懷、泊船瓜洲）",
+        "wordIds": [
+          "危檣"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第11回 新詩選（鹽、水手刀）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第12回 孔乙己",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "自學 用奇謀孔明借箭",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第1回 黃昏裡的祭典",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2回 燭之武退秦師",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第3回 子非魚安知魚之樂",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第4回 諫逐客書",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第5回 馮諼客孟嘗君",
+        "wordIds": [
+          "長鋏"
+        ],
+        "status": "public-original-excerpt",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第6回 我的四個假想敵",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7回 鴻門宴",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第8回 魚",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第9回 翡冷翠在下雨",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第10回 詞曲選（破陣子、落梅風）",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第11回 勸和論",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      },
+      {
+        "bookId": "nani-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "自學 林冲夜奔",
+        "wordIds": [],
+        "status": "not-yet-verified",
+        "publisherNotesVerified": false
+      }
+    ],
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。"
   }
 }
