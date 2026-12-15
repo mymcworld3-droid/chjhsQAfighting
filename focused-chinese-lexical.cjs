@@ -2,6 +2,7 @@
 const D=require('./curriculum-data/senior-chinese-supplements.json');
 const study=D.lexicalStudy;
 const compact=x=>String(x||'').replace(/\s+/gu,'');
+const Public=require('./focused-language-evidence.cjs');
 const FORM=['chinese-idiom','chinese-classical-sense'];
 function compatible(f){const s=String(f?.concept||'')+' '+String(f?.name||'');return !!f&&!f.discovered&&!f.focusedFollowup&&/成語|詞義|字義|古今異義|語詞辨析|詞語運用|詞語辨析|字詞訓詁/.test(s)&&!/字音|注音|讀音|字形|句法|作者生平|文學史/.test(s);}
 function lookup(scope,targets){
@@ -9,7 +10,8 @@ function lookup(scope,targets){
  if(!scope.selected?.some(s=>/成語|詞義|字義|字詞訓詁|詞語|語文/.test(String(s?.name||s))))return undefined;
  const row=D.rows.find(r=>r.bookId===scope.bookId&&r.unit===scope.lesson);if(!row)return undefined;
  const groups=study.idiomGroups.filter(g=>g.themes.includes(row.articleId)).map(({id,items})=>({id,items}));
- const senses=study.classicalSenses.filter(s=>new RegExp(s.lessonPattern).test(row.unit));
+ const original=Public.lookup({subject:'國文',level:row.level,bookId:row.bookId,unit:row.unit});
+ const senses=study.classicalSenses.filter(s=>s.workTitles?!!original&&s.workTitles.includes(original.title)&&original.excerpts.includes(s.quote):new RegExp(s.lessonPattern).test(row.unit));
  if(!groups.length&&!senses.length)return undefined;
  return {kind:'supplementary-lexical-reference-not-textbook',groups,senses};
 }

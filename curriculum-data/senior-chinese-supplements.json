@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v6",
+  "revision": "senior-chinese-supplement-v7",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5677,11 +5677,212 @@
         ],
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=98241",
         "textSource": "https://zh.wikisource.org/zh-hant/桃花源記"
+      },
+      {
+        "id": "tao-traffic",
+        "word": "交通",
+        "title": "桃花源記",
+        "quote": "阡陌交通",
+        "meaning": "交錯相通",
+        "wrong": [
+          "運輸工具",
+          "道路阻塞",
+          "彼此爭執"
+        ],
+        "workTitles": [
+          "桃花源記"
+        ],
+        "lessonPattern": "^桃花源記$",
+        "source": "https://zh.wikisource.org/wiki/桃花源記",
+        "textSource": "https://zh.wikisource.org/wiki/桃花源記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "tao-wulun",
+        "word": "無論",
+        "title": "桃花源記",
+        "quote": "不知有漢，無論魏晉",
+        "meaning": "更不必說",
+        "wrong": [
+          "不管條件如何",
+          "沒有言論",
+          "無法評論"
+        ],
+        "workTitles": [
+          "桃花源記"
+        ],
+        "lessonPattern": "^桃花源記$",
+        "source": "https://zh.wikisource.org/wiki/桃花源記",
+        "textSource": "https://zh.wikisource.org/wiki/桃花源記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "teacher-small",
+        "word": "小學",
+        "title": "師說",
+        "quote": "小學而大遺",
+        "meaning": "學習細小的事項",
+        "wrong": [
+          "就讀小學",
+          "學習根本大事",
+          "不再學習"
+        ],
+        "workTitles": [
+          "師說"
+        ],
+        "lessonPattern": "^師說$",
+        "source": "https://zh.wikisource.org/wiki/師說",
+        "textSource": "https://zh.wikisource.org/wiki/師說",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "chushi-autumn",
+        "word": "秋",
+        "title": "出師表",
+        "quote": "此誠危急存亡之秋也",
+        "meaning": "關鍵時刻",
+        "wrong": [
+          "秋季的收穫",
+          "年歲已高",
+          "秋天的景色"
+        ],
+        "workTitles": [
+          "出師表"
+        ],
+        "lessonPattern": "^出師表$",
+        "source": "https://zh.wikisource.org/wiki/出師表",
+        "textSource": "https://zh.wikisource.org/wiki/出師表",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "candle-bi",
+        "word": "敝",
+        "title": "燭之武退秦師",
+        "quote": "因人之力而敝之，不仁",
+        "meaning": "損害",
+        "wrong": [
+          "修補",
+          "酬謝",
+          "遮蔽"
+        ],
+        "workTitles": [
+          "燭之武退秦師"
+        ],
+        "lessonPattern": "^燭之武退秦師$",
+        "source": "https://zh.wikisource.org/wiki/燭之武退秦師",
+        "textSource": "https://zh.wikisource.org/wiki/燭之武退秦師",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "guest-qie",
+        "word": "竊",
+        "title": "諫逐客書",
+        "quote": "臣聞吏議逐客，竊以為過矣",
+        "meaning": "謙稱自己的看法",
+        "wrong": [
+          "偷取財物",
+          "秘密逃走",
+          "公開命令"
+        ],
+        "workTitles": [
+          "諫逐客書"
+        ],
+        "lessonPattern": "^諫逐客書$",
+        "source": "https://zh.wikisource.org/wiki/諫逐客書",
+        "textSource": "https://zh.wikisource.org/wiki/諫逐客書",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "hong-count",
+        "word": "數",
+        "title": "鴻門宴",
+        "quote": "范增數目項王",
+        "meaning": "屢次",
+        "wrong": [
+          "計算數量",
+          "列舉過失",
+          "命數"
+        ],
+        "workTitles": [
+          "鴻門宴"
+        ],
+        "lessonPattern": "^鴻門宴$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "huang-qi",
+        "word": "蘄",
+        "title": "寄黃幾復",
+        "quote": "持家但有四立壁，治病不蘄三折肱。",
+        "meaning": "求取",
+        "wrong": [
+          "拒絕",
+          "忘記",
+          "折斷"
+        ],
+        "workTitles": [
+          "唐宋詩選（石壕吏、寄黃幾復）",
+          "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）"
+        ],
+        "lessonPattern": "^寄黃幾復$",
+        "source": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "fisher-passive",
+        "word": "見",
+        "title": "漁父",
+        "quote": "是以見放",
+        "meaning": "表示被動",
+        "wrong": [
+          "看見",
+          "拜見",
+          "顯現"
+        ],
+        "workTitles": [
+          "漁父"
+        ],
+        "lessonPattern": "^漁父$",
+        "source": "https://zh.wikisource.org/zh-hant/漁父",
+        "textSource": "https://zh.wikisource.org/zh-hant/漁父",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "feng-guest",
+        "word": "客",
+        "title": "馮諼客孟嘗君",
+        "quote": "孟嘗君客我",
+        "meaning": "以客禮相待",
+        "wrong": [
+          "離家遠遊",
+          "到外地借住",
+          "送客離開"
+        ],
+        "workTitles": [
+          "馮諼客孟嘗君"
+        ],
+        "lessonPattern": "^馮諼客孟嘗君$",
+        "source": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編詞義解析，非出版社注釋"
       }
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v1",
+    "revision": "lesson-lexicon-v2",
     "entries": [
       {
         "word": "阡陌",
@@ -5893,6 +6094,215 @@
         "pronunciationEligible": true,
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "斂容",
+        "char": "斂",
+        "sound": "ㄌㄧㄢˋ",
+        "zhuyin": "ㄌㄧㄢˋ ㄖㄨㄥˊ",
+        "meaning": "收起原有神情，轉為端莊",
+        "title": "虯髯客傳",
+        "quote": "素斂容而起，謝之，與語大悅",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=64448",
+        "textSource": "https://zh.wikisource.org/zh-hant/虯髯客傳",
+        "workTitles": [
+          "虯髯客傳"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "朝暉",
+        "char": "暉",
+        "sound": "ㄏㄨㄟ",
+        "zhuyin": "ㄓㄠ ㄏㄨㄟ",
+        "meaning": "早晨的陽光",
+        "title": "岳陽樓記",
+        "quote": "朝暉夕陰，氣象萬千",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=115382",
+        "textSource": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+        "workTitles": [
+          "岳陽樓記"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "竊",
+        "char": "竊",
+        "sound": "ㄑㄧㄝˋ",
+        "zhuyin": "ㄑㄧㄝˋ",
+        "meaning": "謙稱自己的見解",
+        "title": "諫逐客書",
+        "quote": "臣聞吏議逐客，竊以為過矣",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6361",
+        "textSource": "https://zh.wikisource.org/wiki/諫逐客書",
+        "workTitles": [
+          "諫逐客書"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "敝",
+        "char": "敝",
+        "sound": "ㄅㄧˋ",
+        "zhuyin": "ㄅㄧˋ",
+        "meaning": "損害",
+        "title": "燭之武退秦師",
+        "quote": "因人之力而敝之，不仁",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=377",
+        "textSource": "https://zh.wikisource.org/wiki/燭之武退秦師",
+        "workTitles": [
+          "燭之武退秦師"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "繭",
+        "char": "繭",
+        "sound": "ㄐㄧㄢˇ",
+        "zhuyin": "ㄐㄧㄢˇ",
+        "meaning": "皮膚受摩擦形成的厚皮",
+        "title": "勞山道士",
+        "quote": "手足重繭，不堪其苦，陰有歸志",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5807",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+        "workTitles": [
+          "勞山道士"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "蕭條",
+        "char": "蕭",
+        "sound": "ㄒㄧㄠ",
+        "zhuyin": "ㄒㄧㄠ ㄊㄧㄠˊ",
+        "meaning": "冷落寂寥",
+        "title": "鹿港乘桴記",
+        "quote": "人煙猶是，而蕭條矣",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=106511",
+        "textSource": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "workTitles": [
+          "鹿港乘桴記"
+        ],
+        "shapeDistractors": [
+          "簫條",
+          "瀟條",
+          "消條"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "晞",
+        "char": "晞",
+        "sound": "ㄒㄧ",
+        "zhuyin": "ㄒㄧ",
+        "meaning": "乾燥",
+        "title": "蒹葭",
+        "quote": "白露未晞",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6764",
+        "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+        "workTitles": [
+          "蒹葭"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "愜",
+        "char": "愜",
+        "sound": "ㄑㄧㄝˋ",
+        "zhuyin": "ㄑㄧㄝˋ",
+        "meaning": "合意、滿足",
+        "title": "魯山山行",
+        "quote": "適與野情愜，千山高複低。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6357",
+        "textSource": "https://zh.wikisource.org/zh-hant/魯山山行",
+        "workTitles": [
+          "唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "蘄",
+        "char": "蘄",
+        "sound": "ㄑㄧˊ",
+        "zhuyin": "ㄑㄧˊ",
+        "meaning": "求取",
+        "title": "寄黃幾復",
+        "quote": "持家但有四立壁，治病不蘄三折肱。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6254",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143",
+        "workTitles": [
+          "唐宋詩選（石壕吏、寄黃幾復）",
+          "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "酣",
+        "char": "酣",
+        "sound": "ㄏㄢ",
+        "zhuyin": "ㄏㄢ",
+        "meaning": "暢飲",
+        "title": "宣州謝朓樓餞別校書叔雲",
+        "quote": "長風萬里送秋雁，對此可以酣高樓。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4856",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=宣州謝朓樓餞別校書叔雲&oldid=2643898",
+        "workTitles": [
+          "古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "數",
+        "char": "數",
+        "sound": "ㄘㄨˋ",
+        "zhuyin": "ㄘㄨˋ",
+        "meaning": "屢次",
+        "title": "鴻門宴",
+        "quote": "范增數目項王",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=9852",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+        "workTitles": [
+          "鴻門宴"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "soundDistractors": [
+          "ㄕㄨˋ",
+          "ㄕㄨˇ",
+          "ㄘㄨˊ"
+        ],
+        "pronunciationKind": "context-polyphone"
       }
     ],
     "rows": [
@@ -6122,8 +6532,10 @@
         "bookId": "longteng-108-chinese-3",
         "level": "高中二年級",
         "unit": "第4課 勞山道士",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "繭"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6172,8 +6584,10 @@
         "bookId": "longteng-108-chinese-3",
         "level": "高中二年級",
         "unit": "第10課 燭之武退秦師",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "敝"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6212,8 +6626,10 @@
         "bookId": "longteng-108-chinese-4",
         "level": "高中二年級",
         "unit": "第3課 虬髯客傳",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "斂容"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6228,8 +6644,10 @@
         "bookId": "longteng-108-chinese-4",
         "level": "高中二年級",
         "unit": "第5課 諫逐客書",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "竊"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6269,7 +6687,8 @@
         "level": "高中二年級",
         "unit": "第10課 鹿港乘桴記",
         "wordIds": [
-          "泬寥"
+          "泬寥",
+          "蕭條"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -6378,7 +6797,8 @@
         "unit": "第11課 蒹葭",
         "wordIds": [
           "蒹葭",
-          "溯洄"
+          "溯洄",
+          "晞"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -6387,8 +6807,10 @@
         "bookId": "kiwi-108-chinese-1",
         "level": "高中一年級",
         "unit": "第12課 燭之武退秦師",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "敝"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6459,8 +6881,10 @@
         "bookId": "kiwi-108-chinese-2",
         "level": "高中一年級",
         "unit": "第9課 鴻門宴",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "數"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6549,16 +6973,20 @@
         "bookId": "kiwi-108-chinese-3",
         "level": "高中二年級",
         "unit": "第8課 虯髯客傳",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "斂容"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
         "bookId": "kiwi-108-chinese-3",
         "level": "高中二年級",
         "unit": "第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "愜"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6853,8 +7281,10 @@
         "bookId": "sanmin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第9課 岳陽樓記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "朝暉"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6877,8 +7307,10 @@
         "bookId": "sanmin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第1課 勞山道士",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "繭"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6894,7 +7326,8 @@
         "level": "高中二年級",
         "unit": "第3課 近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
         "wordIds": [
-          "危檣"
+          "危檣",
+          "蘄"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -6911,8 +7344,10 @@
         "bookId": "sanmin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第5課 燭之武退秦師",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "敝"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6928,7 +7363,8 @@
         "level": "高中二年級",
         "unit": "第7課 鹿港乘桴記",
         "wordIds": [
-          "泬寥"
+          "泬寥",
+          "蕭條"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -6945,8 +7381,10 @@
         "bookId": "sanmin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第9課 虬髯客傳",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "斂容"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7043,8 +7481,10 @@
         "bookId": "sanmin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第9課 諫逐客書",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "竊"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7185,8 +7625,10 @@
         "bookId": "hanlin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第1課 岳陽樓記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "朝暉"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7218,7 +7660,8 @@
         "level": "高中一年級",
         "unit": "第5課 鹿港乘桴記",
         "wordIds": [
-          "泬寥"
+          "泬寥",
+          "蕭條"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -7235,8 +7678,10 @@
         "bookId": "hanlin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第7課 古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "酣"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7293,8 +7738,10 @@
         "bookId": "hanlin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第1課 燭之武退秦師",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "敝"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7309,8 +7756,10 @@
         "bookId": "hanlin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第3課 勞山道士",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "繭"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7407,8 +7856,10 @@
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第2課 唐宋詩選（石壕吏、寄黃幾復）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蘄"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7463,8 +7914,10 @@
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第9課 諫逐客書",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "竊"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7647,8 +8100,10 @@
         "bookId": "nani-108-chinese-2",
         "level": "高中一年級",
         "unit": "第6回 勞山道士",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "繭"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7721,8 +8176,10 @@
         "bookId": "nani-108-chinese-3",
         "level": "高中二年級",
         "unit": "第3回 岳陽樓記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "朝暉"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7755,8 +8212,10 @@
         "bookId": "nani-108-chinese-3",
         "level": "高中二年級",
         "unit": "第7回 虯髯客傳",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "斂容"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7821,8 +8280,10 @@
         "bookId": "nani-108-chinese-4",
         "level": "高中二年級",
         "unit": "第2回 燭之武退秦師",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "敝"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7837,8 +8298,10 @@
         "bookId": "nani-108-chinese-4",
         "level": "高中二年級",
         "unit": "第4回 諫逐客書",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "竊"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7863,8 +8326,10 @@
         "bookId": "nani-108-chinese-4",
         "level": "高中二年級",
         "unit": "第7回 鴻門宴",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "數"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7908,6 +8373,6 @@
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。"
   }
 }
