@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v32",
+  "revision": "senior-chinese-supplement-v33",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -10007,6 +10007,334 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "殷勤": {
+      "word": "殷勤",
+      "char": "殷",
+      "sound": "ㄧㄣ",
+      "zhuyin": "ㄧㄣ ㄑㄧㄣˊ",
+      "meaning": "待人熱心而細緻",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41998",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "殷紅",
+      "soundDistractors": [
+        "ㄧㄢ",
+        "ㄧㄣˊ",
+        "ㄧㄣˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry page confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "殷紅": {
+      "word": "殷紅",
+      "char": "殷",
+      "sound": "ㄧㄢ",
+      "zhuyin": "ㄧㄢ ㄏㄨㄥˊ",
+      "meaning": "接近黑色的深紅",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41591",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "殷勤",
+      "soundDistractors": [
+        "ㄧㄣ",
+        "ㄧㄢˊ",
+        "ㄧㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry page confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "彈奏": {
+      "word": "彈奏",
+      "char": "彈",
+      "sound": "ㄊㄢˊ",
+      "zhuyin": "ㄊㄢˊ ㄗㄡˋ",
+      "meaning": "藉由操作樂器發出樂音",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10499",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "彈丸",
+      "soundDistractors": [
+        "ㄉㄢˋ",
+        "ㄊㄢ",
+        "ㄊㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry page confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "彈丸": {
+      "word": "彈丸",
+      "char": "彈",
+      "sound": "ㄉㄢˋ",
+      "zhuyin": "ㄉㄢˋ ㄨㄢˊ",
+      "meaning": "供彈弓射出的球形物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=8010",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "彈奏",
+      "soundDistractors": [
+        "ㄊㄢˊ",
+        "ㄉㄢ",
+        "ㄉㄢˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "禪宗": {
+      "word": "禪宗",
+      "char": "禪",
+      "sound": "ㄔㄢˊ",
+      "zhuyin": "ㄔㄢˊ ㄗㄨㄥ",
+      "meaning": "中國佛教中重視心性領悟的宗派",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31926",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "禪讓",
+      "soundDistractors": [
+        "ㄕㄢˋ",
+        "ㄔㄢ",
+        "ㄔㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "禪讓": {
+      "word": "禪讓",
+      "char": "禪",
+      "sound": "ㄕㄢˋ",
+      "zhuyin": "ㄕㄢˋ ㄖㄤˋ",
+      "meaning": "古代帝王將君位交給有德才者",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34550",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "禪宗",
+      "soundDistractors": [
+        "ㄔㄢˊ",
+        "ㄕㄢ",
+        "ㄕㄢˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "伺候": {
+      "word": "伺候",
+      "char": "伺",
+      "sound": "ㄘˋ",
+      "zhuyin": "ㄘˋ ㄏㄡˋ",
+      "meaning": "在旁照料或服事他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37863",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "窺伺",
+      "soundDistractors": [
+        "ㄙˋ",
+        "ㄘ",
+        "ㄘˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "窺伺": {
+      "word": "窺伺",
+      "char": "伺",
+      "sound": "ㄙˋ",
+      "zhuyin": "ㄎㄨㄟ ㄙˋ",
+      "meaning": "暗中觀察並等待可利用的機會",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18723",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "伺候",
+      "soundDistractors": [
+        "ㄘˋ",
+        "ㄙ",
+        "ㄙˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "繚繞": {
+      "word": "繚繞",
+      "char": "繚",
+      "sound": "ㄌㄧㄠˊ",
+      "zhuyin": "ㄌㄧㄠˊ ㄖㄠˋ",
+      "meaning": "環繞不散的樣子",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=14403",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "迴盪": {
+      "word": "迴盪",
+      "char": "盪",
+      "sound": "ㄉㄤˋ",
+      "zhuyin": "ㄏㄨㄟˊ ㄉㄤˋ",
+      "meaning": "在空間中往復飄動，常用於聲音",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20578",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "迴旋": {
+      "word": "迴旋",
+      "char": "旋",
+      "sound": "ㄒㄩㄢˊ",
+      "zhuyin": "ㄏㄨㄟˊ ㄒㄩㄢˊ",
+      "meaning": "沿著彎曲的路徑轉動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20582",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "嫻熟": {
+      "word": "嫻熟",
+      "char": "熟",
+      "sound": "ㄕㄡˊ",
+      "zhuyin": "ㄒㄧㄢˊ ㄕㄡˊ",
+      "meaning": "對技術掌握得很熟練",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27384",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry page confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "棋譜": {
+      "word": "棋譜",
+      "char": "譜",
+      "sound": "ㄆㄨˇ",
+      "zhuyin": "ㄑㄧˊ ㄆㄨˇ",
+      "meaning": "記載棋局與下棋方法的書籍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24471",
+      "shapeDistractors": [
+        "棋普",
+        "棋圃",
+        "棋浦"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "詼諧": {
+      "word": "詼諧",
+      "char": "詼",
+      "sound": "ㄏㄨㄟ",
+      "zhuyin": "ㄏㄨㄟ ㄒㄧㄝˊ",
+      "meaning": "談吐富有趣味而令人發笑",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20483",
+      "shapeDistractors": [
+        "恢諧",
+        "灰諧",
+        "揮諧"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry page confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "幽默": {
+      "word": "幽默",
+      "char": "默",
+      "sound": "ㄇㄛˋ",
+      "zhuyin": "ㄧㄡ ㄇㄛˋ",
+      "meaning": "言語或行為有趣而常帶有深意",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41209",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "祈求": {
+      "word": "祈求",
+      "char": "祈",
+      "sound": "ㄑㄧˊ",
+      "zhuyin": "ㄑㄧˊ ㄑㄧㄡˊ",
+      "meaning": "誠心而迫切地請求",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24422",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "冀望": {
+      "word": "冀望",
+      "char": "冀",
+      "sound": "ㄐㄧˋ",
+      "zhuyin": "ㄐㄧˋ ㄨㄤˋ",
+      "meaning": "對未來的事情有所期待",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21706",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "迸發": {
+      "word": "迸發",
+      "char": "迸",
+      "sound": "ㄅㄥˋ",
+      "zhuyin": "ㄅㄥˋ ㄈㄚ",
+      "meaning": "突然從內部向外冒出或散開",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1179",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "踱步": {
+      "word": "踱步",
+      "char": "踱",
+      "sound": "ㄉㄨㄛˋ",
+      "zhuyin": "ㄉㄨㄛˋ ㄅㄨˋ",
+      "meaning": "以緩慢步伐來回走動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=9465",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "侍奉": {
+      "word": "侍奉",
+      "char": "侍",
+      "sound": "ㄕˋ",
+      "zhuyin": "ㄕˋ ㄈㄥˋ",
+      "meaning": "照料並服事尊長等對象",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33674",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "服侍": {
+      "word": "服侍",
+      "char": "侍",
+      "sound": "ㄕˋ",
+      "zhuyin": "ㄈㄨˊ ㄕˋ",
+      "meaning": "在旁為他人提供日常照顧",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6396",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "侍候": {
+      "word": "侍候",
+      "char": "侍",
+      "sound": "ㄕˋ",
+      "zhuyin": "ㄕˋ ㄏㄡˋ",
+      "meaning": "陪伴並照顧有需要的人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33677",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry text includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -10021,7 +10349,8 @@
         "斡旋",
         "憧憬",
         "供給",
-        "供奉"
+        "供奉",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -10168,7 +10497,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -10322,7 +10653,10 @@
         "友好",
         "譬喻",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "棋譜",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -10485,7 +10819,11 @@
         "好奇",
         "友好",
         "畜牧",
-        "畜生"
+        "畜生",
+        "彈奏",
+        "彈丸",
+        "迴旋",
+        "迸發"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -10554,7 +10892,9 @@
         "渲染",
         "縱橫",
         "橫財",
-        "憤懣"
+        "憤懣",
+        "詼諧",
+        "幽默"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10716,7 +11056,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10853,7 +11202,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪",
+        "踱步"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10979,7 +11330,13 @@
         "酬謝",
         "忌憚",
         "縱橫",
-        "橫財"
+        "橫財",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺",
+        "冀望",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11065,7 +11422,11 @@
         "晦暗",
         "襯托",
         "縱橫",
-        "橫財"
+        "橫財",
+        "殷勤",
+        "殷紅",
+        "繚繞",
+        "迴旋"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -11172,7 +11533,8 @@
         "朝陽",
         "朝廷",
         "寧靜",
-        "晦暗"
+        "晦暗",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -11217,7 +11579,9 @@
         "扁平",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "繚繞",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -11355,7 +11719,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11574,7 +11946,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -11699,7 +12079,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "冀望",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11845,7 +12227,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11927,7 +12320,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -12037,7 +12438,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12159,7 +12561,11 @@
         "畜牧",
         "畜生",
         "可汗",
-        "血汗"
+        "血汗",
+        "禪宗",
+        "禪讓",
+        "棋譜",
+        "祈求"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -12185,7 +12591,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -12309,7 +12718,9 @@
         "可汗",
         "血汗",
         "調皮",
-        "調動"
+        "調動",
+        "禪宗",
+        "禪讓"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -12364,7 +12775,9 @@
         "曲折",
         "曲調",
         "傳奇",
-        "烘托"
+        "烘托",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -12426,7 +12839,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12569,7 +12985,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12668,7 +13085,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12860,7 +13285,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13181,7 +13607,9 @@
         "彰顯",
         "折服",
         "稱號",
-        "對稱"
+        "對稱",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -13307,7 +13735,9 @@
         "音樂",
         "快樂",
         "曲折",
-        "曲調"
+        "曲調",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-curve",
@@ -13438,7 +13868,11 @@
         "血汗",
         "調皮",
         "調動",
-        "恐懼"
+        "恐懼",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -13640,7 +14074,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -13780,7 +14217,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13956,7 +14404,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -14110,7 +14560,10 @@
         "友好",
         "譬喻",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "棋譜",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -14202,7 +14655,14 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -14356,7 +14816,8 @@
         "籌劃",
         "抉擇",
         "梗概",
-        "傳說"
+        "傳說",
+        "祈求"
       ],
       "additionalArticleIds": [
         "alt-myth",
@@ -14451,7 +14912,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14564,7 +15033,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "祈求"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -14735,7 +15205,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -14878,7 +15357,14 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -14996,7 +15482,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -15190,7 +15684,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -15330,7 +15827,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -15425,7 +15933,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15544,7 +16060,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15589,7 +16113,13 @@
         "旋轉",
         "旋風",
         "曲折",
-        "曲調"
+        "曲調",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴盪",
+        "迴旋",
+        "嫻熟"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -15609,7 +16139,8 @@
         "斡旋",
         "憧憬",
         "供給",
-        "供奉"
+        "供奉",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -15776,7 +16307,9 @@
         "可汗",
         "血汗",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "冀望"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -15997,7 +16530,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -16069,7 +16610,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16182,7 +16724,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16254,7 +16797,11 @@
         "復辟",
         "忌憚",
         "憤懣",
-        "惶恐"
+        "惶恐",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -16524,7 +17071,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -16856,7 +17406,14 @@
         "口供",
         "可汗",
         "血汗",
-        "惶恐"
+        "惶恐",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -16898,7 +17455,8 @@
         "朝陽",
         "朝廷",
         "寧靜",
-        "晦暗"
+        "晦暗",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -16964,7 +17522,9 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "詼諧",
+        "幽默"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -17004,7 +17564,8 @@
         "斡旋",
         "憧憬",
         "供給",
-        "供奉"
+        "供奉",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -17215,7 +17776,10 @@
         "友好",
         "譬喻",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "棋譜",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -17432,7 +17996,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -17516,7 +18089,11 @@
         "晦暗",
         "襯托",
         "縱橫",
-        "橫財"
+        "橫財",
+        "殷勤",
+        "殷紅",
+        "繚繞",
+        "迴旋"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -17647,7 +18224,11 @@
         "畜牧",
         "畜生",
         "可汗",
-        "血汗"
+        "血汗",
+        "禪宗",
+        "禪讓",
+        "棋譜",
+        "祈求"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -17867,7 +18448,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -17998,7 +18587,13 @@
         "酬謝",
         "忌憚",
         "縱橫",
-        "橫財"
+        "橫財",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺",
+        "冀望",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18044,7 +18639,8 @@
         "朝陽",
         "朝廷",
         "寧靜",
-        "晦暗"
+        "晦暗",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -18225,7 +18821,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -18274,7 +18881,9 @@
         "供詞",
         "口供",
         "惶恐",
-        "惶惑"
+        "惶惑",
+        "伺候",
+        "窺伺"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -18371,7 +18980,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18435,7 +19052,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -18471,7 +19091,9 @@
         "扁平",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "繚繞",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -18653,7 +19275,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18831,7 +19461,10 @@
         "祕訣",
         "訣竅",
         "好奇",
-        "友好"
+        "友好",
+        "彈奏",
+        "彈丸",
+        "迸發"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -18928,7 +19561,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19380,7 +20021,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19413,7 +20062,9 @@
         "曲折",
         "曲調",
         "傳奇",
-        "烘托"
+        "烘托",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -19523,7 +20174,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19639,7 +20291,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -19764,7 +20424,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "冀望",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -19835,7 +20497,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -19916,7 +20581,8 @@
         "種植",
         "開墾",
         "畜牧",
-        "畜生"
+        "畜生",
+        "迴旋"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -20153,7 +20819,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20268,7 +20935,9 @@
         "彰顯",
         "折服",
         "稱號",
-        "對稱"
+        "對稱",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -20369,7 +21038,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20559,7 +21236,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -20658,7 +21338,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20810,7 +21498,10 @@
         "友好",
         "譬喻",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "棋譜",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -21017,7 +21708,8 @@
         "斡旋",
         "憧憬",
         "供給",
-        "供奉"
+        "供奉",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -21133,7 +21825,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -21156,7 +21857,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -21276,7 +21980,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "冀望",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -21411,7 +22117,13 @@
         "酬謝",
         "忌憚",
         "縱橫",
-        "橫財"
+        "橫財",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺",
+        "冀望",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21619,7 +22331,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21665,7 +22385,8 @@
         "朝陽",
         "朝廷",
         "寧靜",
-        "晦暗"
+        "晦暗",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -21808,7 +22529,9 @@
         "扁平",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "繚繞",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -21907,7 +22630,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22032,7 +22763,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -22333,7 +23067,13 @@
         "酬謝",
         "忌憚",
         "縱橫",
-        "橫財"
+        "橫財",
+        "禪宗",
+        "禪讓",
+        "伺候",
+        "窺伺",
+        "冀望",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -22385,7 +23125,8 @@
         "朝廷",
         "旋轉",
         "旋風",
-        "晦暗"
+        "晦暗",
+        "迸發"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -22466,7 +23207,9 @@
         "扁平",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "繚繞",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -22585,7 +23328,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22684,7 +23435,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22749,7 +23508,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -22783,7 +23545,9 @@
         "曲折",
         "曲調",
         "傳奇",
-        "烘托"
+        "烘托",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -22866,7 +23630,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -23003,7 +23775,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -23243,7 +24026,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -23358,7 +24149,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -23580,7 +24372,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23679,7 +24479,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23886,7 +24694,8 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24005,7 +24814,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -24080,7 +24897,11 @@
         "血汗",
         "調皮",
         "調動",
-        "恐懼"
+        "恐懼",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -24218,7 +25039,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -24269,7 +25101,9 @@
         "彰顯",
         "折服",
         "稱號",
-        "對稱"
+        "對稱",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -24476,7 +25310,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -24513,7 +25348,8 @@
         "旋轉",
         "旋風",
         "率領",
-        "效率"
+        "效率",
+        "迸發"
       ],
       "additionalArticleIds": [
         "alt-energy",
@@ -24531,7 +25367,8 @@
         "斡旋",
         "憧憬",
         "供給",
-        "供奉"
+        "供奉",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -24647,7 +25484,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -24797,7 +25643,10 @@
         "友好",
         "譬喻",
         "調皮",
-        "調動"
+        "調動",
+        "嫻熟",
+        "棋譜",
+        "冀望"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -25045,7 +25894,9 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "迴盪",
+        "踱步"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -25088,7 +25939,8 @@
         "朝陽",
         "朝廷",
         "寧靜",
-        "晦暗"
+        "晦暗",
+        "踱步"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -25327,7 +26179,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25426,7 +26286,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25566,7 +26434,18 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "伺候",
+        "窺伺",
+        "詼諧",
+        "幽默",
+        "踱步",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -25660,7 +26539,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -25775,7 +26657,16 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "伺候",
+        "窺伺",
+        "祈求",
+        "冀望",
+        "侍奉",
+        "服侍",
+        "侍候"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -25798,7 +26689,10 @@
         "背叛",
         "盡力",
         "竭力",
-        "傾力"
+        "傾力",
+        "禪宗",
+        "禪讓",
+        "侍奉"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -25829,7 +26723,9 @@
         "曲折",
         "曲調",
         "傳奇",
-        "烘托"
+        "烘托",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -25884,7 +26780,9 @@
         "扁平",
         "閃爍",
         "燦爛",
-        "凜冽"
+        "凜冽",
+        "繚繞",
+        "迴盪"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -25988,7 +26886,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -26118,7 +27019,8 @@
         "上當",
         "折服",
         "譬喻",
-        "比擬"
+        "比擬",
+        "詼諧"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -26275,7 +27177,11 @@
         "晦暗",
         "襯托",
         "縱橫",
-        "橫財"
+        "橫財",
+        "殷勤",
+        "殷紅",
+        "繚繞",
+        "迴旋"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -26430,7 +27336,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -26510,7 +27419,8 @@
         "種植",
         "開墾",
         "畜牧",
-        "畜生"
+        "畜生",
+        "迴旋"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -26573,7 +27483,10 @@
         "謙卑",
         "恭敬",
         "虔誠",
-        "懇辭"
+        "懇辭",
+        "禪宗",
+        "禪讓",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -26732,7 +27645,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26851,7 +27772,15 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "殷勤",
+        "殷紅",
+        "彈奏",
+        "彈丸",
+        "繚繞",
+        "迴旋",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -26953,7 +27882,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -27052,7 +27989,15 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "殷勤",
+        "殷紅",
+        "禪宗",
+        "禪讓",
+        "繚繞",
+        "迴盪",
+        "祈求",
+        "迸發"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -27267,7 +28212,11 @@
         "畜牧",
         "畜生",
         "可汗",
-        "血汗"
+        "血汗",
+        "禪宗",
+        "禪讓",
+        "棋譜",
+        "祈求"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -27391,7 +28340,9 @@
         "彰顯",
         "折服",
         "稱號",
-        "對稱"
+        "對稱",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -27448,7 +28399,9 @@
         "彰顯",
         "折服",
         "稱號",
-        "對稱"
+        "對稱",
+        "嫻熟",
+        "棋譜"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -27509,7 +28462,9 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "詼諧",
+        "幽默"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -27720,7 +28675,9 @@
         "音樂",
         "快樂",
         "曲折",
-        "曲調"
+        "曲調",
+        "彈奏",
+        "彈丸"
       ],
       "additionalArticleIds": [
         "alt-curve",
@@ -29124,6 +30081,59 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13570&la=0&webMd=1",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom entry retrieved page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "compatibility-and-appearance",
+        "themes": [
+          "friend",
+          "work",
+          "family",
+          "novel",
+          "art",
+          "music",
+          "culture",
+          "diplomacy",
+          "ethics",
+          "identity",
+          "teacher",
+          "talent",
+          "architecture",
+          "debate"
+        ],
+        "items": [
+          {
+            "word": "如魚得水",
+            "meaning": "找到適合自身發展的環境或相契合的伙伴",
+            "usage": "此組限適合自身發展的環境義，凸顯個人與環境的契合",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=187&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry opened page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "格格不入",
+            "meaning": "彼此抵觸而難以相容",
+            "usage": "明示外在不相容，而非表面融洽但內心不同",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-220",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry opened page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "相得益彰",
+            "meaning": "兩者配合後各自的長處更加明顯",
+            "usage": "強調兩方優點經搭配而更突出，不只是找到適合的環境",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1325&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry opened page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "貌合神離",
+            "meaning": "表面關係和諧但實際心思各異",
+            "usage": "明示外表相合、內心不合；避免與既有同床異夢互作干擾",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-100485",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry opened page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
           }
         ]
       }

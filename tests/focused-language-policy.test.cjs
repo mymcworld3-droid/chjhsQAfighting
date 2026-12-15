@@ -534,3 +534,22 @@ test('batch 46 contextual readings and emotional-state idioms remain scope-bound
  assert.equal(new Set(g.items.map(i=>i.word)).size,4);
  for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===g.id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:'長達數月的繁重任務終於完成，他放下心中的壓力，頓覺____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}
 });
+
+
+test('batch 47 dictionary readings and compatibility idioms stay within selected units',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ for(const word of ["殷勤","殷紅","彈奏","彈丸","禪宗","禪讓","伺候","窺伺","繚繞","迴盪","迴旋","嫻熟","棋譜","詼諧","幽默","祈求","冀望","迸發","踱步","侍奉","服侍","侍候"]){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);assert.equal(w.zhuyin.split(' ')[word.indexOf(w.char)],w.sound);
+  for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true}),wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),v={q:'「'+word+'」中的「'+w.char+'」怎麼讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord){assert.equal(D.dictionary[w.contrastWord].contrastWord,word);assert.ok(row.lexicon.includes(w.contrastWord));assert.ok(E.candidateIssue({...v,q:v.q+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));assert.ok(E.candidateIssue({...v,correct:wrong[0],wrong:[w.sound,...wrong.slice(1)]},{chineseSupplement:s},'chinese-pronunciation'));}
+   if(w.shapeDistractors.length===3){const p={q:'請選出表示下列詞義的正確字形：'+w.meaning+'，____。',correct:word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ assert.equal(D.dictionary['嫻熟'].zhuyin,'ㄒㄧㄢˊ ㄕㄡˊ');
+ assert.equal(D.dictionary['踱步'].sound,'ㄉㄨㄛˋ');
+ const facet={concept:'詞義辨析',name:'成語運用'},g=D.lexicalStudy.idiomGroups.find(g=>g.id==='compatibility-and-appearance');
+ assert.equal(new Set(g.items.map(i=>i.word)).size,4);
+ for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===g.id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:'展覽將細緻的木雕與柔和的燈光搭配，讓雕刻紋理和光影層次各自更加突出，兩者____。',correct:opts[2],wrong:opts.filter((_,i)=>i!==2),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}
+});
