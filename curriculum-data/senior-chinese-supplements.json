@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v14",
+  "revision": "senior-chinese-supplement-v15",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -7124,7 +7124,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v9",
+    "revision": "lesson-lexicon-v10",
     "entries": [
       {
         "word": "阡陌",
@@ -8916,6 +8916,482 @@
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15",
         "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "緩",
+        "char": "緩",
+        "sound": "ㄏㄨㄢˇ",
+        "zhuyin": "ㄏㄨㄢˇ",
+        "meaning": "衣帶變得寬鬆",
+        "title": "行行重行行",
+        "quote": "相去日已遠，衣帶日已緩",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5192",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5192",
+        "workTitles": [
+          "樂府古詩選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9716",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "別離",
+        "char": "別",
+        "sound": "ㄅㄧㄝˊ",
+        "zhuyin": "ㄅㄧㄝˊ ㄌㄧˊ",
+        "meaning": "分離",
+        "title": "行行重行行",
+        "quote": "與君生別離",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=18318",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=18318",
+        "workTitles": [
+          "樂府古詩選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9716",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "涯",
+        "char": "涯",
+        "sound": "ㄧㄚˊ",
+        "zhuyin": "ㄧㄚˊ",
+        "meaning": "邊際",
+        "title": "行行重行行",
+        "quote": "各在天一涯",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=10736",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=10736",
+        "workTitles": [
+          "樂府古詩選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9716",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "幽咽",
+        "char": "咽",
+        "sound": "ㄧㄝˋ",
+        "zhuyin": "ㄧㄡ ㄧㄝˋ",
+        "meaning": "低微斷續的哭聲",
+        "title": "石壕吏",
+        "quote": "如聞泣幽咽",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=153588",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=153588",
+        "workTitles": [
+          "唐宋詩選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false,
+        "soundDistractors": [
+          "ㄧㄢ",
+          "ㄧㄢˋ",
+          "ㄧㄝˊ"
+        ],
+        "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "濯濯",
+        "char": "濯",
+        "sound": "ㄓㄨㄛˊ",
+        "zhuyin": "ㄓㄨㄛˊ ㄓㄨㄛˊ",
+        "meaning": "山上草木被砍伐、啃食後光禿的樣子",
+        "title": "孟子・牛山之木",
+        "quote": "是以若彼濯濯也",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=119003",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=57866",
+        "workTitles": [
+          "文教2 中華文化基本教材（二）孟子選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "斧斤",
+        "char": "斤",
+        "sound": "ㄐㄧㄣ",
+        "zhuyin": "ㄈㄨˇ ㄐㄧㄣ",
+        "meaning": "砍伐用的斧頭",
+        "title": "孟子・牛山之木",
+        "quote": "斧斤伐之",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=38525",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=57866",
+        "workTitles": [
+          "文教2 中華文化基本教材（二）孟子選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "曳",
+        "char": "曳",
+        "sound": "ㄧㄝˋ",
+        "zhuyin": "ㄧㄝˋ",
+        "meaning": "拖著",
+        "title": "孟子・五十步笑百步",
+        "quote": "棄甲曳兵而走",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=10780",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=14140",
+        "workTitles": [
+          "文教2 中華文化基本教材（二）孟子選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "征",
+        "char": "征",
+        "sound": "ㄓㄥ",
+        "zhuyin": "ㄓㄥ",
+        "meaning": "求取、爭奪",
+        "title": "孟子・何必曰利",
+        "quote": "上下交征利",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7929",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7929",
+        "workTitles": [
+          "文教2 中華文化基本教材（二）孟子選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "何必",
+        "char": "必",
+        "sound": "ㄅㄧˋ",
+        "zhuyin": "ㄏㄜˊ ㄅㄧˋ",
+        "meaning": "何須、不必",
+        "title": "孟子・何必曰利",
+        "quote": "王何必曰利",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=79541",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=79541",
+        "workTitles": [
+          "文教2 中華文化基本教材（二）孟子選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "霹靂弦",
+        "char": "靂",
+        "sound": "ㄌㄧˋ",
+        "zhuyin": "ㄆㄧ ㄌㄧˋ ㄒㄧㄢˊ",
+        "meaning": "如雷鳴般響亮的弓弦聲",
+        "title": "破陣子（為陳同甫賦壯詞以寄之）",
+        "quote": "弓如霹靂弦驚",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=24628",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=24628",
+        "workTitles": [
+          "詞選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "牒",
+        "char": "牒",
+        "sound": "ㄉㄧㄝˊ",
+        "zhuyin": "ㄉㄧㄝˊ",
+        "meaning": "薄竹片或木片",
+        "title": "公輸",
+        "quote": "以牒為械",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=2183",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=2183",
+        "workTitles": [
+          "文教3 中華文化基本教材（三）墨韓選讀"
+        ],
+        "shapeDistractors": [
+          "蝶",
+          "諜",
+          "碟"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "機變",
+        "char": "變",
+        "sound": "ㄅㄧㄢˋ",
+        "zhuyin": "ㄐㄧ ㄅㄧㄢˋ",
+        "meaning": "攻城器械的變化與巧妙設計",
+        "title": "公輸",
+        "quote": "公輸盤九設攻城之機變",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87431",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87431",
+        "workTitles": [
+          "文教3 中華文化基本教材（三）墨韓選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "酤",
+        "char": "酤",
+        "sound": "ㄍㄨ",
+        "zhuyin": "ㄍㄨ",
+        "meaning": "買酒",
+        "title": "猛狗社鼠",
+        "quote": "或令孺子懷錢挈壺罋而往酤",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4149",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4149",
+        "workTitles": [
+          "文教3 中華文化基本教材（三）墨韓選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "謹",
+        "char": "謹",
+        "sound": "ㄐㄧㄣˇ",
+        "zhuyin": "ㄐㄧㄣˇ",
+        "meaning": "恭敬、謹慎",
+        "title": "猛狗社鼠",
+        "quote": "遇客甚謹",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5869",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5869",
+        "workTitles": [
+          "文教3 中華文化基本教材（三）墨韓選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "寒蛩",
+        "char": "蛩",
+        "sound": "ㄑㄩㄥˊ",
+        "zhuyin": "ㄏㄢˊ ㄑㄩㄥˊ",
+        "meaning": "秋天的蟋蟀",
+        "title": "大德歌・秋",
+        "quote": "秋蟬兒噪罷寒蛩兒叫",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=81804",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=81804",
+        "workTitles": [
+          "曲選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "奼紫嫣紅",
+        "char": "嫣",
+        "sound": "ㄧㄢ",
+        "zhuyin": "ㄔㄚˋ ㄗˇ ㄧㄢ ㄏㄨㄥˊ",
+        "meaning": "形容花朵色彩鮮豔多樣",
+        "title": "牡丹亭・遊園",
+        "quote": "原來奼紫嫣紅開遍",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=121753",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=121753",
+        "workTitles": [
+          "曲選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "斷井頹垣",
+        "char": "垣",
+        "sound": "ㄩㄢˊ",
+        "zhuyin": "ㄉㄨㄢˋ ㄐㄧㄥˇ ㄊㄨㄟˊ ㄩㄢˊ",
+        "meaning": "斷裂井欄和倒塌牆壁",
+        "title": "牡丹亭・遊園",
+        "quote": "似這般都付與斷井頹垣",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48459",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48459",
+        "workTitles": [
+          "曲選"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "良辰美景",
+        "char": "辰",
+        "sound": "ㄔㄣˊ",
+        "zhuyin": "ㄌㄧㄤˊ ㄔㄣˊ ㄇㄟˇ ㄐㄧㄥˇ",
+        "meaning": "美好的時光與景色",
+        "title": "牡丹亭・遊園",
+        "quote": "良辰美景奈何天",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=64917",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=64917",
+        "workTitles": [
+          "曲選"
+        ],
+        "shapeDistractors": [
+          "良晨美景",
+          "良宸美景",
+          "良震美景"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "寡",
+        "char": "寡",
+        "sound": "ㄍㄨㄚˇ",
+        "zhuyin": "ㄍㄨㄚˇ",
+        "meaning": "少",
+        "title": "小國寡民",
+        "quote": "小國寡民",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=106765",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=106765",
+        "workTitles": [
+          "文教4 中華文化基本教材（四）老莊選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "聞",
+        "char": "聞",
+        "sound": "ㄨㄣˊ",
+        "zhuyin": "ㄨㄣˊ",
+        "meaning": "聽到",
+        "title": "小國寡民",
+        "quote": "雞犬之聲相聞",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87799",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=87799",
+        "workTitles": [
+          "文教4 中華文化基本教材（四）老莊選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "刑",
+        "char": "刑",
+        "sound": "ㄒㄧㄥˊ",
+        "zhuyin": "ㄒㄧㄥˊ",
+        "meaning": "刑罰",
+        "title": "論語・為政",
+        "quote": "道之以政，齊之以刑",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7249",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7249",
+        "workTitles": [
+          "文教1 中華文化基本教材（一）論語選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.youtube.com/watch?v=z6SZtK848SQ",
+        "publisherNotesVerified": false
+      },
+      {
+        "word": "道",
+        "char": "道",
+        "sound": "ㄉㄠˋ",
+        "zhuyin": "ㄉㄠˋ",
+        "meaning": "引導",
+        "title": "論語・為政",
+        "quote": "道之以德，齊之以禮",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=1976",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=1976",
+        "workTitles": [
+          "文教1 中華文化基本教材（一）論語選讀"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "publisherScopeSource": "https://www.youtube.com/watch?v=z6SZtK848SQ",
+        "publisherNotesVerified": false
       }
     ],
     "rows": [
@@ -8949,8 +9425,12 @@
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "第3課 樂府古詩選",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "緩",
+          "別離",
+          "涯"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9031,8 +9511,11 @@
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "文教1 中華文化基本教材（一）論語選讀",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "刑",
+          "道"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9084,8 +9567,10 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "第6課 唐宋詩選",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "幽咽"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9138,8 +9623,14 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "文教2 中華文化基本教材（二）孟子選讀",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "濯濯",
+          "斧斤",
+          "曳",
+          "征",
+          "何必"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9218,8 +9709,10 @@
         "bookId": "longteng-108-chinese-3",
         "level": "高中二年級",
         "unit": "第8課 詞選",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "霹靂弦"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9252,8 +9745,13 @@
         "bookId": "longteng-108-chinese-3",
         "level": "高中二年級",
         "unit": "文教3 中華文化基本教材（三）墨韓選讀",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "牒",
+          "機變",
+          "酤",
+          "謹"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9314,8 +9812,13 @@
         "bookId": "longteng-108-chinese-4",
         "level": "高中二年級",
         "unit": "第7課 曲選",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "寒蛩",
+          "奼紫嫣紅",
+          "斷井頹垣",
+          "良辰美景"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9357,8 +9860,11 @@
         "bookId": "longteng-108-chinese-4",
         "level": "高中二年級",
         "unit": "文教4 中華文化基本教材（四）老莊選讀",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "寡",
+          "聞"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -11221,6 +11727,321 @@
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。 第27批以公開原作及教育部辭典核對新增詞，僅對應明列作品的選文；保留原作異文，不以未核實出版社版本或合法異體判分。 第28批新增原作及辭典核對詞條；詞義題沿用現有公版摘句注解，不是出版社注釋。 第29批僅補資料：新增教育部辭典原作引句與現有公版注解考點。未核實出版社選段與注釋。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。 第27批以公開原作及教育部辭典核對新增詞，僅對應明列作品的選文；保留原作異文，不以未核實出版社版本或合法異體判分。 第28批新增原作及辭典核對詞條；詞義題沿用現有公版摘句注解，不是出版社注釋。 第29批僅補資料：新增教育部辭典原作引句與現有公版注解考點。未核實出版社選段與注釋。",
+    "publisherScopedReferences": [
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第3課 樂府古詩選",
+        "components": [
+          "陌上桑",
+          "行行重行行"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9716",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": [
+          "倭墮髻",
+          "緗"
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第6課 唐宋詩選",
+        "components": [
+          "石壕吏",
+          "寄黃幾復"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": [
+          "蘄"
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "文教2 中華文化基本教材（二）孟子選讀",
+        "components": [
+          "牛山之木",
+          "何必曰利",
+          "五十步笑百步"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": []
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "第8課 詞選",
+        "components": [
+          "浪淘沙（簾外雨潺潺）",
+          "一剪梅（紅藕香殘玉簟秋）",
+          "破陣子（為陳同甫賦壯詞以寄之）"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": [
+          "潺潺",
+          "簟",
+          "的盧"
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-3",
+        "level": "高中二年級",
+        "unit": "文教3 中華文化基本教材（三）墨韓選讀",
+        "components": [
+          "公輸",
+          "猛狗社鼠"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": [
+          "短褐"
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第7課 曲選",
+        "components": [
+          "大德歌・秋",
+          "牡丹亭・遊園"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": []
+      },
+      {
+        "bookId": "longteng-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "文教4 中華文化基本教材（四）老莊選讀",
+        "components": [
+          "小國寡民",
+          "庖丁解牛"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+        "sourceBasis": "publisher-contents",
+        "scopeNote": "出版社目錄已列作品，未核實實際摘段及注釋。",
+        "reusableExistingWordIds": [
+          "肯綮",
+          "硎"
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "文教1 中華文化基本教材（一）論語選讀",
+        "components": [
+          "為政・道之以政"
+        ],
+        "source": "https://www.youtube.com/watch?v=z6SZtK848SQ",
+        "sourceBasis": "publisher-instruction-index",
+        "scopeNote": "出版社教學影片搜尋索引明列道之以政；未讀取影片全文，僅對應該章，非全冊章節核實。",
+        "reusableExistingWordIds": []
+      },
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第8課 臺灣女性古典詩文選",
+        "components": [
+          "畫菊自序",
+          "女學生"
+        ],
+        "source": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+        "sourceBasis": "publisher-contents",
+        "reusableExistingWordIds": [
+          "庶幾",
+          "鳩拙",
+          "鏗鏘"
+        ],
+        "scopeNote": "先記錄既有可共用詞條，未修改原句投影規則。"
+      }
+    ],
+    "modernWordReferences": [
+      {
+        "bookId": "longteng-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第9課 天才夢",
+        "title": "天才夢",
+        "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+        "sourceBasis": "rights-holder-published-preview",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "乖僻",
+            "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
+            "meaning": "性情古怪不合群",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
+            "context": "作者反省自己的個性"
+          },
+          {
+            "word": "堆砌",
+            "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
+            "meaning": "不自然地累加文字",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
+            "context": "作者回顧偏重華麗辭藻的寫作方式"
+          },
+          {
+            "word": "暌",
+            "zhuyin": "ㄎㄨㄟˊ",
+            "meaning": "分離",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
+            "context": "作者描述長期分開的親人"
+          }
+        ]
+      },
+      {
+        "bookId": "sanmin-108-chinese-4",
+        "level": "高中二年級",
+        "unit": "第2課 天才夢",
+        "title": "天才夢",
+        "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+        "sourceBasis": "rights-holder-published-preview",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "乖僻",
+            "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
+            "meaning": "性情古怪不合群",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
+            "context": "作者反省自己的個性"
+          },
+          {
+            "word": "堆砌",
+            "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
+            "meaning": "不自然地累加文字",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
+            "context": "作者回顧偏重華麗辭藻的寫作方式"
+          },
+          {
+            "word": "暌",
+            "zhuyin": "ㄎㄨㄟˊ",
+            "meaning": "分離",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
+            "context": "作者描述長期分開的親人"
+          }
+        ]
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第11課 天才夢",
+        "title": "天才夢",
+        "source": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+        "sourceBasis": "rights-holder-published-preview",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "乖僻",
+            "zhuyin": "ㄍㄨㄞ ㄆㄧˋ",
+            "meaning": "性情古怪不合群",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=72753",
+            "context": "作者反省自己的個性"
+          },
+          {
+            "word": "堆砌",
+            "zhuyin": "ㄉㄨㄟ ㄑㄧˋ",
+            "meaning": "不自然地累加文字",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48032",
+            "context": "作者回顧偏重華麗辭藻的寫作方式"
+          },
+          {
+            "word": "暌",
+            "zhuyin": "ㄎㄨㄟˊ",
+            "meaning": "分離",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4636",
+            "context": "作者描述長期分開的親人"
+          }
+        ]
+      },
+      {
+        "bookId": "longteng-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 髻",
+        "title": "髻",
+        "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+        "sourceBasis": "public-exam-quotation-republished",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "稀疏",
+            "zhuyin": "ㄒㄧ ㄕㄨ",
+            "meaning": "稀少疏落",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
+            "context": "描寫母親的頭髮"
+          }
+        ]
+      },
+      {
+        "bookId": "sanmin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第6課 髻",
+        "title": "髻",
+        "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+        "sourceBasis": "public-exam-quotation-republished",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "稀疏",
+            "zhuyin": "ㄒㄧ ㄕㄨ",
+            "meaning": "稀少疏落",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
+            "context": "描寫母親的頭髮"
+          }
+        ]
+      },
+      {
+        "bookId": "hanlin-108-chinese-1",
+        "level": "高中一年級",
+        "unit": "第9課 髻",
+        "title": "髻",
+        "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+        "sourceBasis": "public-exam-quotation-republished",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "稀疏",
+            "zhuyin": "ㄒㄧ ㄕㄨ",
+            "meaning": "稀少疏落",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
+            "context": "描寫母親的頭髮"
+          }
+        ]
+      },
+      {
+        "bookId": "nani-108-chinese-2",
+        "level": "高中一年級",
+        "unit": "第3回 髻",
+        "title": "髻",
+        "source": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+        "sourceBasis": "public-exam-quotation-republished",
+        "publisherNotesVerified": false,
+        "runtimeEnabled": false,
+        "words": [
+          {
+            "word": "稀疏",
+            "zhuyin": "ㄒㄧ ㄕㄨ",
+            "meaning": "稀少疏落",
+            "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=104423",
+            "context": "描寫母親的頭髮"
+          }
+        ]
+      }
+    ]
   }
 }

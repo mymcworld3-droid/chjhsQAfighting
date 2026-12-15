@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "lesson-lexicon-v9",
+  "revision": "lesson-lexicon-v10",
   "basis": "coverage audit only; no new runtime use; partial data is not a completed lesson",
   "rows": [
     {
@@ -41,13 +41,19 @@
       "bookId": "longteng-108-chinese-1",
       "level": "高中一年級",
       "unit": "第3課 樂府古詩選",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 3,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "樂府古詩選",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9716",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -144,9 +150,15 @@
           "title": "髻",
           "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
           "basis": "educational-resource-metadata"
+        },
+        {
+          "title": "髻",
+          "url": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+          "basis": "public-exam-quotation-republished"
         }
       ],
-      "status": "missing-word-data"
+      "status": "missing-word-data",
+      "modernReferenceCount": 1
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -187,13 +199,19 @@
       "bookId": "longteng-108-chinese-1",
       "level": "高中一年級",
       "unit": "文教1 中華文化基本教材（一）論語選讀",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 2,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "文教1 中華文化基本教材（一）論語選讀",
+          "url": "https://www.youtube.com/watch?v=z6SZtK848SQ",
+          "basis": "publisher-teaching-index"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -275,13 +293,19 @@
       "bookId": "longteng-108-chinese-2",
       "level": "高中一年級",
       "unit": "第6課 唐宋詩選",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 1,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "唐宋詩選",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -321,8 +345,15 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "天才夢",
+          "url": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+          "basis": "rights-holder-published-preview"
+        }
+      ],
+      "status": "missing-word-data",
+      "modernReferenceCount": 3
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -357,13 +388,19 @@
       "bookId": "longteng-108-chinese-2",
       "level": "高中一年級",
       "unit": "文教2 中華文化基本教材（二）孟子選讀",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 5,
       "shapeCount": 0,
       "senseCount": 1,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "文教2 中華文化基本教材（二）孟子選讀",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9817",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -474,13 +511,19 @@
       "bookId": "longteng-108-chinese-3",
       "level": "高中二年級",
       "unit": "第8課 詞選",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 1,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "詞選",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -527,13 +570,19 @@
       "bookId": "longteng-108-chinese-3",
       "level": "高中二年級",
       "unit": "文教3 中華文化基本教材（三）墨韓選讀",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
-      "shapeCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 4,
+      "shapeCount": 1,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "文教3 中華文化基本教材（三）墨韓選讀",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=9982",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -626,13 +675,19 @@
       "bookId": "longteng-108-chinese-4",
       "level": "高中二年級",
       "unit": "第7課 曲選",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
-      "shapeCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 4,
+      "shapeCount": 1,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "曲選",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -691,13 +746,19 @@
       "bookId": "longteng-108-chinese-4",
       "level": "高中二年級",
       "unit": "文教4 中華文化基本教材（四）老莊選讀",
-      "sourceTier": "publisher-excerpt-not-confirmed",
-      "wordCount": 0,
+      "sourceTier": "publisher-contents-linked-public-original",
+      "wordCount": 2,
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "文教4 中華文化基本教材（四）老莊選讀",
+          "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10093",
+          "basis": "publisher-contents"
+        }
+      ],
+      "status": "partial-word-data"
     },
     {
       "bookId": "kiwi-108-chinese-1",
@@ -1464,9 +1525,15 @@
           "title": "髻",
           "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
           "basis": "educational-resource-metadata"
+        },
+        {
+          "title": "髻",
+          "url": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+          "basis": "public-exam-quotation-republished"
         }
       ],
-      "status": "missing-word-data"
+      "status": "missing-word-data",
+      "modernReferenceCount": 1
     },
     {
       "bookId": "sanmin-108-chinese-1",
@@ -1924,8 +1991,15 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "天才夢",
+          "url": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+          "basis": "rights-holder-published-preview"
+        }
+      ],
+      "status": "missing-word-data",
+      "modernReferenceCount": 3
     },
     {
       "bookId": "sanmin-108-chinese-4",
@@ -2207,9 +2281,15 @@
           "title": "髻",
           "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
           "basis": "educational-resource-metadata"
+        },
+        {
+          "title": "髻",
+          "url": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+          "basis": "public-exam-quotation-republished"
         }
       ],
-      "status": "missing-word-data"
+      "status": "missing-word-data",
+      "modernReferenceCount": 1
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -2237,8 +2317,15 @@
       "shapeCount": 0,
       "senseCount": 0,
       "publisherNotesVerified": false,
-      "sourceCandidates": [],
-      "status": "missing-word-data"
+      "sourceCandidates": [
+        {
+          "title": "天才夢",
+          "url": "https://www.crown.com.tw/view.aspx?bc=001111&p=1",
+          "basis": "rights-holder-published-preview"
+        }
+      ],
+      "status": "missing-word-data",
+      "modernReferenceCount": 3
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -3041,9 +3128,15 @@
           "title": "髻",
           "url": "https://cerclearning.tp.edu.tw/online/datapage/10/text",
           "basis": "educational-resource-metadata"
+        },
+        {
+          "title": "髻",
+          "url": "https://api.yamol.tw/exam-111%E5%B9%B4%2B%2B111%2B%E8%87%AA%E5%AD%B8%E9%80%B2%E4%BF%AE%E6%99%AE%E9%80%9A%E5%9E%8B%E9%AB%98%E7%B4%9A%E4%B8%AD%E5%AD%B8%E7%95%A2%E6%A5%AD%E7%A8%8B%E5%BA%A6%E5%AD%B8%E5%8A%9B%E9%91%91%E5%AE%9A%E8%80%83%E8%A9%A6%EF%BC%9A%E5%9C%8B%E6%96%87111062-111062.htm",
+          "basis": "public-exam-quotation-republished"
         }
       ],
-      "status": "missing-word-data"
+      "status": "missing-word-data",
+      "modernReferenceCount": 1
     },
     {
       "bookId": "nani-108-chinese-2",
