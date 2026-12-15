@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v31",
+  "revision": "senior-chinese-supplement-v32",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -9735,6 +9735,278 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry confirms exact headword, full Zhuyin and meaning; educational explanation independently authored; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縱橫": {
+      "word": "縱橫",
+      "char": "橫",
+      "sound": "ㄏㄥˊ",
+      "zhuyin": "ㄗㄨㄥ ㄏㄥˊ",
+      "meaning": "交錯排列，或指東西南北的方向",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37682",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "橫財",
+      "soundDistractors": [
+        "ㄏㄥˋ",
+        "ㄏㄥ",
+        "ㄏㄥˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "橫財": {
+      "word": "橫財",
+      "char": "橫",
+      "sound": "ㄏㄥˋ",
+      "zhuyin": "ㄏㄥˋ ㄘㄞˊ",
+      "meaning": "出乎預料取得的財富，常指來路不正的錢財",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19850",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "縱橫",
+      "soundDistractors": [
+        "ㄏㄥˊ",
+        "ㄏㄥ",
+        "ㄏㄥˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "畜牧": {
+      "word": "畜牧",
+      "char": "畜",
+      "sound": "ㄒㄩˋ",
+      "zhuyin": "ㄒㄩˋ ㄇㄨˋ",
+      "meaning": "飼養家畜的活動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28433",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "畜生",
+      "soundDistractors": [
+        "ㄔㄨˋ",
+        "ㄒㄩ",
+        "ㄒㄩˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "畜生": {
+      "word": "畜生",
+      "char": "畜",
+      "sound": "ㄔㄨˋ",
+      "zhuyin": "ㄔㄨˋ ㄕㄥ",
+      "meaning": "禽獸的統稱，也可作為責罵用語",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32681",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "畜牧",
+      "soundDistractors": [
+        "ㄒㄩˋ",
+        "ㄔㄨ",
+        "ㄔㄨˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "可汗": {
+      "word": "可汗",
+      "char": "汗",
+      "sound": "ㄏㄢˊ",
+      "zhuyin": "ㄎㄜˋ ㄏㄢˊ",
+      "meaning": "古代部分北方及西域游牧民族的君主稱號",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18026",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "血汗",
+      "soundDistractors": [
+        "ㄏㄢˋ",
+        "ㄏㄢ",
+        "ㄏㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "血汗": {
+      "word": "血汗",
+      "char": "汗",
+      "sound": "ㄏㄢˋ",
+      "zhuyin": "ㄒㄧㄝˇ ㄏㄢˋ",
+      "meaning": "血與汗，常借指辛苦付出的勞力",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26779",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "可汗",
+      "soundDistractors": [
+        "ㄏㄢˊ",
+        "ㄏㄢ",
+        "ㄏㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "調皮": {
+      "word": "調皮",
+      "char": "調",
+      "sound": "ㄊㄧㄠˊ",
+      "zhuyin": "ㄊㄧㄠˊ ㄆㄧˊ",
+      "meaning": "頑皮而好玩鬧",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10985",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "調動",
+      "soundDistractors": [
+        "ㄉㄧㄠˋ",
+        "ㄊㄧㄠ",
+        "ㄊㄧㄠˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "調動": {
+      "word": "調動",
+      "char": "調",
+      "sound": "ㄉㄧㄠˋ",
+      "zhuyin": "ㄉㄧㄠˋ ㄉㄨㄥˋ",
+      "meaning": "調換或安排人員與事物的配置",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=8742",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "調皮",
+      "soundDistractors": [
+        "ㄊㄧㄠˊ",
+        "ㄉㄧㄠ",
+        "ㄉㄧㄠˊ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved entry page confirms exact headword and complete Zhuyin; meaning checked in retrieved page or entry search text; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "欣慰": {
+      "word": "欣慰",
+      "char": "慰",
+      "sound": "ㄨㄟˋ",
+      "zhuyin": "ㄒㄧㄣ ㄨㄟˋ",
+      "meaning": "既感到喜悅，也感到安慰",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27723",
+      "shapeDistractors": [
+        "欣尉",
+        "欣蔚",
+        "欣熨"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "憤懣": {
+      "word": "憤懣",
+      "char": "懣",
+      "sound": "ㄇㄣˋ",
+      "zhuyin": "ㄈㄣˋ ㄇㄣˋ",
+      "meaning": "內心有怨憤及不滿",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5854",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懊喪": {
+      "word": "懊喪",
+      "char": "懊",
+      "sound": "ㄠˋ",
+      "zhuyin": "ㄠˋ ㄙㄤˋ",
+      "meaning": "遭遇不如意的事而感到失落",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39639",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "悵然": {
+      "word": "悵然",
+      "char": "悵",
+      "sound": "ㄔㄤˋ",
+      "zhuyin": "ㄔㄤˋ ㄖㄢˊ",
+      "meaning": "失意或失望的情態",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32243",
+      "shapeDistractors": [
+        "帳然",
+        "張然",
+        "脹然"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "惘然": {
+      "word": "惘然",
+      "char": "惘",
+      "sound": "ㄨㄤˇ",
+      "zhuyin": "ㄨㄤˇ ㄖㄢˊ",
+      "meaning": "茫然且彷彿有所失落",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=44040",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "惶恐": {
+      "word": "惶恐",
+      "char": "惶",
+      "sound": "ㄏㄨㄤˊ",
+      "zhuyin": "ㄏㄨㄤˊ ㄎㄨㄥˇ",
+      "meaning": "內心害怕而不安",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20970",
+      "shapeDistractors": [
+        "皇恐",
+        "煌恐",
+        "蝗恐"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "惶惑": {
+      "word": "惶惑",
+      "char": "惑",
+      "sound": "ㄏㄨㄛˋ",
+      "zhuyin": "ㄏㄨㄤˊ ㄏㄨㄛˋ",
+      "meaning": "同時感到困惑與害怕",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=20971",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "欣然": {
+      "word": "欣然",
+      "char": "欣",
+      "sound": "ㄒㄧㄣ",
+      "zhuyin": "ㄒㄧㄣ ㄖㄢˊ",
+      "meaning": "表現出高興而樂意的樣子",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27722",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "恐懼": {
+      "word": "恐懼",
+      "char": "懼",
+      "sound": "ㄐㄩˋ",
+      "zhuyin": "ㄎㄨㄥˇ ㄐㄩˋ",
+      "meaning": "對某事感到害怕",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18972",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary retrieved official search text includes exact headword, complete Zhuyin and meaning; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -9799,7 +10071,16 @@
         "盤桓",
         "省略",
         "省親",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -9818,7 +10099,9 @@
       "lexicon": [
         "由衷",
         "籌劃",
-        "梗概"
+        "梗概",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -9874,7 +10157,18 @@
         "酬謝",
         "矜持",
         "好奇",
-        "友好"
+        "友好",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -10026,7 +10320,9 @@
         "折服",
         "好奇",
         "友好",
-        "譬喻"
+        "譬喻",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -10187,7 +10483,9 @@
         "稱號",
         "對稱",
         "好奇",
-        "友好"
+        "友好",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -10253,7 +10551,10 @@
         "假日",
         "當然",
         "上當",
-        "渲染"
+        "渲染",
+        "縱橫",
+        "橫財",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10404,7 +10705,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10532,7 +10844,16 @@
         "傳說",
         "珍藏",
         "寶藏",
-        "盤桓"
+        "盤桓",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10656,7 +10977,9 @@
         "上當",
         "酬勞",
         "酬謝",
-        "忌憚"
+        "忌憚",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10740,7 +11063,9 @@
         "盡頭",
         "渲染",
         "晦暗",
-        "襯托"
+        "襯托",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10799,7 +11124,9 @@
         "要塞",
         "航行",
         "銀行",
-        "航程"
+        "航程",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -11019,7 +11346,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11120,7 +11456,8 @@
         "朝政",
         "供詞",
         "口供",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11353,7 +11690,16 @@
         "假日",
         "矜持",
         "寧靜",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11488,7 +11834,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11561,7 +11918,16 @@
         "羸弱",
         "酬謝",
         "好奇",
-        "友好"
+        "友好",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -11789,7 +12155,11 @@
         "省略",
         "省親",
         "稱號",
-        "對稱"
+        "對稱",
+        "畜牧",
+        "畜生",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -11931,7 +12301,15 @@
         "航行",
         "銀行",
         "稱號",
-        "對稱"
+        "對稱",
+        "縱橫",
+        "橫財",
+        "畜牧",
+        "畜生",
+        "可汗",
+        "血汗",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -12120,7 +12498,8 @@
         "中毒",
         "難得",
         "災難",
-        "傳播"
+        "傳播",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -12181,7 +12560,16 @@
         "激動",
         "曲折",
         "曲調",
-        "譬喻"
+        "譬喻",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12271,7 +12659,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12542,7 +12939,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12592,7 +12991,9 @@
         "種類",
         "種植",
         "開墾",
-        "傳統"
+        "傳統",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -12642,7 +13043,18 @@
         "極力",
         "率領",
         "效率",
-        "折服"
+        "折服",
+        "可汗",
+        "血汗",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -12715,7 +13127,8 @@
         "當然",
         "上當",
         "供詞",
-        "口供"
+        "口供",
+        "惶惑"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -12950,7 +13363,9 @@
         "屏風",
         "傳統",
         "稱號",
-        "對稱"
+        "對稱",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -13018,7 +13433,12 @@
         "朝政",
         "堵塞",
         "要塞",
-        "貽誤"
+        "貽誤",
+        "可汗",
+        "血汗",
+        "調皮",
+        "調動",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -13082,7 +13502,9 @@
         "堵塞",
         "要塞",
         "航行",
-        "銀行"
+        "銀行",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -13144,7 +13566,11 @@
         "種類",
         "種植",
         "開闢",
-        "開墾"
+        "開墾",
+        "縱橫",
+        "橫財",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -13343,7 +13769,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13508,7 +13945,18 @@
         "酬謝",
         "矜持",
         "好奇",
-        "友好"
+        "友好",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -13660,7 +14108,9 @@
         "折服",
         "好奇",
         "友好",
-        "譬喻"
+        "譬喻",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13743,7 +14193,16 @@
         "屏風",
         "矜持",
         "稱號",
-        "對稱"
+        "對稱",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -13821,7 +14280,9 @@
         "開墾",
         "省略",
         "省親",
-        "航程"
+        "航程",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13872,7 +14333,9 @@
         "開墾",
         "省略",
         "省親",
-        "航程"
+        "航程",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13979,7 +14442,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14083,7 +14555,16 @@
         "繫鞋帶",
         "蕭條",
         "難得",
-        "災難"
+        "災難",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -14134,7 +14615,9 @@
         "行列",
         "行為",
         "凜然",
-        "稟告"
+        "稟告",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -14241,7 +14724,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -14290,7 +14784,16 @@
         "盤桓",
         "省略",
         "省親",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -14366,7 +14869,16 @@
         "屏風",
         "矜持",
         "稱號",
-        "對稱"
+        "對稱",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -14589,7 +15101,9 @@
       "lexicon": [
         "由衷",
         "籌劃",
-        "梗概"
+        "梗概",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -14606,7 +15120,16 @@
         "由衷",
         "慰藉",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-humanity",
@@ -14796,7 +15319,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14882,7 +15416,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15227,7 +15770,13 @@
         "訣竅",
         "貽誤",
         "航行",
-        "銀行"
+        "銀行",
+        "縱橫",
+        "橫財",
+        "可汗",
+        "血汗",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -15290,7 +15839,9 @@
         "堵塞",
         "要塞",
         "航行",
-        "銀行"
+        "銀行",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -15340,7 +15891,18 @@
         "極力",
         "率領",
         "效率",
-        "折服"
+        "折服",
+        "可汗",
+        "血汗",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -15426,7 +15988,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -15489,7 +16060,16 @@
         "激動",
         "曲折",
         "曲調",
-        "譬喻"
+        "譬喻",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15672,7 +16252,9 @@
         "朝廷",
         "朝政",
         "復辟",
-        "忌憚"
+        "忌憚",
+        "憤懣",
+        "惶恐"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -15755,7 +16337,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15876,7 +16460,8 @@
         "當然",
         "上當",
         "供詞",
-        "口供"
+        "口供",
+        "惶惑"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -16004,7 +16589,8 @@
         "恪守",
         "惡劣",
         "厭惡",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -16067,7 +16653,8 @@
         "恪守",
         "惡劣",
         "厭惡",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -16168,7 +16755,11 @@
         "種類",
         "種植",
         "開闢",
-        "開墾"
+        "開墾",
+        "縱橫",
+        "橫財",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -16262,7 +16853,10 @@
         "朝政",
         "復辟",
         "供詞",
-        "口供"
+        "口供",
+        "可汗",
+        "血汗",
+        "惶恐"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -16460,7 +17054,16 @@
         "盤桓",
         "省略",
         "省親",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -16610,7 +17213,9 @@
         "折服",
         "好奇",
         "友好",
-        "譬喻"
+        "譬喻",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -16694,7 +17299,8 @@
         "當然",
         "上當",
         "供詞",
-        "口供"
+        "口供",
+        "惶惑"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -16711,7 +17317,9 @@
       "lexicon": [
         "由衷",
         "籌劃",
-        "梗概"
+        "梗概",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -16813,7 +17421,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -16895,7 +17514,9 @@
         "盡頭",
         "渲染",
         "晦暗",
-        "襯托"
+        "襯托",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -17022,7 +17643,11 @@
         "省略",
         "省親",
         "稱號",
-        "對稱"
+        "對稱",
+        "畜牧",
+        "畜生",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -17371,7 +17996,9 @@
         "上當",
         "酬勞",
         "酬謝",
-        "忌憚"
+        "忌憚",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17587,7 +18214,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -17634,7 +18272,9 @@
         "屏息",
         "屏風",
         "供詞",
-        "口供"
+        "口供",
+        "惶恐",
+        "惶惑"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -17722,7 +18362,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17904,7 +18553,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17993,7 +18644,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18259,7 +18919,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18311,7 +18980,9 @@
         "要塞",
         "航行",
         "銀行",
-        "航程"
+        "航程",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -18457,7 +19128,8 @@
         "朝政",
         "供詞",
         "口供",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18521,7 +19193,9 @@
         "堵塞",
         "要塞",
         "航行",
-        "銀行"
+        "銀行",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -18600,7 +19274,18 @@
         "極力",
         "率領",
         "效率",
-        "折服"
+        "折服",
+        "可汗",
+        "血汗",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -18686,7 +19371,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19061,7 +19755,16 @@
         "假日",
         "矜持",
         "寧靜",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -19211,7 +19914,9 @@
         "寶藏",
         "種類",
         "種植",
-        "開墾"
+        "開墾",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -19291,7 +19996,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -19373,7 +20080,10 @@
         "災難",
         "塞車",
         "種類",
-        "種植"
+        "種植",
+        "畜牧",
+        "畜生",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -19434,7 +20144,16 @@
         "激動",
         "曲折",
         "曲調",
-        "譬喻"
+        "譬喻",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19641,7 +20360,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19921,7 +20649,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20071,7 +20808,9 @@
         "折服",
         "好奇",
         "友好",
-        "譬喻"
+        "譬喻",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -20212,7 +20951,9 @@
       "lexicon": [
         "由衷",
         "籌劃",
-        "梗概"
+        "梗概",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -20381,7 +21122,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -20515,7 +21267,16 @@
         "假日",
         "矜持",
         "寧靜",
-        "盡頭"
+        "盡頭",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -20648,7 +21409,9 @@
         "上當",
         "酬勞",
         "酬謝",
-        "忌憚"
+        "忌憚",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20669,7 +21432,16 @@
         "由衷",
         "慰藉",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-humanity",
@@ -20747,7 +21519,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20836,7 +21610,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20987,7 +21770,9 @@
         "堵塞",
         "要塞",
         "航行",
-        "銀行"
+        "銀行",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -21113,7 +21898,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21214,7 +22008,8 @@
         "朝政",
         "供詞",
         "口供",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21299,7 +22094,11 @@
         "種類",
         "種植",
         "開闢",
-        "開墾"
+        "開墾",
+        "縱橫",
+        "橫財",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -21532,7 +22331,9 @@
         "上當",
         "酬勞",
         "酬謝",
-        "忌憚"
+        "忌憚",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21775,7 +22576,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21865,7 +22675,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22038,7 +22857,16 @@
         "羸弱",
         "酬謝",
         "好奇",
-        "友好"
+        "友好",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -22164,7 +22992,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -22732,7 +23571,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22822,7 +23670,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22873,7 +23730,9 @@
         "種類",
         "種植",
         "開墾",
-        "傳統"
+        "傳統",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -22953,7 +23812,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23016,7 +23877,16 @@
         "激動",
         "曲折",
         "曲調",
-        "譬喻"
+        "譬喻",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23205,7 +24075,12 @@
         "朝政",
         "堵塞",
         "要塞",
-        "貽誤"
+        "貽誤",
+        "可汗",
+        "血汗",
+        "調皮",
+        "調動",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -23332,7 +24207,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -23454,7 +24340,8 @@
         "旋風",
         "當然",
         "上當",
-        "渲染"
+        "渲染",
+        "惶惑"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -23749,7 +24636,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -23897,7 +24795,9 @@
         "折服",
         "好奇",
         "友好",
-        "譬喻"
+        "譬喻",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -24136,7 +25036,16 @@
         "傳說",
         "珍藏",
         "寶藏",
-        "盤桓"
+        "盤桓",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -24320,7 +25229,8 @@
         "朝政",
         "供詞",
         "口供",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -24408,7 +25318,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24498,7 +25417,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24627,7 +25555,18 @@
         "友好",
         "晦暗",
         "烘托",
-        "襯托"
+        "襯托",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -24687,7 +25626,11 @@
         "種類",
         "種植",
         "開闢",
-        "開墾"
+        "開墾",
+        "縱橫",
+        "橫財",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -24821,7 +25764,18 @@
         "假日",
         "傳統",
         "省略",
-        "省親"
+        "省親",
+        "調皮",
+        "調動",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -25053,7 +26007,9 @@
       "lexicon": [
         "由衷",
         "籌劃",
-        "梗概"
+        "梗概",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -25317,7 +26273,9 @@
         "盡頭",
         "渲染",
         "晦暗",
-        "襯托"
+        "襯托",
+        "縱橫",
+        "橫財"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -25406,7 +26364,9 @@
         "上當",
         "供詞",
         "口供",
-        "貽誤"
+        "貽誤",
+        "調皮",
+        "調動"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -25548,7 +26508,9 @@
         "寶藏",
         "種類",
         "種植",
-        "開墾"
+        "開墾",
+        "畜牧",
+        "畜生"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -25664,7 +26626,18 @@
         "極力",
         "率領",
         "效率",
-        "折服"
+        "折服",
+        "可汗",
+        "血汗",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -25750,7 +26723,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -25962,7 +26944,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26052,7 +27043,16 @@
         "譬喻",
         "烘托",
         "比擬",
-        "襯托"
+        "襯托",
+        "欣慰",
+        "憤懣",
+        "懊喪",
+        "悵然",
+        "惘然",
+        "惶恐",
+        "惶惑",
+        "欣然",
+        "恐懼"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26263,7 +27263,11 @@
         "省略",
         "省親",
         "稱號",
-        "對稱"
+        "對稱",
+        "畜牧",
+        "畜生",
+        "可汗",
+        "血汗"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -26822,7 +27826,8 @@
         "恪守",
         "惡劣",
         "厭惡",
-        "忌憚"
+        "忌憚",
+        "憤懣"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -28060,6 +29065,65 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=959&webMd=2",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom entry full text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "emotional-state-and-relief",
+        "themes": [
+          "self",
+          "novel",
+          "portrait",
+          "farewell",
+          "memory",
+          "family",
+          "friend",
+          "loss",
+          "poetry",
+          "lyric",
+          "care",
+          "hero",
+          "humanity",
+          "landscape",
+          "night",
+          "mountain",
+          "sea",
+          "travel",
+          "teacher",
+          "work"
+        ],
+        "items": [
+          {
+            "word": "如釋重負",
+            "meaning": "原有負擔或責任解除後感到輕鬆",
+            "usage": "明示先有壓力或責任，其後解除",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-619",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry retrieved page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "如坐針氈",
+            "meaning": "因痛苦或惶恐而難以安定",
+            "usage": "凸顯焦慮難安而非單純悲傷",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-26933&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry retrieved page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "心曠神怡",
+            "meaning": "心境舒展且精神愉快",
+            "usage": "凸顯舒適愉悅，如欣賞景色；不寫解除原有責任",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=523",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry retrieved page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
+          },
+          {
+            "word": "黯然神傷",
+            "meaning": "情緒低落並流露憂傷",
+            "usage": "凸顯悲傷失落，避免寫成焦慮等候",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13570&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom entry retrieved page confirms headword and meaning; educational explanation and usage independently authored; teacher review pending"
           }
         ]
       }
