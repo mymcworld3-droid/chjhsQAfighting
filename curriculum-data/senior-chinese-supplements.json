@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v7",
+  "revision": "senior-chinese-supplement-v8",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5878,11 +5878,131 @@
         "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
         "evidenceTier": "public-original-excerpt",
         "usage": "依既有公版原句自編詞義解析，非出版社注釋"
+      },
+      {
+        "id": "teacher-gong",
+        "word": "攻",
+        "title": "師說",
+        "quote": "聞道有先後，術業有專攻",
+        "meaning": "鑽研",
+        "wrong": [
+          "攻打",
+          "責罵",
+          "擊破"
+        ],
+        "workTitles": [
+          "師說"
+        ],
+        "lessonPattern": "^師說$",
+        "source": "https://zh.wikisource.org/wiki/師說",
+        "textSource": "https://zh.wikisource.org/wiki/師說",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "drunk-yi",
+        "word": "意",
+        "title": "醉翁亭記",
+        "quote": "醉翁之意不在酒",
+        "meaning": "意趣",
+        "wrong": [
+          "意外事件",
+          "意志力",
+          "酒量"
+        ],
+        "workTitles": [
+          "醉翁亭記"
+        ],
+        "lessonPattern": "^醉翁亭記$",
+        "source": "https://zh.wikisource.org/wiki/醉翁亭記",
+        "textSource": "https://zh.wikisource.org/wiki/醉翁亭記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "lake-an",
+        "word": "安",
+        "title": "晚遊六橋待月記",
+        "quote": "安可為俗士道哉",
+        "meaning": "怎麼",
+        "wrong": [
+          "安置",
+          "平安",
+          "安靜"
+        ],
+        "workTitles": [
+          "晚遊六橋待月記"
+        ],
+        "lessonPattern": "^晚遊六橋待月記$",
+        "source": "https://zh.wikisource.org/wiki/晚遊六橋待月記",
+        "textSource": "https://zh.wikisource.org/wiki/晚遊六橋待月記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "unity-ji",
+        "word": "紀",
+        "title": "大同與小康",
+        "quote": "禮義以為紀",
+        "meaning": "綱紀",
+        "wrong": [
+          "紀年",
+          "年齡",
+          "記錄文字"
+        ],
+        "workTitles": [
+          "大同與小康"
+        ],
+        "lessonPattern": "^大同與小康$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "yueyang-yi",
+        "word": "以",
+        "title": "岳陽樓記",
+        "quote": "不以物喜，不以己悲",
+        "meaning": "因為",
+        "wrong": [
+          "用來",
+          "到達",
+          "從此"
+        ],
+        "workTitles": [
+          "岳陽樓記"
+        ],
+        "lessonPattern": "^岳陽樓記$",
+        "source": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+        "textSource": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "red-xu",
+        "word": "徐",
+        "title": "赤壁賦",
+        "quote": "清風徐來，水波不興",
+        "meaning": "緩慢",
+        "wrong": [
+          "急速",
+          "突然",
+          "反覆"
+        ],
+        "workTitles": [
+          "赤壁賦"
+        ],
+        "lessonPattern": "^赤壁賦$",
+        "source": "https://zh.wikisource.org/wiki/前赤壁賦",
+        "textSource": "https://zh.wikisource.org/wiki/前赤壁賦",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "依既有公版原句自編解析，非出版社注釋"
       }
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v2",
+    "revision": "lesson-lexicon-v3",
     "entries": [
       {
         "word": "阡陌",
@@ -5997,7 +6117,8 @@
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=92798",
         "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
         "workTitles": [
-          "蒹葭"
+          "蒹葭",
+          "先秦韻文選（詩經・蒹葭、楚辭・漁父）"
         ],
         "shapeDistractors": [],
         "pronunciationEligible": true,
@@ -6015,7 +6136,8 @@
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=145525",
         "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
         "workTitles": [
-          "蒹葭"
+          "蒹葭",
+          "先秦韻文選（詩經・蒹葭、楚辭・漁父）"
         ],
         "shapeDistractors": [],
         "pronunciationEligible": true,
@@ -6033,7 +6155,8 @@
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=161693",
         "textSource": "https://zh.wikisource.org/zh-hant/漁父",
         "workTitles": [
-          "漁父"
+          "漁父",
+          "先秦韻文選（詩經・蒹葭、楚辭・漁父）"
         ],
         "shapeDistractors": [],
         "pronunciationEligible": true,
@@ -6218,7 +6341,8 @@
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6764",
         "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
         "workTitles": [
-          "蒹葭"
+          "蒹葭",
+          "先秦韻文選（詩經・蒹葭、楚辭・漁父）"
         ],
         "shapeDistractors": [],
         "pronunciationEligible": true,
@@ -6303,6 +6427,164 @@
           "ㄘㄨˊ"
         ],
         "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "句讀",
+        "char": "讀",
+        "sound": "ㄉㄡˋ",
+        "zhuyin": "ㄐㄩˋ ㄉㄡˋ",
+        "meaning": "古文語句中的停頓與斷句",
+        "title": "師說",
+        "quote": "授之書而習其句讀者",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=96985",
+        "textSource": "https://zh.wikisource.org/zh-hant/師說",
+        "workTitles": [
+          "師說"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "soundDistractors": [
+          "ㄉㄨˊ",
+          "ㄉㄡˊ",
+          "ㄉㄨˋ"
+        ],
+        "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "林壑",
+        "char": "壑",
+        "sound": "ㄏㄨㄛˋ",
+        "zhuyin": "ㄌㄧㄣˊ ㄏㄨㄛˋ",
+        "meaning": "山林與山谷",
+        "title": "醉翁亭記",
+        "quote": "林壑尤美",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=64521",
+        "textSource": "https://zh.wikisource.org/zh-hant/醉翁亭記",
+        "workTitles": [
+          "醉翁亭記"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "傴僂",
+        "char": "僂",
+        "sound": "ㄌㄡˊ",
+        "zhuyin": "ㄩˇ ㄌㄡˊ",
+        "meaning": "彎腰曲背，此處指老人",
+        "title": "醉翁亭記",
+        "quote": "傴僂提攜",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=163849",
+        "textSource": "https://zh.wikisource.org/zh-hant/醉翁亭記",
+        "workTitles": [
+          "醉翁亭記"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "嵐",
+        "char": "嵐",
+        "sound": "ㄌㄢˊ",
+        "zhuyin": "ㄌㄢˊ",
+        "meaning": "山中霧氣",
+        "title": "晚遊六橋待月記",
+        "quote": "為朝煙，為夕嵐",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=3328",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=晚遊六橋待月記&oldid=2501480",
+        "workTitles": [
+          "晚遊六橋待月記"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "矜",
+        "char": "矜",
+        "sound": "ㄍㄨㄢ",
+        "zhuyin": "ㄍㄨㄢ",
+        "meaning": "通鰥，年老而無妻者",
+        "title": "大同與小康",
+        "quote": "矜、寡、孤、獨、廢、疾者皆有所養",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=4321",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+        "workTitles": [
+          "大同與小康"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "soundDistractors": [
+          "ㄐㄧㄣ",
+          "ㄑㄧㄣˊ",
+          "ㄍㄨㄢˋ"
+        ],
+        "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "潺潺",
+        "char": "潺",
+        "sound": "ㄔㄢˊ",
+        "zhuyin": "ㄔㄢˊ ㄔㄢˊ",
+        "meaning": "雨水流動的聲音",
+        "title": "浪淘沙（簾外雨潺潺）",
+        "quote": "簾外雨潺潺",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=122884",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=浪淘沙令&oldid=1305029",
+        "workTitles": [
+          "五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+          "詞選（浪淘沙、一剪梅、破陣子）",
+          "詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "簟",
+        "char": "簟",
+        "sound": "ㄉㄧㄢˋ",
+        "zhuyin": "ㄉㄧㄢˋ",
+        "meaning": "竹蓆",
+        "title": "一剪梅（紅藕香殘玉簟秋）",
+        "quote": "紅藕香殘玉簟秋",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=2258",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=一剪梅_(李清照)&oldid=1553604",
+        "workTitles": [
+          "詞選（浪淘沙、一剪梅、破陣子）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "皎",
+        "char": "皎",
+        "sound": "ㄐㄧㄠˇ",
+        "zhuyin": "ㄐㄧㄠˇ",
+        "meaning": "明亮潔白",
+        "title": "雪夜訪戴",
+        "quote": "四望皎然",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=5665",
+        "textSource": "https://zh.wikisource.org/zh-hant/世說新語/任誕",
+        "workTitles": [
+          "世說新語選（雪夜訪戴、坦腹東床）"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15"
       }
     ],
     "rows": [
@@ -6344,8 +6626,10 @@
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "第5課 師說",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "句讀"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6410,8 +6694,11 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "第1課 醉翁亭記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "林壑",
+          "傴僂"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6426,8 +6713,10 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "第3課 晚遊六橋待月記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嵐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6610,8 +6899,10 @@
         "bookId": "longteng-108-chinese-4",
         "level": "高中二年級",
         "unit": "第1課 大同與小康",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "矜"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6713,8 +7004,10 @@
         "bookId": "kiwi-108-chinese-1",
         "level": "高中一年級",
         "unit": "第1課 世說新語選（雪夜訪戴、坦腹東床）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "皎"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6747,8 +7040,10 @@
         "bookId": "kiwi-108-chinese-1",
         "level": "高中一年級",
         "unit": "第5課 師說",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "句讀"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -6993,8 +7288,10 @@
         "bookId": "kiwi-108-chinese-3",
         "level": "高中二年級",
         "unit": "第10課 五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "潺潺"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7017,8 +7314,10 @@
         "bookId": "kiwi-108-chinese-4",
         "level": "高中二年級",
         "unit": "第1課 大同與小康",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "矜"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7091,8 +7390,10 @@
         "bookId": "kiwi-108-chinese-4",
         "level": "高中二年級",
         "unit": "第10課 晚遊六橋待月記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嵐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7133,8 +7434,10 @@
         "bookId": "sanmin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第3課 師說",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "句讀"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7165,8 +7468,11 @@
         "bookId": "sanmin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第7課 醉翁亭記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "林壑",
+          "傴僂"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7215,8 +7521,10 @@
         "bookId": "sanmin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第1課 晚遊六橋待月記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嵐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7449,8 +7757,10 @@
         "bookId": "sanmin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第5課 大同與小康",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "矜"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7465,8 +7775,11 @@
         "bookId": "sanmin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第7課 詞選（浪淘沙、一剪梅、破陣子）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "潺潺",
+          "簟"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7523,8 +7836,10 @@
         "bookId": "hanlin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第2課 師說",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "句讀"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7643,8 +7958,10 @@
         "bookId": "hanlin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第3課 晚遊六橋待月記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嵐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7774,8 +8091,13 @@
         "bookId": "hanlin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第5課 先秦韻文選（詩經・蒹葭、楚辭・漁父）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蒹葭",
+          "溯洄",
+          "莞爾",
+          "晞"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7874,16 +8196,20 @@
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第4課 大同與小康",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "矜"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "第5課 詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "潺潺"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7974,8 +8300,10 @@
         "bookId": "nani-108-chinese-1",
         "level": "高中一年級",
         "unit": "第3課 師說",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "句讀"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8008,8 +8336,10 @@
         "bookId": "nani-108-chinese-1",
         "level": "高中一年級",
         "unit": "第7課 晚遊六橋待月記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "嵐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8168,8 +8498,11 @@
         "bookId": "nani-108-chinese-3",
         "level": "高中二年級",
         "unit": "第2回 醉翁亭記",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "林壑",
+          "傴僂"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8373,6 +8706,6 @@
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。"
   }
 }
