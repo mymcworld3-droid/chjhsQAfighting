@@ -344,3 +344,20 @@ test('batch 35 exact lesson maps, distinct sound and spelling options, and conte
  const facet={concept:'詞義辨析',name:'成語運用'};
  for(const id of ['persistence-and-efficiency','sincerity-and-conduct']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='persistence-and-efficiency'?'實驗屢次失敗，他仍繼續改良方法，始終____。':'他嘴上贊成朋友的計畫，內心其實反對，真是____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
 });
+
+
+test('batch 36 verified dictionary links, contextual readings, and compatible idiom scope',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ assert.equal(D.dictionary['澎湃'].zhuyin,'ㄆㄥ ㄆㄞˋ');
+ for(const word of ["著作","著力","數落","數量","和睦","附和","不禁","禁令","磨練","石磨","相逢","相貌","結巴","結束","拮据","窘迫","匱乏","寬裕","窘困","貧乏","窮困","充裕","咀嚼","醞釀","斐然","釀製","論著","專著","著述","閒暇","匡正","釀成","寒噤"]){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);
+  for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true}),wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),v={q:'「'+word+'」中的「'+w.char+'」字怎麼讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord){assert.ok(E.candidateIssue({...v,q:v.q+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));assert.ok(E.candidateIssue({...v,correct:wrong[0],wrong:[w.sound,...wrong.slice(1)]},{chineseSupplement:s},'chinese-pronunciation'));}
+   if(w.shapeDistractors.length===3){const p={q:'請選出表示下列詞義的正確字形：'+w.meaning+'，____。',correct:word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ const facet={concept:'詞義辨析',name:'成語運用'};
+ for(const id of ['adaptability-and-rules','help-and-harm']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='adaptability-and-rules'?'他明知河水已改道，卻仍依原來的渡河位置尋找遺失物，無異於____。':'同學家中突然失火無處可住，他立即提供住所，堪稱____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
+});

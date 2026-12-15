@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v21",
+  "revision": "senior-chinese-supplement-v22",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5150,7 +5150,7 @@
       "word": "澎湃",
       "char": "湃",
       "sound": "ㄆㄞˋ",
-      "zhuyin": "ㄆㄥˊ ㄆㄞˋ",
+      "zhuyin": "ㄆㄥ ㄆㄞˋ",
       "meaning": "水勢激盪或情緒十分激昂",
       "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2890",
       "shapeDistractors": [
@@ -5159,7 +5159,7 @@
         "澎牌"
       ],
       "pronunciationEligible": true,
-      "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
+      "sourceBasis": "official entry 2890 checked 2026-12-15; full pronunciation corrected, independently authored explanation",
       "bindingBasis": "thematic-extension-not-textbook"
     },
     "蜿蜒": {
@@ -5289,6 +5289,524 @@
       "pronunciationEligible": true,
       "sourceBasis": "dictionary-entry-reference; individually located official entry or search index; independently authored educational definition",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "著作": {
+      "word": "著作",
+      "char": "著",
+      "sound": "ㄓㄨˋ",
+      "zhuyin": "ㄓㄨˋ ㄗㄨㄛˋ",
+      "meaning": "寫成的文章或書籍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30750",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "著力",
+      "soundDistractors": [
+        "ㄓㄨㄛˊ",
+        "ㄓㄠ",
+        "ㄓㄠˊ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "著力": {
+      "word": "著力",
+      "char": "著",
+      "sound": "ㄓㄨㄛˊ",
+      "zhuyin": "ㄓㄨㄛˊ ㄌㄧˋ",
+      "meaning": "將力量集中在某項工作上",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30820",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "著作",
+      "soundDistractors": [
+        "ㄓㄨˋ",
+        "ㄓㄠ",
+        "ㄓㄠˊ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "數落": {
+      "word": "數落",
+      "char": "數",
+      "sound": "ㄕㄨˇ",
+      "zhuyin": "ㄕㄨˇ ㄌㄨㄛˋ",
+      "meaning": "逐項指出他人的過錯而責備",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35413",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "數量",
+      "soundDistractors": [
+        "ㄕㄨˋ",
+        "ㄕㄨㄛˋ",
+        "ㄘㄨˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "數量": {
+      "word": "數量",
+      "char": "數",
+      "sound": "ㄕㄨˋ",
+      "zhuyin": "ㄕㄨˋ ㄌㄧㄤˋ",
+      "meaning": "事物有多少",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35461",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "數落",
+      "soundDistractors": [
+        "ㄕㄨˇ",
+        "ㄕㄨㄛˋ",
+        "ㄘㄨˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "和睦": {
+      "word": "和睦",
+      "char": "和",
+      "sound": "ㄏㄜˊ",
+      "zhuyin": "ㄏㄜˊ ㄇㄨˋ",
+      "meaning": "相處融洽而少有衝突",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19020",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "附和",
+      "soundDistractors": [
+        "ㄏㄜˋ",
+        "ㄏㄨㄛˊ",
+        "ㄏㄨㄛˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "附和": {
+      "word": "附和",
+      "char": "和",
+      "sound": "ㄏㄜˋ",
+      "zhuyin": "ㄈㄨˋ ㄏㄜˋ",
+      "meaning": "跟隨別人的說法表示贊同",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6536",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "和睦",
+      "soundDistractors": [
+        "ㄏㄜˊ",
+        "ㄏㄨㄛˊ",
+        "ㄏㄨㄛˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "不禁": {
+      "word": "不禁",
+      "char": "禁",
+      "sound": "ㄐㄧㄣ",
+      "zhuyin": "ㄅㄨˋ ㄐㄧㄣ",
+      "meaning": "難以控制而自然產生某種反應",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2107",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "禁令",
+      "soundDistractors": [
+        "ㄐㄧㄣˊ",
+        "ㄐㄧㄣˇ",
+        "ㄐㄧㄣˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "禁令": {
+      "word": "禁令",
+      "char": "禁",
+      "sound": "ㄐㄧㄣˋ",
+      "zhuyin": "ㄐㄧㄣˋ ㄌㄧㄥˋ",
+      "meaning": "規定某項行為不得進行的命令",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23373",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "不禁",
+      "soundDistractors": [
+        "ㄐㄧㄣ",
+        "ㄐㄧㄣˊ",
+        "ㄐㄧㄣˇ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "磨練": {
+      "word": "磨練",
+      "char": "磨",
+      "sound": "ㄇㄛˊ",
+      "zhuyin": "ㄇㄛˊ ㄌㄧㄢˋ",
+      "meaning": "透過考驗培養能力或心志",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3631",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "石磨",
+      "soundDistractors": [
+        "ㄇㄛ",
+        "ㄇㄛˇ",
+        "ㄇㄛˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "石磨": {
+      "word": "石磨",
+      "char": "磨",
+      "sound": "ㄇㄛˋ",
+      "zhuyin": "ㄕˊ ㄇㄛˋ",
+      "meaning": "用石製磨盤碾碎穀物的工具",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33300",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "磨練",
+      "soundDistractors": [
+        "ㄇㄛ",
+        "ㄇㄛˊ",
+        "ㄇㄛˇ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "相逢": {
+      "word": "相逢",
+      "char": "相",
+      "sound": "ㄒㄧㄤ",
+      "zhuyin": "ㄒㄧㄤ ㄈㄥˊ",
+      "meaning": "彼此遇見",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27852",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "相貌",
+      "soundDistractors": [
+        "ㄒㄧㄤˊ",
+        "ㄒㄧㄤˇ",
+        "ㄒㄧㄤˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "相貌": {
+      "word": "相貌",
+      "char": "相",
+      "sound": "ㄒㄧㄤˋ",
+      "zhuyin": "ㄒㄧㄤˋ ㄇㄠˋ",
+      "meaning": "一個人的容貌外表",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28068",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "相逢",
+      "soundDistractors": [
+        "ㄒㄧㄤ",
+        "ㄒㄧㄤˊ",
+        "ㄒㄧㄤˇ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "結巴": {
+      "word": "結巴",
+      "char": "結",
+      "sound": "ㄐㄧㄝ",
+      "zhuyin": "ㄐㄧㄝ ㄅㄚ",
+      "meaning": "說話時常出現重複或中斷的狀況",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22043",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "結束",
+      "soundDistractors": [
+        "ㄐㄧㄝˊ",
+        "ㄐㄧㄝˇ",
+        "ㄐㄧㄝˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "結束": {
+      "word": "結束",
+      "char": "結",
+      "sound": "ㄐㄧㄝˊ",
+      "zhuyin": "ㄐㄧㄝˊ ㄕㄨˋ",
+      "meaning": "使一項活動或過程告終",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22093",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "結巴",
+      "soundDistractors": [
+        "ㄐㄧㄝ",
+        "ㄐㄧㄝˇ",
+        "ㄐㄧㄝˋ"
+      ],
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "拮据": {
+      "word": "拮据",
+      "char": "拮",
+      "sound": "ㄐㄧㄝˊ",
+      "zhuyin": "ㄐㄧㄝˊ ㄐㄩ",
+      "meaning": "手頭缺錢而難以應付生活開銷",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22062",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "窘迫": {
+      "word": "窘迫",
+      "char": "窘",
+      "sound": "ㄐㄩㄥˇ",
+      "zhuyin": "ㄐㄩㄥˇ ㄆㄛˋ",
+      "meaning": "處境困難而令人為難",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24340",
+      "shapeDistractors": [
+        "窖迫",
+        "窟迫",
+        "窯迫"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "匱乏": {
+      "word": "匱乏",
+      "char": "匱",
+      "sound": "ㄎㄨㄟˋ",
+      "zhuyin": "ㄎㄨㄟˋ ㄈㄚˊ",
+      "meaning": "所需資源不足",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18758",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寬裕": {
+      "word": "寬裕",
+      "char": "裕",
+      "sound": "ㄩˋ",
+      "zhuyin": "ㄎㄨㄢ ㄩˋ",
+      "meaning": "財力或時間足夠且有餘",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18793",
+      "shapeDistractors": [
+        "寬浴",
+        "寬欲",
+        "寬谷"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "窘困": {
+      "word": "窘困",
+      "char": "窘",
+      "sound": "ㄐㄩㄥˇ",
+      "zhuyin": "ㄐㄩㄥˇ ㄎㄨㄣˋ",
+      "meaning": "生活境況艱難",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24342",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "貧乏": {
+      "word": "貧乏",
+      "char": "乏",
+      "sound": "ㄈㄚˊ",
+      "zhuyin": "ㄆㄧㄣˊ ㄈㄚˊ",
+      "meaning": "物資不足或內容不豐富",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3222",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "窮困": {
+      "word": "窮困",
+      "char": "困",
+      "sound": "ㄎㄨㄣˋ",
+      "zhuyin": "ㄑㄩㄥˊ ㄎㄨㄣˋ",
+      "meaning": "生活陷入困難的處境",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26191",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "充裕": {
+      "word": "充裕",
+      "char": "裕",
+      "sound": "ㄩˋ",
+      "zhuyin": "ㄔㄨㄥ ㄩˋ",
+      "meaning": "所需物資或時間十分足夠",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33029",
+      "shapeDistractors": [
+        "充浴",
+        "充欲",
+        "充谷"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "咀嚼": {
+      "word": "咀嚼",
+      "char": "嚼",
+      "sound": "ㄐㄩㄝˊ",
+      "zhuyin": "ㄐㄩˇ ㄐㄩㄝˊ",
+      "meaning": "用牙磨碎食物；也可比喻深入思考內容",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23913",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "醞釀": {
+      "word": "醞釀",
+      "char": "醞",
+      "sound": "ㄩㄣˋ",
+      "zhuyin": "ㄩㄣˋ ㄋㄧㄤˋ",
+      "meaning": "逐步準備或形成尚未成熟的事情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=45002",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "斐然": {
+      "word": "斐然",
+      "char": "斐",
+      "sound": "ㄈㄟˇ",
+      "zhuyin": "ㄈㄟˇ ㄖㄢˊ",
+      "meaning": "富於文采的樣子",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5404",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "釀製": {
+      "word": "釀製",
+      "char": "釀",
+      "sound": "ㄋㄧㄤˋ",
+      "zhuyin": "ㄋㄧㄤˋ ㄓˋ",
+      "meaning": "利用發酵等過程製作食品或酒",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=12890",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "論著": {
+      "word": "論著",
+      "char": "著",
+      "sound": "ㄓㄨˋ",
+      "zhuyin": "ㄌㄨㄣˋ ㄓㄨˋ",
+      "meaning": "以論述為主要內容的著述",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=15614",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "專著": {
+      "word": "專著",
+      "char": "著",
+      "sound": "ㄓㄨˋ",
+      "zhuyin": "ㄓㄨㄢ ㄓㄨˋ",
+      "meaning": "深入研究特定主題而寫成的書籍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30929",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "著述": {
+      "word": "著述",
+      "char": "著",
+      "sound": "ㄓㄨˋ",
+      "zhuyin": "ㄓㄨˋ ㄕㄨˋ",
+      "meaning": "撰寫文章或書籍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30749",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "閒暇": {
+      "word": "閒暇",
+      "char": "暇",
+      "sound": "ㄒㄧㄚˊ",
+      "zhuyin": "ㄒㄧㄢˊ ㄒㄧㄚˊ",
+      "meaning": "沒有工作或其他事務的空餘時間",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27374",
+      "shapeDistractors": [
+        "閒瑕",
+        "閒遐",
+        "閒蝦"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "匡正": {
+      "word": "匡正",
+      "char": "匡",
+      "sound": "ㄎㄨㄤ",
+      "zhuyin": "ㄎㄨㄤ ㄓㄥˋ",
+      "meaning": "改正偏差使之合乎適當規範",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18846",
+      "shapeDistractors": [
+        "筐正",
+        "誆正",
+        "框正"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "釀成": {
+      "word": "釀成",
+      "char": "釀",
+      "sound": "ㄋㄧㄤˋ",
+      "zhuyin": "ㄋㄧㄤˋ ㄔㄥˊ",
+      "meaning": "經由累積或演變而造成某種結果",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=12891",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寒噤": {
+      "word": "寒噤",
+      "char": "噤",
+      "sound": "ㄐㄧㄣˋ",
+      "zhuyin": "ㄏㄢˊ ㄐㄧㄣˋ",
+      "meaning": "因冷或驚恐而突然顫抖",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19667",
+      "shapeDistractors": [
+        "寒禁",
+        "寒襟",
+        "寒錦"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official dictionary entry located 2026-12-15 (page or indexed excerpt); independently authored meaning and distractors",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -5340,7 +5858,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -5377,7 +5897,11 @@
         "斡旋",
         "協調",
         "背負",
-        "背叛"
+        "背叛",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -5420,7 +5944,23 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -5467,7 +6007,11 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "數落",
+        "數量",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -5501,7 +6045,16 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -5529,7 +6082,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -5571,7 +6132,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -5639,7 +6214,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -5683,7 +6260,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5727,7 +6308,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5801,7 +6383,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5907,7 +6490,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5946,7 +6539,19 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5985,7 +6590,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -6038,7 +6655,19 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "不禁",
+        "禁令",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6086,7 +6715,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -6118,7 +6764,17 @@
         "稱讚",
         "稱職",
         "處事",
-        "處所"
+        "處所",
+        "和睦",
+        "附和",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -6156,7 +6812,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6186,7 +6850,19 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -6234,7 +6910,9 @@
         "埋怨",
         "埋藏",
         "背負",
-        "背叛"
+        "背叛",
+        "著作",
+        "著力"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -6310,7 +6988,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -6372,7 +7060,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6411,7 +7101,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6447,7 +7147,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -6502,7 +7206,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6533,7 +7245,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6553,7 +7271,17 @@
         "凝視",
         "慰藉",
         "供給",
-        "供奉"
+        "供奉",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -6620,7 +7348,9 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -6648,7 +7378,17 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -6701,7 +7441,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -6771,7 +7513,17 @@
         "埋怨",
         "埋藏",
         "背負",
-        "背叛"
+        "背叛",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -6805,7 +7557,15 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -6840,7 +7600,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "磨練",
+        "石磨",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -6875,7 +7645,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -6917,7 +7697,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -6971,7 +7768,8 @@
         "強迫",
         "強壯",
         "倒立",
-        "跌倒"
+        "跌倒",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -6990,7 +7788,11 @@
         "斡旋",
         "協調",
         "背負",
-        "背叛"
+        "背叛",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7033,7 +7835,23 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7070,7 +7888,11 @@
         "陶冶",
         "薰陶",
         "露水",
-        "露面"
+        "露面",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -7100,7 +7922,9 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -7130,7 +7954,15 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7165,7 +7997,15 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7220,7 +8060,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7256,7 +8106,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7292,7 +8146,8 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -7326,7 +8181,8 @@
         "背負",
         "背叛",
         "倒立",
-        "跌倒"
+        "跌倒",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -7372,7 +8228,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -7408,7 +8278,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -7438,7 +8310,11 @@
         "陶冶",
         "薰陶",
         "露水",
-        "露面"
+        "露面",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -7478,7 +8354,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -7553,7 +8441,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7611,7 +8503,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -7653,7 +8555,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7688,7 +8607,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7729,7 +8658,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7836,7 +8777,23 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -7869,7 +8826,15 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -7937,7 +8902,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -7977,7 +8952,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8018,7 +8995,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8052,7 +9037,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -8087,7 +9076,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8122,7 +9117,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -8156,7 +9155,9 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -8184,7 +9185,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8223,7 +9234,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -8260,7 +9275,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -8322,7 +9341,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "磨練",
+        "石磨",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -8362,7 +9391,9 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -8392,7 +9423,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8419,7 +9451,11 @@
         "斟酌",
         "脈絡",
         "反駁",
-        "辯駁"
+        "辯駁",
+        "著作",
+        "著力",
+        "結巴",
+        "結束"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -8496,7 +9532,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -8537,7 +9575,23 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8582,7 +9636,9 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -8640,7 +9696,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8682,7 +9752,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8721,7 +9792,19 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -8778,7 +9861,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -8816,7 +9907,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -8865,7 +9968,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8899,7 +10006,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8970,7 +10078,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9034,7 +10159,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9148,7 +10283,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9186,7 +10327,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9237,7 +10388,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -9290,7 +10443,9 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -9327,7 +10482,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9396,7 +10561,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -9431,7 +10600,19 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9465,7 +10646,15 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -9494,7 +10683,9 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -9560,7 +10751,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9627,7 +10828,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9665,7 +10874,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -9718,7 +10939,19 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "不禁",
+        "禁令",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9754,7 +10987,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -9819,7 +11062,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9855,7 +11104,15 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9893,7 +11150,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9922,7 +11181,15 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -9948,7 +11215,17 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -9989,7 +11266,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10027,7 +11314,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -10053,7 +11348,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -10092,7 +11397,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10133,7 +11448,23 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -10255,7 +11586,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -10318,7 +11657,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10386,7 +11739,19 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "不禁",
+        "禁令",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -10439,7 +11804,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10490,7 +11859,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10528,7 +11903,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10562,7 +11947,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10597,7 +11983,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "結巴",
+        "結束"
       ],
       "additionalArticleIds": [
         "alt-time",
@@ -10633,7 +12021,15 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -10703,7 +12099,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10742,7 +12148,19 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10797,7 +12215,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "磨練",
+        "石磨",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -10852,7 +12280,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -10900,7 +12330,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10974,7 +12408,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -11060,7 +12498,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11099,7 +12547,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11129,7 +12587,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -11192,7 +12660,17 @@
         "稱讚",
         "稱職",
         "處事",
-        "處所"
+        "處所",
+        "和睦",
+        "附和",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -11231,7 +12709,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11265,7 +12760,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -11302,7 +12805,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -11345,7 +12860,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -11381,7 +12904,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -11416,7 +12947,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11455,7 +12996,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11476,7 +13027,17 @@
         "凝視",
         "慰藉",
         "供給",
-        "供奉"
+        "供奉",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -11508,7 +13069,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11548,7 +13115,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11589,7 +13158,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -11621,7 +13202,17 @@
         "埋怨",
         "埋藏",
         "背負",
-        "背叛"
+        "背叛",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -11661,7 +13252,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11687,7 +13295,17 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -11771,7 +13389,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11858,7 +13484,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11897,7 +13537,23 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "著作",
+        "著力",
+        "數落",
+        "數量",
+        "磨練",
+        "石磨",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11955,7 +13611,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -12026,7 +13684,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -12057,7 +13717,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12124,7 +13785,19 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12161,7 +13834,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12200,7 +13883,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12242,7 +13935,24 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "著作",
+        "著力",
+        "不禁",
+        "禁令",
+        "相逢",
+        "相貌",
+        "結巴",
+        "結束",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12275,7 +13985,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "磨練",
+        "石磨",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -12345,7 +14065,21 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "相逢",
+        "相貌",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -12497,7 +14231,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -12553,7 +14297,15 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "數落",
+        "數量",
+        "和睦",
+        "附和",
+        "結巴",
+        "結束",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12639,7 +14391,8 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "寒噤"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12680,7 +14433,13 @@
         "調整",
         "調查",
         "處事",
-        "處所"
+        "處所",
+        "數落",
+        "數量",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12709,7 +14468,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -12769,7 +14538,17 @@
         "反省",
         "節省",
         "假設",
-        "假期"
+        "假期",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12840,7 +14619,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12881,7 +14670,19 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -12923,7 +14724,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12962,7 +14773,17 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "著作",
+        "著力",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12991,7 +14812,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -13024,7 +14853,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13052,7 +14885,19 @@
         "瑰麗",
         "璀璨",
         "陶冶",
-        "薰陶"
+        "薰陶",
+        "著作",
+        "著力",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13089,7 +14934,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13136,7 +14985,17 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -13168,7 +15027,17 @@
         "堅韌",
         "毅力",
         "怠惰",
-        "驅策"
+        "驅策",
+        "磨練",
+        "石磨",
+        "咀嚼",
+        "醞釀",
+        "斐然",
+        "釀製",
+        "論著",
+        "專著",
+        "著述",
+        "閒暇"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -13190,7 +15059,11 @@
         "斟酌",
         "脈絡",
         "反駁",
-        "辯駁"
+        "辯駁",
+        "著作",
+        "著力",
+        "結巴",
+        "結束"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -13222,7 +15095,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13247,7 +15124,15 @@
         "愧疚",
         "沮喪",
         "惆悵",
-        "徘徊"
+        "徘徊",
+        "拮据",
+        "窘迫",
+        "匱乏",
+        "寬裕",
+        "窘困",
+        "貧乏",
+        "窮困",
+        "充裕"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -13295,7 +15180,9 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "相逢",
+        "相貌"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -13349,7 +15236,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "和睦",
+        "附和",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13383,7 +15274,11 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "不禁",
+        "禁令",
+        "匡正",
+        "釀成"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -13627,6 +15522,108 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=8205",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "individual official entry search index; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "adaptability-and-rules",
+        "themes": [
+          "science",
+          "invention",
+          "energy",
+          "teacher",
+          "self",
+          "philosophy",
+          "rules",
+          "history",
+          "diplomacy",
+          "ecology",
+          "debate",
+          "work"
+        ],
+        "items": [
+          {
+            "word": "刻舟求劍",
+            "meaning": "情況已變卻仍使用原來的方法",
+            "usage": "重點是忽略時間或位置等客觀條件已變",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5196",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "守株待兔",
+            "meaning": "不主動努力而等待偶然好運；亦可形容拘守舊法",
+            "usage": "命題宜凸顯被動等待偶然收益，避免與其他拘泥舊法成語混淆",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=39",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "墨守成規",
+            "meaning": "固執遵循既有制度或做法，不願改變",
+            "usage": "重點是堅持既定規矩、拒絕改革，而非偶然好運",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=506",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "因地制宜",
+            "meaning": "配合不同地方的條件採取適當措施",
+            "usage": "重點是地域、環境條件不同而採差異化做法",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=838",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "help-and-harm",
+        "themes": [
+          "friend",
+          "family",
+          "support",
+          "care",
+          "ethics",
+          "marginal",
+          "justice",
+          "war",
+          "soldier",
+          "novel",
+          "power",
+          "oppression"
+        ],
+        "items": [
+          {
+            "word": "雪中送炭",
+            "meaning": "在他人困難之際給予切實幫助",
+            "usage": "重點是對方正面臨急迫困境",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=135",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "錦上添花",
+            "meaning": "在已有好成果的基礎上增加優點",
+            "usage": "重點是本來已好，並非救急",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=279",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "袖手旁觀",
+            "meaning": "在一旁觀看而不採取行動",
+            "usage": "重點是未介入，並非主動加害",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=180",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
+          },
+          {
+            "word": "落井下石",
+            "meaning": "趁他人陷入危難時進一步加害",
+            "usage": "重點是主動加害，而非不援助",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=235",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official entry or indexed excerpt; independent educational explanation"
           }
         ]
       }
