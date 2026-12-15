@@ -307,3 +307,24 @@ test('all 244 units have public supplementary reading and runtime pools include 
 });
 
 test('batch 33 all new thematic words have exact mapped runtime supply and contextual polyphones',()=>{const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs');for(const word of ["反駁","駁斥","辯駁","謹慎","審慎","慎重","諷刺","譏諷","嘲諷","惋惜","寂寥","蕭瑟","縝密","縱容","倉促","妥協","協調","踐踏","蹂躪","啟迪","啟發","遷徙","遷移","梗概","角度","差異","傳記","傳承","參加","參差","供給","供奉","差別","出差"]){const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length);for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});const v={q:'「'+word+'」中的「'+w.char+'」怎麼讀？',correct:w.sound,wrong:w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),question_form:'chinese-pronunciation'};assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'');}const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}}const w=D.dictionary['澄清'],r=D.rows.find(r=>r.lexicon.includes(w.word)),s=E.lookup({subject:'國文',...r,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});assert.equal(E.candidateIssue({q:'他公開說明事實，以____誤會。',correct:w.word,wrong:w.shapeDistractors,question_form:'chinese-character-form'},{chineseSupplement:s},'chinese-character-form'),'');assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===w.word));});
+
+
+test('batch 34 mapped thematic vocabulary and idiom group are available only in compatible scopes',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ for(const word of ["俯瞰","仰望","眺望","凝望","迂迴","迴響","綺麗","絢麗","瑰麗","璀璨","陶冶","薰陶","憔悴","佇立","徬徨","忐忑","愧疚","沮喪","惆悵","徘徊","迂腐","歸咎","壓抑","逼迫","衡量","反思","稱讚","稱職","反省","節省","強迫","強壯","累積","勞累"]){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);
+  assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);
+  for(const row of rows){
+   const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true});
+   const wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound);
+   const v={q:'「'+word+'」中的「'+w.char+'」字如何讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord)assert.ok(E.candidateIssue({...v,q:v.q+' '+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));
+   if(w.shapeDistractors.length===3){const p={q:'請選出符合所述詞義的正確字形：'+w.meaning+'，____。',correct:w.word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ const group=D.lexicalStudy.idiomGroups.find(g=>g.id==='learning-depth-and-pace'),facet={concept:'詞義辨析',name:'成語運用'};
+ assert.equal(new Set(group.items.map(i=>i.word)).size,4);
+ for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=group.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(g=>g.id===group.id),mapped);if(mapped){const opts=group.items.map(i=>i.word),v={q:'先熟悉基本操作，再逐步練習複雜技巧，這種學習方式稱為____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}
+});
