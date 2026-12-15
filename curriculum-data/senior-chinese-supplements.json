@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v18",
+  "revision": "senior-chinese-supplement-v19",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -15,7 +15,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ]
     },
     "farewell": {
@@ -29,7 +31,8 @@
         "悵惘",
         "慰藉",
         "眷戀",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ]
     },
     "ballad": {
@@ -40,7 +43,8 @@
       "connection": "敘事、對話、人物刻畫",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ]
     },
     "friend": {
@@ -52,7 +56,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "協調"
       ]
     },
     "teacher": {
@@ -66,7 +71,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ]
     },
     "science": {
@@ -79,7 +88,13 @@
         "斟酌",
         "澄清",
         "重量",
-        "重複"
+        "重複",
+        "謹慎",
+        "審慎",
+        "縝密",
+        "啟迪",
+        "角度",
+        "差異"
       ]
     },
     "satire": {
@@ -90,7 +105,10 @@
       "connection": "諷刺、社會評價、人物反應",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ]
     },
     "marginal": {
@@ -101,7 +119,10 @@
       "connection": "人物地位、社會冷漠、側寫",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ]
     },
     "family": {
@@ -156,7 +177,9 @@
         "斡旋",
         "踟躕",
         "躑躅",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容"
       ]
     },
     "landscape": {
@@ -168,7 +191,10 @@
       "lexicon": [
         "休憩",
         "輪廓",
-        "斑斕"
+        "斑斕",
+        "蕭瑟",
+        "參加",
+        "參差"
       ]
     },
     "river": {
@@ -179,7 +205,8 @@
       "connection": "地方記憶、資料與觀點",
       "lexicon": [
         "脈絡",
-        "澄清"
+        "澄清",
+        "遷移"
       ]
     },
     "night": {
@@ -190,7 +217,9 @@
       "connection": "夜景、感官、審美態度",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ]
     },
     "mountain": {
@@ -201,7 +230,10 @@
       "connection": "山岳遊記、觀察、轉折",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ]
     },
     "sea": {
@@ -212,7 +244,8 @@
       "connection": "海洋倫理、自然觀察",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ]
     },
     "poetry": {
@@ -227,7 +260,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ]
     },
     "justice": {
@@ -240,7 +274,11 @@
         "澄清",
         "訕笑",
         "踟躕",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容",
+        "踐踏",
+        "蹂躪"
       ]
     },
     "art": {
@@ -254,7 +292,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ]
     },
     "self": {
@@ -270,7 +312,8 @@
         "蹉跎",
         "憧憬",
         "踟躕",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ]
     },
     "novel": {
@@ -283,7 +326,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ]
     },
     "care": {
@@ -297,7 +342,10 @@
         "由衷",
         "慰藉",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "協調",
+        "供給",
+        "供奉"
       ]
     },
     "debate": {
@@ -310,7 +358,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ]
     },
     "culture": {
@@ -323,7 +375,13 @@
         "斟酌",
         "隔閡",
         "音樂",
-        "快樂"
+        "快樂",
+        "傳記",
+        "傳承",
+        "參加",
+        "參差",
+        "供給",
+        "供奉"
       ]
     },
     "loyal": {
@@ -335,7 +393,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ]
     },
     "history": {
@@ -347,7 +406,11 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "蹊蹺"
+        "蹊蹺",
+        "縝密",
+        "梗概",
+        "傳記",
+        "傳承"
       ]
     },
     "magic": {
@@ -360,7 +423,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ]
     },
     "opera": {
@@ -373,7 +437,10 @@
         "籌劃",
         "脈絡",
         "音樂",
-        "快樂"
+        "快樂",
+        "梗概",
+        "傳記",
+        "傳承"
       ]
     },
     "philosophy": {
@@ -384,7 +451,9 @@
       "connection": "自然、相對觀念、觀點",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ]
     },
     "medicine": {
@@ -395,7 +464,8 @@
       "connection": "醫療人文、語言與觀點",
       "lexicon": [
         "隔閡",
-        "澄清"
+        "澄清",
+        "謹慎"
       ]
     },
     "lyric": {
@@ -407,7 +477,9 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "寂寥",
+        "蕭瑟"
       ]
     },
     "diplomacy": {
@@ -419,7 +491,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ]
     },
     "ai": {
@@ -443,7 +519,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ]
     },
     "food": {
@@ -455,7 +534,9 @@
       "lexicon": [
         "由衷",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "供給",
+        "供奉"
       ]
     },
     "hero": {
@@ -467,7 +548,9 @@
       "lexicon": [
         "抉擇",
         "由衷",
-        "砥礪"
+        "砥礪",
+        "謹慎",
+        "倉促"
       ]
     },
     "truth": {
@@ -481,7 +564,11 @@
         "脈絡",
         "蹊蹺",
         "重量",
-        "重複"
+        "重複",
+        "反駁",
+        "駁斥",
+        "審慎",
+        "縝密"
       ]
     },
     "talent": {
@@ -509,7 +596,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ]
     },
     "curve": {
@@ -533,7 +623,9 @@
       "connection": "空間、建築、內在感受",
       "lexicon": [
         "斑駁",
-        "休憩"
+        "休憩",
+        "參加",
+        "參差"
       ]
     },
     "war": {
@@ -545,7 +637,11 @@
       "lexicon": [
         "脈絡",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "惋惜",
+        "蕭瑟",
+        "踐踏",
+        "蹂躪"
       ]
     },
     "city": {
@@ -558,7 +654,9 @@
         "斑駁",
         "脈絡",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ]
     },
     "rural": {
@@ -584,7 +682,11 @@
       "lexicon": [
         "隔閡",
         "訕笑",
-        "慰藉"
+        "慰藉",
+        "嘲諷",
+        "差異",
+        "差別",
+        "出差"
       ]
     },
     "body": {
@@ -600,7 +702,11 @@
         "蹣跚",
         "踉蹌",
         "行走",
-        "行業"
+        "行業",
+        "嘲諷",
+        "差異",
+        "差別",
+        "出差"
       ]
     },
     "migration": {
@@ -615,7 +721,9 @@
         "慰藉",
         "眷戀",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ]
     },
     "myth": {
@@ -626,7 +734,8 @@
       "connection": "神話與歷史、群體協作",
       "lexicon": [
         "籌劃",
-        "抉擇"
+        "抉擇",
+        "梗概"
       ]
     },
     "loss": {
@@ -639,7 +748,9 @@
         "悵惘",
         "由衷",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "惋惜",
+        "寂寥"
       ]
     },
     "soldier": {
@@ -665,7 +776,9 @@
         "脈絡",
         "由衷",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "傳記",
+        "傳承"
       ]
     },
     "gender": {
@@ -676,7 +789,9 @@
       "connection": "性別規範、刻板印象、觀點",
       "lexicon": [
         "訕笑",
-        "澄清"
+        "澄清",
+        "譏諷",
+        "差異"
       ]
     },
     "music": {
@@ -689,7 +804,8 @@
         "斟酌",
         "歧見",
         "音樂",
-        "快樂"
+        "快樂",
+        "協調"
       ]
     },
     "work": {
@@ -703,7 +819,10 @@
         "脈絡",
         "砥礪",
         "行走",
-        "行業"
+        "行業",
+        "遷移",
+        "差別",
+        "出差"
       ]
     },
     "power": {
@@ -715,7 +834,10 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "審慎",
+        "縱容",
+        "協調"
       ]
     },
     "freedom": {
@@ -743,7 +865,10 @@
         "抉擇",
         "脈絡",
         "躊躇",
-        "蹧蹋"
+        "蹧蹋",
+        "譏諷",
+        "踐踏",
+        "蹂躪"
       ]
     },
     "ecology": {
@@ -756,7 +881,9 @@
         "澄清",
         "脈絡",
         "斑斕",
-        "蹧蹋"
+        "蹧蹋",
+        "踐踏",
+        "遷徙"
       ]
     },
     "object": {
@@ -795,7 +922,9 @@
         "斟酌",
         "澄清",
         "重量",
-        "重複"
+        "重複",
+        "縝密",
+        "啟發"
       ]
     },
     "survival": {
@@ -809,7 +938,9 @@
         "斟酌",
         "躊躇",
         "踟躕",
-        "踉蹌"
+        "踉蹌",
+        "慎重",
+        "倉促"
       ]
     },
     "support": {
@@ -832,7 +963,10 @@
       "connection": "移工、社會報導、個案與證據",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "審慎",
+        "差別",
+        "出差"
       ]
     },
     "humanity": {
@@ -857,7 +991,8 @@
       "connection": "媒體素養、表象與真實",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "角度"
       ]
     },
     "energy": {
@@ -871,7 +1006,10 @@
         "斟酌",
         "蹧蹋",
         "重量",
-        "重複"
+        "重複",
+        "協調",
+        "供給",
+        "供奉"
       ]
     },
     "contracts": {
@@ -883,7 +1021,9 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "謹慎",
+        "妥協"
       ]
     },
     "court": {
@@ -895,7 +1035,8 @@
       "lexicon": [
         "澄清",
         "抉擇",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ]
     },
     "surprise": {
@@ -920,7 +1061,8 @@
       "lexicon": [
         "澄清",
         "凝視",
-        "斑斕"
+        "斑斕",
+        "角度"
       ]
     },
     "time": {
@@ -932,7 +1074,8 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "蹉跎"
+        "蹉跎",
+        "遷徙"
       ]
     },
     "fish": {
@@ -943,7 +1086,8 @@
       "connection": "觀點、推論、生命",
       "lexicon": [
         "凝視",
-        "斟酌"
+        "斟酌",
+        "角度"
       ]
     },
     "rhetoric": {
@@ -954,7 +1098,9 @@
       "connection": "語境、詞義、表達",
       "lexicon": [
         "斟酌",
-        "脈絡"
+        "脈絡",
+        "反駁",
+        "辯駁"
       ]
     },
     "pd-return": {
@@ -3141,8 +3287,13 @@
       "sound": "ㄔㄥˊ",
       "meaning": "說明以消除疑惑；不是使液體沉澱的讀音",
       "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32424&la=0&powerMode=0",
-      "shapeDistractors": [],
-      "pronunciationEligible": false
+      "shapeDistractors": [
+        "橙清",
+        "瞪清",
+        "登清"
+      ],
+      "pronunciationEligible": false,
+      "shapeContext": "用於說明事實、消除誤會的語境；讀音仍不供題，避免同詞異讀。"
     },
     "躊躇": {
       "word": "躊躇",
@@ -3418,6 +3569,514 @@
       ],
       "contrastWord": "音樂",
       "pronunciationKind": "context-polyphone"
+    },
+    "反駁": {
+      "word": "反駁",
+      "char": "駁",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄈㄢˇ ㄅㄛˊ",
+      "meaning": "提出理由反對對方論點",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5577",
+      "shapeDistractors": [
+        "反博",
+        "反搏",
+        "反泊"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "駁斥": {
+      "word": "駁斥",
+      "char": "駁",
+      "sound": "ㄅㄛˊ",
+      "zhuyin": "ㄅㄛˊ ㄔˋ",
+      "meaning": "指出對方說法錯誤並反對",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=225",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辯駁": {
+      "word": "辯駁",
+      "char": "辯",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄅㄛˊ",
+      "meaning": "以論據回應並反對",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1649",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "謹慎": {
+      "word": "謹慎",
+      "char": "謹",
+      "sound": "ㄐㄧㄣˇ",
+      "zhuyin": "ㄐㄧㄣˇ ㄕㄣˋ",
+      "meaning": "行事小心周密",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23241",
+      "shapeDistractors": [
+        "瑾慎",
+        "僅慎",
+        "緊慎"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "審慎": {
+      "word": "審慎",
+      "char": "審",
+      "sound": "ㄕㄣˇ",
+      "zhuyin": "ㄕㄣˇ ㄕㄣˋ",
+      "meaning": "仔細考量而不冒進",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34761",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "慎重": {
+      "word": "慎重",
+      "char": "慎",
+      "sound": "ㄕㄣˋ",
+      "zhuyin": "ㄕㄣˋ ㄓㄨㄥˋ",
+      "meaning": "認真看待而不草率",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34785",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "諷刺": {
+      "word": "諷刺",
+      "char": "諷",
+      "sound": "ㄈㄥˋ",
+      "zhuyin": "ㄈㄥˋ ㄘˋ",
+      "meaning": "藉表達揭露或嘲評缺失",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6271",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "譏諷": {
+      "word": "譏諷",
+      "char": "譏",
+      "sound": "ㄐㄧ",
+      "zhuyin": "ㄐㄧ ㄈㄥˋ",
+      "meaning": "以言語嘲評他人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21264",
+      "shapeDistractors": [
+        "機諷",
+        "飢諷",
+        "肌諷"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "嘲諷": {
+      "word": "嘲諷",
+      "char": "嘲",
+      "sound": "ㄔㄠˊ",
+      "zhuyin": "ㄔㄠˊ ㄈㄥˋ",
+      "meaning": "以嘲笑方式批評",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31791",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "惋惜": {
+      "word": "惋惜",
+      "char": "惋",
+      "sound": "ㄨㄢˋ",
+      "zhuyin": "ㄨㄢˋ ㄒㄧˊ",
+      "meaning": "對遺憾的事情感到可惜",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=43761",
+      "shapeDistractors": [
+        "婉惜",
+        "腕惜",
+        "碗惜"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寂寥": {
+      "word": "寂寥",
+      "char": "寥",
+      "sound": "ㄌㄧㄠˊ",
+      "zhuyin": "ㄐㄧˊ ㄌㄧㄠˊ",
+      "meaning": "冷清孤寂",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21474",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蕭瑟": {
+      "word": "蕭瑟",
+      "char": "瑟",
+      "sound": "ㄙㄜˋ",
+      "zhuyin": "ㄒㄧㄠ ㄙㄜˋ",
+      "meaning": "冷落淒清的景象或感受",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26947",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縝密": {
+      "word": "縝密",
+      "char": "縝",
+      "sound": "ㄓㄣˇ",
+      "zhuyin": "ㄓㄣˇ ㄇㄧˋ",
+      "meaning": "細緻周全",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30048",
+      "shapeDistractors": [
+        "縝蜜",
+        "縝泌",
+        "縝覓"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縱容": {
+      "word": "縱容",
+      "char": "縱",
+      "sound": "ㄗㄨㄥˋ",
+      "zhuyin": "ㄗㄨㄥˋ ㄖㄨㄥˊ",
+      "meaning": "任由不當行為持續而不制止",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37744",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "倉促": {
+      "word": "倉促",
+      "char": "倉",
+      "sound": "ㄘㄤ",
+      "zhuyin": "ㄘㄤ ㄘㄨˋ",
+      "meaning": "時間緊迫而來不及充分準備",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38198",
+      "shapeDistractors": [
+        "蒼促",
+        "滄促",
+        "艙促"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "妥協": {
+      "word": "妥協",
+      "char": "妥",
+      "sound": "ㄊㄨㄛˇ",
+      "zhuyin": "ㄊㄨㄛˇ ㄒㄧㄝˊ",
+      "meaning": "透過讓步達成協議",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=11667",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "協調": {
+      "word": "協調",
+      "char": "協",
+      "sound": "ㄒㄧㄝˊ",
+      "zhuyin": "ㄒㄧㄝˊ ㄊㄧㄠˊ",
+      "meaning": "調整彼此意見或安排使之配合",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26717",
+      "shapeDistractors": [
+        "脅調",
+        "挾調",
+        "俠調"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "踐踏": {
+      "word": "踐踏",
+      "char": "踐",
+      "sound": "ㄐㄧㄢˋ",
+      "zhuyin": "ㄐㄧㄢˋ ㄊㄚˋ",
+      "meaning": "踩踏或侵犯尊嚴權益",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23098",
+      "shapeDistractors": [
+        "賤踏",
+        "濺踏",
+        "餞踏"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蹂躪": {
+      "word": "蹂躪",
+      "char": "躪",
+      "sound": "ㄌㄧㄣˋ",
+      "zhuyin": "ㄖㄡˊ ㄌㄧㄣˋ",
+      "meaning": "嚴重破壞或侵害",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=36008",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "啟迪": {
+      "word": "啟迪",
+      "char": "迪",
+      "sound": "ㄉㄧˊ",
+      "zhuyin": "ㄑㄧˇ ㄉㄧˊ",
+      "meaning": "使人得到新的理解",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24626",
+      "shapeDistractors": [
+        "啟笛",
+        "啟敵",
+        "啟滌"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "啟發": {
+      "word": "啟發",
+      "char": "啟",
+      "sound": "ㄑㄧˇ",
+      "zhuyin": "ㄑㄧˇ ㄈㄚ",
+      "meaning": "引導思考或開拓理解",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24625",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "遷徙": {
+      "word": "遷徙",
+      "char": "徙",
+      "sound": "ㄒㄧˇ",
+      "zhuyin": "ㄑㄧㄢ ㄒㄧˇ",
+      "meaning": "從一處移到另一處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25145",
+      "shapeDistractors": [
+        "遷徒",
+        "遷陡",
+        "遷隙"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "遷移": {
+      "word": "遷移",
+      "char": "遷",
+      "sound": "ㄑㄧㄢ",
+      "zhuyin": "ㄑㄧㄢ ㄧˊ",
+      "meaning": "改換居住或所在位置",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25146",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "梗概": {
+      "word": "梗概",
+      "char": "梗",
+      "sound": "ㄍㄥˇ",
+      "zhuyin": "ㄍㄥˇ ㄍㄞˋ",
+      "meaning": "事情或內容的大致輪廓",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=16592",
+      "shapeDistractors": [
+        "哽概",
+        "鯁概",
+        "綆概"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "角度": {
+      "word": "角度",
+      "char": "角",
+      "sound": "ㄐㄧㄠˇ",
+      "zhuyin": "ㄐㄧㄠˇ ㄉㄨˋ",
+      "meaning": "觀看事物的方向或觀點",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22428",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "差異": {
+      "word": "差異",
+      "char": "異",
+      "sound": "ㄧˋ",
+      "zhuyin": "ㄔㄚ ㄧˋ",
+      "meaning": "不同之處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31531",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "傳記": {
+      "word": "傳記",
+      "char": "傳",
+      "sound": "ㄓㄨㄢˋ",
+      "zhuyin": "ㄓㄨㄢˋ ㄐㄧˋ",
+      "meaning": "記錄人物生平事蹟的作品",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31006",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "傳承",
+      "soundDistractors": [
+        "ㄔㄨㄢˊ",
+        "ㄓㄨㄢ",
+        "ㄔㄨㄢˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "傳承": {
+      "word": "傳承",
+      "char": "傳",
+      "sound": "ㄔㄨㄢˊ",
+      "zhuyin": "ㄔㄨㄢˊ ㄔㄥˊ",
+      "meaning": "將技藝或文化延續到後世",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32851",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "傳記",
+      "soundDistractors": [
+        "ㄓㄨㄢˋ",
+        "ㄓㄨㄢ",
+        "ㄔㄨㄢˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "參加": {
+      "word": "參加",
+      "char": "參",
+      "sound": "ㄘㄢ",
+      "zhuyin": "ㄘㄢ ㄐㄧㄚ",
+      "meaning": "加入某項活動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38109",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "參差",
+      "soundDistractors": [
+        "ㄘㄣ",
+        "ㄕㄣ",
+        "ㄘㄢˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "參差": {
+      "word": "參差",
+      "char": "參",
+      "sound": "ㄘㄣ",
+      "zhuyin": "ㄘㄣ ㄘ",
+      "meaning": "高低長短不整齊",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38189",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "參加",
+      "soundDistractors": [
+        "ㄘㄢ",
+        "ㄕㄣ",
+        "ㄘㄢˋ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "供給": {
+      "word": "供給",
+      "char": "供",
+      "sound": "ㄍㄨㄥ",
+      "zhuyin": "ㄍㄨㄥ ㄐㄧˇ",
+      "meaning": "提供所需資源",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17832",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "供奉",
+      "soundDistractors": [
+        "ㄍㄨㄥˋ",
+        "ㄍㄨㄥˊ",
+        "ㄍㄨㄥˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "供奉": {
+      "word": "供奉",
+      "char": "供",
+      "sound": "ㄍㄨㄥˋ",
+      "zhuyin": "ㄍㄨㄥˋ ㄈㄥˋ",
+      "meaning": "敬奉神明或供養親長",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=17904",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "供給",
+      "soundDistractors": [
+        "ㄍㄨㄥ",
+        "ㄍㄨㄥˊ",
+        "ㄍㄨㄥˇ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "差別": {
+      "word": "差別",
+      "char": "差",
+      "sound": "ㄔㄚ",
+      "zhuyin": "ㄔㄚ ㄅㄧㄝˊ",
+      "meaning": "彼此不相同之處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31520",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "出差",
+      "soundDistractors": [
+        "ㄔㄞ",
+        "ㄔㄚˋ",
+        "ㄘ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "出差": {
+      "word": "出差",
+      "char": "差",
+      "sound": "ㄔㄞ",
+      "zhuyin": "ㄔㄨ ㄔㄞ",
+      "meaning": "因工作前往外地",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32521",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "差別",
+      "soundDistractors": [
+        "ㄔㄚ",
+        "ㄔㄚˋ",
+        "ㄘ"
+      ],
+      "sourceBasis": "dictionary-entry-reference; independently authored educational definition",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -3430,7 +4089,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -3450,7 +4111,8 @@
         "悵惘",
         "慰藉",
         "眷戀",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -3468,7 +4130,8 @@
       "articleId": "ballad",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -3483,7 +4146,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "協調"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -3506,7 +4170,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -3533,7 +4201,13 @@
         "斟酌",
         "澄清",
         "重量",
-        "重複"
+        "重複",
+        "謹慎",
+        "審慎",
+        "縝密",
+        "啟迪",
+        "角度",
+        "差異"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -3551,7 +4225,10 @@
       "articleId": "satire",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -3568,7 +4245,10 @@
       "articleId": "marginal",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -3641,7 +4321,9 @@
         "斡旋",
         "踟躕",
         "躑躅",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -3660,7 +4342,10 @@
       "lexicon": [
         "休憩",
         "輪廓",
-        "斑斕"
+        "斑斕",
+        "蕭瑟",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -3685,7 +4370,8 @@
       "articleId": "river",
       "lexicon": [
         "脈絡",
-        "澄清"
+        "澄清",
+        "遷移"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -3703,7 +4389,9 @@
       "articleId": "night",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -3728,7 +4416,10 @@
       "articleId": "mountain",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -3746,7 +4437,8 @@
       "articleId": "sea",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -3764,7 +4456,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -3784,7 +4477,11 @@
         "澄清",
         "訕笑",
         "踟躕",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -3803,7 +4500,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -3829,7 +4530,8 @@
         "蹉跎",
         "憧憬",
         "踟躕",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -3855,7 +4557,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -3872,7 +4576,10 @@
         "由衷",
         "慰藉",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "協調",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -3889,7 +4596,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -3907,7 +4618,13 @@
         "斟酌",
         "隔閡",
         "音樂",
-        "快樂"
+        "快樂",
+        "傳記",
+        "傳承",
+        "參加",
+        "參差",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -3927,7 +4644,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -3944,7 +4662,11 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "蹊蹺"
+        "蹊蹺",
+        "縝密",
+        "梗概",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -3966,7 +4688,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-magic",
@@ -3983,7 +4706,10 @@
         "籌劃",
         "脈絡",
         "音樂",
-        "快樂"
+        "快樂",
+        "梗概",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -3998,7 +4724,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -4017,7 +4745,8 @@
       "articleId": "medicine",
       "lexicon": [
         "隔閡",
-        "澄清"
+        "澄清",
+        "謹慎"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -4033,7 +4762,9 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4055,7 +4786,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4074,7 +4806,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -4106,7 +4842,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -4122,7 +4862,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -4140,7 +4883,9 @@
       "lexicon": [
         "由衷",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -4157,7 +4902,9 @@
       "lexicon": [
         "抉擇",
         "由衷",
-        "砥礪"
+        "砥礪",
+        "謹慎",
+        "倉促"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -4174,7 +4921,11 @@
         "脈絡",
         "蹊蹺",
         "重量",
-        "重複"
+        "重複",
+        "反駁",
+        "駁斥",
+        "審慎",
+        "縝密"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -4216,7 +4967,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -4252,7 +5006,9 @@
       "articleId": "architecture",
       "lexicon": [
         "斑駁",
-        "休憩"
+        "休憩",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -4272,7 +5028,11 @@
       "lexicon": [
         "脈絡",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "惋惜",
+        "蕭瑟",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -4290,7 +5050,9 @@
         "斑駁",
         "脈絡",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -4332,7 +5094,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -4352,7 +5116,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -4388,7 +5154,11 @@
         "蹣跚",
         "踉蹌",
         "行走",
-        "行業"
+        "行業",
+        "嘲諷",
+        "差異",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -4404,7 +5174,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "協調"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -4427,7 +5198,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -4454,7 +5229,9 @@
         "脈絡",
         "由衷",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -4472,7 +5249,11 @@
       "lexicon": [
         "隔閡",
         "訕笑",
-        "慰藉"
+        "慰藉",
+        "嘲諷",
+        "差異",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -4490,7 +5271,9 @@
         "慰藉",
         "眷戀",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4513,7 +5296,9 @@
         "慰藉",
         "眷戀",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4532,7 +5317,8 @@
       "articleId": "myth",
       "lexicon": [
         "籌劃",
-        "抉擇"
+        "抉擇",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-myth",
@@ -4550,7 +5336,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4569,7 +5356,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -4585,7 +5376,9 @@
         "悵惘",
         "由衷",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "惋惜",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -4646,7 +5439,8 @@
         "悵惘",
         "慰藉",
         "眷戀",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -4666,7 +5460,9 @@
         "脈絡",
         "由衷",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -4686,7 +5482,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -4707,7 +5507,9 @@
       "articleId": "gender",
       "lexicon": [
         "訕笑",
-        "澄清"
+        "澄清",
+        "譏諷",
+        "差異"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -4723,7 +5525,9 @@
       "articleId": "gender",
       "lexicon": [
         "訕笑",
-        "澄清"
+        "澄清",
+        "譏諷",
+        "差異"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -4740,7 +5544,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -4754,7 +5562,8 @@
       "articleId": "ballad",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -4785,7 +5594,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -4805,7 +5616,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -4823,7 +5636,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4844,7 +5658,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -4867,7 +5685,8 @@
         "斟酌",
         "歧見",
         "音樂",
-        "快樂"
+        "快樂",
+        "協調"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -4885,7 +5704,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -4905,7 +5726,10 @@
         "脈絡",
         "砥礪",
         "行走",
-        "行業"
+        "行業",
+        "遷移",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -4922,7 +5746,9 @@
         "斑駁",
         "脈絡",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -4939,7 +5765,9 @@
       "lexicon": [
         "抉擇",
         "由衷",
-        "砥礪"
+        "砥礪",
+        "謹慎",
+        "倉促"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -4957,7 +5785,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -4975,7 +5804,9 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -4995,7 +5826,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5011,7 +5846,10 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "審慎",
+        "縱容",
+        "協調"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -5031,7 +5869,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5049,7 +5890,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -5066,7 +5911,11 @@
         "脈絡",
         "蹊蹺",
         "重量",
-        "重複"
+        "重複",
+        "反駁",
+        "駁斥",
+        "審慎",
+        "縝密"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -5082,7 +5931,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5103,7 +5954,10 @@
         "抉擇",
         "脈絡",
         "躊躇",
-        "蹧蹋"
+        "蹧蹋",
+        "譏諷",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -5122,7 +5976,10 @@
         "抉擇",
         "脈絡",
         "躊躇",
-        "蹧蹋"
+        "蹧蹋",
+        "譏諷",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -5138,7 +5995,8 @@
       "articleId": "sea",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -5179,7 +6037,8 @@
       "lexicon": [
         "澄清",
         "抉擇",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -5193,7 +6052,9 @@
       "articleId": "night",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5218,7 +6079,9 @@
       "articleId": "rhetoric",
       "lexicon": [
         "斟酌",
-        "脈絡"
+        "脈絡",
+        "反駁",
+        "辯駁"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -5256,7 +6119,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -5276,7 +6141,8 @@
         "悵惘",
         "慰藉",
         "眷戀",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -5297,7 +6163,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -5325,7 +6195,11 @@
         "脈絡",
         "蹊蹺",
         "重量",
-        "重複"
+        "重複",
+        "反駁",
+        "駁斥",
+        "審慎",
+        "縝密"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -5341,7 +6215,8 @@
       "articleId": "ballad",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -5375,7 +6250,10 @@
       "lexicon": [
         "休憩",
         "輪廓",
-        "斑斕"
+        "斑斕",
+        "蕭瑟",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5402,7 +6280,13 @@
         "斟酌",
         "隔閡",
         "音樂",
-        "快樂"
+        "快樂",
+        "傳記",
+        "傳承",
+        "參加",
+        "參差",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -5438,7 +6322,10 @@
       "articleId": "marginal",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -5456,7 +6343,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -5480,7 +6371,9 @@
         "斡旋",
         "踟躕",
         "躑躅",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5498,7 +6391,9 @@
       "articleId": "night",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5547,7 +6442,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -5583,7 +6480,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5601,7 +6499,8 @@
       "articleId": "sea",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -5616,7 +6515,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -5632,7 +6532,10 @@
       "articleId": "mountain",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -5651,7 +6554,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5672,7 +6578,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5694,7 +6601,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -5715,7 +6625,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-magic",
@@ -5732,7 +6643,9 @@
         "斟酌",
         "澄清",
         "重量",
-        "重複"
+        "重複",
+        "縝密",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -5752,7 +6665,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5770,7 +6684,8 @@
       "articleId": "river",
       "lexicon": [
         "脈絡",
-        "澄清"
+        "澄清",
+        "遷移"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -5789,7 +6704,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -5805,7 +6724,11 @@
         "澄清",
         "訕笑",
         "踟躕",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5823,7 +6746,9 @@
         "斑駁",
         "脈絡",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -5840,7 +6765,11 @@
       "lexicon": [
         "隔閡",
         "訕笑",
-        "慰藉"
+        "慰藉",
+        "嘲諷",
+        "差異",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-identity",
@@ -5855,7 +6784,9 @@
       "lexicon": [
         "抉擇",
         "由衷",
-        "砥礪"
+        "砥礪",
+        "謹慎",
+        "倉促"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -5873,7 +6804,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -5893,7 +6825,10 @@
         "籌劃",
         "脈絡",
         "音樂",
-        "快樂"
+        "快樂",
+        "梗概",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -5910,7 +6845,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -5928,7 +6867,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -5954,7 +6897,8 @@
         "蹉跎",
         "憧憬",
         "踟躕",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -5978,7 +6922,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -5999,7 +6945,9 @@
         "澄清",
         "脈絡",
         "斑斕",
-        "蹧蹋"
+        "蹧蹋",
+        "踐踏",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -6016,7 +6964,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6036,7 +6987,9 @@
         "斟酌",
         "躊躇",
         "踟躕",
-        "踉蹌"
+        "踉蹌",
+        "慎重",
+        "倉促"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6052,7 +7005,9 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6111,7 +7066,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6129,7 +7085,10 @@
       "articleId": "report",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "審慎",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -6143,7 +7102,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -6165,7 +7126,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6186,7 +7148,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -6211,7 +7177,8 @@
       "articleId": "sea",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -6259,7 +7226,8 @@
       "articleId": "ballad",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -6273,7 +7241,10 @@
       "articleId": "marginal",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -6290,7 +7261,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -6327,7 +7300,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -6348,7 +7322,8 @@
         "蹉跎",
         "憧憬",
         "踟躕",
-        "躑躅"
+        "躑躅",
+        "惋惜"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6376,7 +7351,9 @@
         "斡旋",
         "踟躕",
         "躑躅",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6412,7 +7389,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6433,7 +7413,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6451,7 +7432,9 @@
       "articleId": "night",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -6477,7 +7460,8 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "蹉跎"
+        "蹉跎",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-time",
@@ -6497,7 +7481,9 @@
         "斑駁",
         "脈絡",
         "行走",
-        "行業"
+        "行業",
+        "遷徙",
+        "遷移"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -6513,7 +7499,10 @@
       "articleId": "mountain",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -6535,7 +7524,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6555,7 +7545,11 @@
         "澄清",
         "訕笑",
         "踟躕",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6572,7 +7566,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -6617,7 +7612,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -6640,7 +7638,9 @@
         "斡旋",
         "踟躕",
         "躑躅",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6659,7 +7659,8 @@
       "lexicon": [
         "澄清",
         "凝視",
-        "斑斕"
+        "斑斕",
+        "角度"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -6676,7 +7677,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -6690,7 +7695,10 @@
       "articleId": "mountain",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -6710,7 +7718,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-magic",
@@ -6729,7 +7738,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6751,7 +7761,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6769,7 +7780,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -6790,7 +7803,10 @@
         "籌劃",
         "脈絡",
         "音樂",
-        "快樂"
+        "快樂",
+        "梗概",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -6808,7 +7824,10 @@
         "由衷",
         "慰藉",
         "蹣跚",
-        "踉蹌"
+        "踉蹌",
+        "協調",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -6825,7 +7844,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -6839,7 +7860,10 @@
       "articleId": "report",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "審慎",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -6856,7 +7880,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -6878,7 +7906,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -6894,7 +7926,10 @@
       "articleId": "report",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "審慎",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -6912,7 +7947,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6934,7 +7970,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -6953,7 +7990,9 @@
       "lexicon": [
         "由衷",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -6970,7 +8009,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6988,7 +8030,9 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "慰藉"
+        "慰藉",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7009,7 +8053,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -7031,7 +8079,11 @@
       "lexicon": [
         "脈絡",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "惋惜",
+        "蕭瑟",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -7049,7 +8101,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7085,7 +8139,8 @@
       "articleId": "media",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "角度"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -7101,7 +8156,9 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "謹慎",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-contracts",
@@ -7118,7 +8175,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7136,7 +8197,10 @@
         "斟酌",
         "蹧蹋",
         "重量",
-        "重複"
+        "重複",
+        "協調",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "alt-energy",
@@ -7152,7 +8216,9 @@
         "籌劃",
         "歧見",
         "斡旋",
-        "憧憬"
+        "憧憬",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -7191,7 +8257,11 @@
         "澄清",
         "砥礪",
         "蹉跎",
-        "憧憬"
+        "憧憬",
+        "啟迪",
+        "啟發",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -7220,7 +8290,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -7274,7 +8347,9 @@
       "articleId": "night",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "寂寥",
+        "蕭瑟"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7322,7 +8397,11 @@
         "澄清",
         "訕笑",
         "踟躕",
-        "蹧蹋"
+        "蹧蹋",
+        "慎重",
+        "縱容",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7342,7 +8421,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7364,7 +8444,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7384,7 +8465,9 @@
         "斟酌",
         "隔閡",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "諷刺",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7425,7 +8508,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -7461,7 +8545,8 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "駁斥"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -7479,7 +8564,10 @@
         "籌劃",
         "脈絡",
         "音樂",
-        "快樂"
+        "快樂",
+        "梗概",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "alt-opera",
@@ -7496,7 +8584,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-magic",
@@ -7511,7 +8600,10 @@
       "articleId": "mountain",
       "lexicon": [
         "跋涉",
-        "凝視"
+        "凝視",
+        "惋惜",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -7529,7 +8621,8 @@
       "articleId": "sea",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -7543,7 +8636,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -7561,7 +8656,8 @@
       "articleId": "ballad",
       "lexicon": [
         "由衷",
-        "籌劃"
+        "籌劃",
+        "梗概"
       ],
       "additionalArticleIds": [
         "alt-ballad",
@@ -7577,7 +8673,11 @@
         "澄清",
         "斟酌",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "反駁",
+        "駁斥",
+        "辯駁",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7594,7 +8694,8 @@
         "訕笑",
         "抉擇",
         "砥礪",
-        "憧憬"
+        "憧憬",
+        "啟發"
       ],
       "additionalArticleIds": [
         "alt-magic",
@@ -7627,7 +8728,10 @@
       "lexicon": [
         "休憩",
         "輪廓",
-        "斑斕"
+        "斑斕",
+        "蕭瑟",
+        "參加",
+        "參差"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7653,7 +8757,10 @@
       "lexicon": [
         "斟酌",
         "籌劃",
-        "斡旋"
+        "斡旋",
+        "慎重",
+        "縱容",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7670,7 +8777,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -7690,7 +8799,9 @@
         "澄清",
         "脈絡",
         "斑斕",
-        "蹧蹋"
+        "蹧蹋",
+        "踐踏",
+        "遷徙"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -7706,7 +8817,9 @@
       "articleId": "philosophy",
       "lexicon": [
         "歧見",
-        "斟酌"
+        "斟酌",
+        "啟迪",
+        "角度"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7726,7 +8839,9 @@
       "lexicon": [
         "抉擇",
         "由衷",
-        "砥礪"
+        "砥礪",
+        "謹慎",
+        "倉促"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -7744,7 +8859,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7765,7 +8881,11 @@
         "斟酌",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "啟迪",
+        "啟發",
+        "傳記",
+        "傳承"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -7790,7 +8910,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7812,7 +8933,8 @@
         "慰藉",
         "斑斕",
         "音樂",
-        "快樂"
+        "快樂",
+        "寂寥"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7830,7 +8952,10 @@
       "articleId": "marginal",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -7846,7 +8971,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7862,7 +8991,13 @@
         "斟酌",
         "隔閡",
         "音樂",
-        "快樂"
+        "快樂",
+        "傳記",
+        "傳承",
+        "參加",
+        "參差",
+        "供給",
+        "供奉"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -7882,7 +9017,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7896,7 +9035,8 @@
       "articleId": "fish",
       "lexicon": [
         "凝視",
-        "斟酌"
+        "斟酌",
+        "角度"
       ],
       "additionalArticleIds": [
         "alt-fish",
@@ -7954,7 +9094,9 @@
       "articleId": "rhetoric",
       "lexicon": [
         "斟酌",
-        "脈絡"
+        "脈絡",
+        "反駁",
+        "辯駁"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -7969,7 +9111,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7983,7 +9129,10 @@
       "articleId": "marginal",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "諷刺",
+        "譏諷",
+        "嘲諷"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -8002,7 +9151,10 @@
         "躊躇",
         "躑躅",
         "行走",
-        "行業"
+        "行業",
+        "倉促",
+        "差別",
+        "出差"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -8039,7 +9191,11 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "反駁",
+        "辯駁",
+        "倉促",
+        "妥協"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -8055,7 +9211,10 @@
         "抉擇",
         "脈絡",
         "躊躇",
-        "蹧蹋"
+        "蹧蹋",
+        "譏諷",
+        "踐踏",
+        "蹂躪"
       ],
       "additionalArticleIds": [
         "alt-war",
