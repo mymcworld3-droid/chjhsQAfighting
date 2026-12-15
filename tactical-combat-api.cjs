@@ -255,7 +255,7 @@ async function towerState(db,uid){
   const user=exists(u);if(!user)throw error('玩家資料不存在',404);
   const pointer=exists(p)||{},progress=trialProgress(pointer.trial,towerSeed(uid)),id=currentRoomId(pointer,'pve');
   const room=id?exists(await db.collection(ROOMS).doc(id).get()):null;
-  const active=roomChannel(room)==='pve'&&room.status==='active'&&!room.moyuanQuizOnly?{floor:room.trial?.stage||progress.stage,layoutVersion:room.trial?.layoutVersion??0,restart:retiredStoryRoom(room)}:null;
+  const active=roomChannel(room)==='pve'&&room.status==='active'&&!room.moyuanQuizOnly?{floor:room.trial?.stage||progress.stage,layoutVersion:room.trial?.layoutVersion??0,restart:retiredStoryRoom(room),terrain:room.terrain??null,title:room.trial?.title||'',kind:room.trial?.mode||room.objective?.type||null,map:room.map||null}:null;
   return {progress,active};
 }
 function attachScopes(s,actors){
@@ -788,7 +788,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       changed=refreshWeaponGrowth(prior,uid,exists(manualSnap))||changed;
       changed=ensureIntroductions(prior,uid,pointer)||changed;
       if(changed)tx.set(db.collection(ROOMS).doc(prior.id),prior);
-      return snapshot(prior,uid);
+      const result=snapshot(prior,uid);if(isTower)result.towerProgress=campaign;return result;
     }
     const candidate=wanted||candidates.find(s=>!s.actors.some(a=>a.uid===uid)&&(!prior||s.id<prior.id))?.id;
     const target=candidate?exists(await tx.get(db.collection(ROOMS).doc(candidate))):null;
@@ -828,7 +828,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
     if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);}
-    tx.update(userRef,preferences);return snapshot(s,uid);
+    tx.update(userRef,preferences);const result=snapshot(s,uid);if(isTower)result.towerProgress=campaign;return result;
   });
 }
 async function state(db,uid,now=Date.now(),mode=''){

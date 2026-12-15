@@ -1,5 +1,6 @@
 import './home-trial-ecology.js';
-import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
+import {getMainUser} from './data/project-repository.js';
+import {peekTowerPreview,readTowerPreview,preloadTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 
 const MAX=1000000;
 let panel,host,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='',programmaticUntil=0;
@@ -19,7 +20,7 @@ function ensure(){
   panel.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-close'))closeTowerMenu();
-    else if(b.hasAttribute('data-refresh'))void load();
+    else if(b.hasAttribute('data-refresh'))void load({refresh:true});
     else if(!model)return;
     else if(b.dataset.floor)select(Number(b.dataset.floor),true);
     else if(b.hasAttribute('data-prev'))select(selected-1,true);
@@ -54,7 +55,7 @@ function ensure(){
   host.querySelector('.gameplay-entries')?.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='gameplay-trial-entry')closeTowerMenu(false);},true);
   window.addEventListener('xiuxian:weapon-menu-opened',()=>closeTowerMenu(false));
   window.addEventListener('xiuxian:sparring-menu-opened',()=>closeTowerMenu(false));
-  window.addEventListener('xiuxian:tower-battle-closed',()=>queueMicrotask(()=>{if(isOpen()&&!document.body.classList.contains('tactical-open')&&owner===getMainUser()?.uid)void load();}));
+  window.addEventListener('xiuxian:tower-battle-closed',()=>queueMicrotask(()=>{if(isOpen()&&!document.body.classList.contains('tactical-open')&&owner===getMainUser()?.uid)void load({refresh:false});}));
   return true;
 }
 function limit(){return Math.min(MAX,Math.max(model.progress.stage,model.active?.floor||1)+20);}
@@ -99,16 +100,18 @@ function paint(){
   $('[data-status]').textContent=other?'請先完成或離開第 '+active.floor+' 層戰鬥。':active?.restart?'舊劇情戰鬥將轉為普通試煉，已完成樓層不受影響。':'';
   const enter=$('[data-enter]');enter.disabled=locked||!!other||opening;enter.textContent=locked?'尚未解鎖':other?'已有進行中戰鬥':active?.floor===selected?(active.restart?'重新挑戰第 ':'繼續第 ')+selected+' 層':(cleared?'重新挑戰第 ':'進入第 ')+selected+' 層';
 }
-async function load(){
-  const uid=getMainUser()?.uid,token=++epoch;model=null;opening=false;
-  panel.dataset.loading='true';
-  $('[data-enter]').disabled=true;$('[data-enter]').textContent='同步進度中';$('[data-refresh]').hidden=true;$('[data-status]').textContent='正在取得樓層資料…';$('[data-track]').replaceChildren();
+async function load({refresh=false}={}){
+  const uid=getMainUser()?.uid,token=++epoch;opening=false;
+  const cached=peekTowerPreview();
+  if(cached){model={...cached,uid};delete panel.dataset.loading;$('[data-refresh]').hidden=true;select(model.active?.floor||model.progress.stage,true);}
+  else model=null;
+  if(!cached){panel.dataset.loading='true';$('[data-enter]').disabled=true;$('[data-enter]').textContent='同步進度中';$('[data-refresh]').hidden=true;$('[data-status]').textContent='正在取得樓層資料…';$('[data-track]').replaceChildren();}
   try{
-    const res=await authenticatedMainFetch('/api/tactical/tower'),data=await res.json();
-    if(!res.ok||!data.state?.progress)throw Error(data.error||'無法取得樓層資料');
-    if(token!==epoch||!isOpen()||uid!==getMainUser()?.uid)return;
-    model={...data.state,uid};delete panel.dataset.loading;select(model.active?.floor||model.progress.stage,true);
-  }catch(e){if(token===epoch&&isOpen()){delete panel.dataset.loading;$('[data-status]').textContent=e.message;$('[data-refresh]').hidden=false;$('[data-enter]').textContent='無法進入';}}
+    const data=await readTowerPreview({refresh});
+    if(token!==epoch||!isOpen()||uid!==getMainUser()?.uid||!data)return;
+    if(data===cached)return;
+    model={...data,uid};delete panel.dataset.loading;select(model.active?.floor||model.progress.stage,true);
+  }catch(e){if(token===epoch&&isOpen()){delete panel.dataset.loading;$('[data-status]').textContent=e.message;$('[data-refresh]').hidden=false;if(!model)$('[data-enter]').textContent='無法進入';}}
 }
 function enter(){
   if(!model||opening||selected>model.progress.stage||(model.active&&model.active.floor!==selected))return;
@@ -129,12 +132,14 @@ export async function openTowerMenu(){
   const page=document.getElementById('page-gameplay');
   if(!page?.classList.contains('active-page'))window.switchToPage?.('page-gameplay');
   if(!page?.classList.contains('active-page'))return;
-  if(isOpen()){if(!opening)await load();return;}
+  if(isOpen())return;
   trigger=entry()||document.activeElement;owner=account;
   window.dispatchEvent(new CustomEvent('xiuxian:tower-menu-opened'));
   host.dataset.towerActive='true';panel.hidden=false;
   entry()?.setAttribute('aria-expanded','true');entry()?.setAttribute('aria-pressed','true');
   page.scrollTop=0;document.querySelector('body > main')?.scrollTo?.({top:0,behavior:'instant'});
   $('[data-track]')?.focus?.({preventScroll:true});
-  await load();
+  await load({refresh:true});
 }
+// Preload the small static shell and shared snapshot after login, not on every tap.
+window.addEventListener('xiuxian:user-ready',()=>{if(getMainUser()?.uid){ensure();void preloadTowerPreview();}});

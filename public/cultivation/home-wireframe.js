@@ -1,12 +1,13 @@
 import './tactical-rules.js';
 import './home-trial-ecology.js';
 import './manual-rules.js';
-import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
+import { getMainUser } from './data/project-repository.js';
+import {peekTowerPreview,preloadTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 
 const $=id=>document.getElementById(id);
 const Ecology=globalThis.QAHomeTrialEcology;
 const Tactical=globalThis.QATactical;
-let initialized=false,selectedUid='',loadedPreview=null,query=null,lastQueryAt=0;
+let initialized=false,selectedUid='',loadedPreview=null;
 let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0,previewImagePending=null;
 
 function currentUid(){return getMainUser?.()?.uid||'';}
@@ -173,7 +174,7 @@ function display(preview){
 function refreshFromProgress(){
   const uid=currentUid();
   if(uid!==selectedUid){
-    selectedUid=uid;lastQueryAt=0;query=null;loadedPreview=null;clearPreviewImage();
+    selectedUid=uid;loadedPreview=null;clearPreviewImage();
   }
   if(!uid){display(Ecology.DEFAULT);return;}
   // The saved user record is bound to the signed-in UID, and the deterministic
@@ -185,24 +186,21 @@ function refreshFromProgress(){
   else if(!loadedPreview)display(Ecology.DEFAULT);
   else renderPreviewImage(loadedPreview);
 }
+function applyTowerPreview(value){
+  if(!value?.progress)return;
+  const active=value.active,p=value.progress;
+  const scene=active&&!active.restart
+    ?Ecology.fromBattle({mode:'pve',trial:{stage:active.floor,title:active.title,mode:active.kind,terrain:active.terrain},terrain:active.terrain,map:active.map})
+    :Ecology.fromProgress({...p,layoutVersion:4},Tactical);
+  if(scene)display(scene);
+}
 async function syncTrialState(){
-  const uid=currentUid();
-  if(!uid||!visible()||query||Date.now()-lastQueryAt<30000)return;
-  lastQueryAt=Date.now();
+  const uid=currentUid();if(!uid||!visible())return;
   const accountEpoch=previewAccountEpoch;
-  const task=(async()=>{
-    try{
-      const response=await authenticatedMainFetch('/api/tactical/state?mode=pve');
-      if(!response.ok)return;
-      const data=await response.json().catch(()=>({}));
-      if(currentUid()!==uid||previewAccountEpoch!==accountEpoch)return;
-      // An active server battle outranks the next-stage approximation.
-      const scene=Ecology.fromBattle(data.state);
-      if(scene && (!loadedPreview?.stage || scene.stage>=loadedPreview.stage))display(scene);
-    }catch(_){/* Preview must not interrupt navigation or question generation. */}
-  })();
-  query=task;
-  try{await task;}finally{if(query===task)query=null;}
+  const cached=peekTowerPreview();
+  if(cached){applyTowerPreview(cached);return;}
+  const data=await preloadTowerPreview();
+  if(currentUid()===uid&&previewAccountEpoch===accountEpoch&&visible())applyTowerPreview(data);
 }
 const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
 function refreshLobbyPortrait() {
@@ -334,13 +332,15 @@ function init(){
   });
   for(const name of ['xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:stats-updated','xiuxian:tactical-power-updated','xiuxian:quest-progress-updated'])
     window.addEventListener(name,event=>{if(name==='xiuxian:user-data-ready'||name==='xiuxian:user-ready')resetRealmMotion();update();});
+  window.addEventListener('xiuxian:tower-preview-updated',event=>{if(event.detail?.uid===currentUid()&&visible())applyTowerPreview(event.detail.value);});
   window.addEventListener('xiuxian:tactical-trial-updated',event=>{
     if(!currentUid()||event.detail?.uid!==currentUid())return;
+    if(peekTowerPreview())return;
     const scene=Ecology.fromBattle({mode:'pve',trial:event.detail.trial,
       terrain:event.detail.terrain,map:event.detail.map});
     if(scene){
       if(selectedUid!==currentUid()){
-        selectedUid=currentUid();lastQueryAt=0;query=null;loadedPreview=null;clearPreviewImage();
+        selectedUid=currentUid();loadedPreview=null;clearPreviewImage();
       }
       display(scene);
     }

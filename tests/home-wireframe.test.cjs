@@ -376,34 +376,29 @@ test('confirmed same-account realm increase animates once; first load, stale, hi
   active=false;run('refreshHomeMotion()');assert.equal(flag(),undefined);
 });
 
-test('home reconnect uses confirmed server snapshot; ignores old account and older stage without writes',async()=>{
-  let uid='a',time=100000,player={uid:'a',stats:{gold:100},tacticalTrialV1:{seed:'seed-a',stage:4,layoutVersion:4}};
-  const pending=[],requests=[];
+test('home uses shared preloaded tower preview without an independent room request',async()=>{
+  let uid='a',player={uid:'a',stats:{gold:100},tacticalTrialV1:{seed:'seed-a',stage:4,layoutVersion:4}};
+  const pending=[];let cached=null,calls=0;
   const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={toggleAttribute(_name,known){this.known=known;}};
   const nodes={'page-home':{dataset:{},classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
   const doc={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
   class FakeImage{decode(){return Promise.resolve()}}
-  const ctx=vm.createContext({document:doc,window:{getCurrentUserData:()=>player},getMainUser:()=>({uid}),Date:{now:()=>time},Image:FakeImage,
+  const ctx=vm.createContext({document:doc,window:{getCurrentUserData:()=>player},getMainUser:()=>({uid}),Image:FakeImage,
     globalThis:{QAHomeTrialEcology:Ecology,QATactical:Rules},
-    authenticatedMainFetch:(url,init)=>{requests.push({url,init,uid});return new Promise(resolve=>pending.push(resolve))}});
+    peekTowerPreview:()=>cached,preloadTowerPreview:()=>{calls++;return new Promise(resolve=>pending.push(resolve));}});
   vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
   const run=s=>vm.runInContext(s,ctx);
-  const respond=(resolve,terrain,stage,title)=>resolve({ok:true,json:async()=>({state:{mode:'pve',trial:{terrain,stage,title,mode:'boss'}}})});
   run('refreshFromProgress()');assert.match(stage.textContent,/第 4 層/);
-  const a=run('syncTrialState()');assert.equal(requests.length,1);
+  const a=run('syncTrialState()');
   uid='b';player={uid:'b',stats:{gold:300},tacticalTrialV1:{seed:'seed-b',stage:2,layoutVersion:4}};
-  run('refreshFromProgress()');const b=run('syncTrialState()');assert.equal(requests.length,2);
-  respond(pending.shift(),14,99,'不應顯示的舊帳號');await a;
+  run('refreshFromProgress()');const b=run('syncTrialState()');
+  pending.shift()({progress:{seed:'seed-a',stage:99},active:{floor:99,terrain:14,title:'舊帳號'}});await a;
   assert.match(stage.textContent,/第 2 層/);
-  respond(pending.shift(),2,2,'水庭續戰');await b;
-  assert.equal(name.textContent,'水庭續戰');assert.equal(disc.dataset.ecology,'water');assert.match(stage.textContent,/首領/);
-  time+=31000;const c=run('syncTrialState()');respond(pending.shift(),13,1,'過期關卡');await c;
-  assert.equal(name.textContent,'水庭續戰');
-  time+=31000;const d=run('syncTrialState()');pending.shift()({ok:false});await d;
-  assert.equal(name.textContent,'水庭續戰');
-  time+=31000;const e=run('syncTrialState()');respond(pending.shift(),16,3,'重連後關卡');await e;
-  assert.equal(name.textContent,'重連後關卡');assert.equal(disc.dataset.ecology,'ruins');
-  assert.ok(requests.every(r=>r.url==='/api/tactical/state?mode=pve'&&r.init===undefined));
+  cached={progress:{seed:'seed-b',stage:2},active:{floor:2,terrain:2,title:'水庭續戰',kind:'boss'}};
+  pending.shift()(cached);await b;
+  assert.equal(name.textContent,'水庭續戰');assert.match(stage.textContent,/首領/);
+  for(let n=0;n<10;n++)await run('syncTrialState()');
+  assert.equal(calls,2);assert.doesNotMatch(js,/\/api\/tactical\/state/);
 });
 test('all approved biome and badge variants fit the declared single-current-scene first-screen budget',()=>{
   const size=name=>fs.statSync(path.join(base,'public/assets/home-v2',name)).size;

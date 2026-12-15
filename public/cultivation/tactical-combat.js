@@ -1,4 +1,5 @@
-import {openTowerMenu} from './tower-floor-menu.js?v=20261215-sky-path-v1';
+import {openTowerMenu} from './tower-floor-menu.js?v=20261215-tower-preload-v1';
+import {acceptTowerBattle,invalidateTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
 import './training-access-rules.js';
@@ -1843,6 +1844,7 @@ function accept(next,serial){
   if(serial<appliedOp)return;appliedOp=serial;
   if(next&&state?.id===next.id&&next.revision<state.revision)return;
   if(next?.serverNowMs)clockOffset=next.serverNowMs-Date.now();
+  if(battleChannel==='pve')acceptTowerBattle(uid,next);
   applyProgress(next);
   const oldQuestion=state?.question?.id;
   // UI-only: compare two server revisions from the SAME PvE room.
@@ -1897,7 +1899,7 @@ async function task(work,{render=true}={}){
   if(state&&$('canvas'))updateControls();
   try{const next=await work();if(!valid(e,account))return;
     retryMs=4000;if(render)accept(next,serial);return next;
-  }catch(err){if(valid(e,account)){notice(err.message);retryMs=Math.min(30000,retryMs*2);}}
+  }catch(err){if(valid(e,account)){if(battleChannel==='pve')invalidateTowerPreview(account);notice(err.message);retryMs=Math.min(30000,retryMs*2);}}
   finally{if(valid(e,account)){busy=false;if(state&&$('canvas')){updateControls();const acknowledge=$('[data-intro-ack]');if(acknowledge)acknowledge.disabled=false;}else root?.querySelectorAll('[data-start]').forEach(b=>b.disabled=false);renderBattleLoadouts();schedule();}}
 }
 async function start(code=''){
@@ -2681,6 +2683,7 @@ async function enterTrial(e,account){
     }
   }catch(error){
     if(!valid(e,account))return;
+    if(battleChannel==='pve')invalidateTowerPreview(account);
     root.hidden=false;hideModal();destroyRenderer(); $('[data-title]').textContent=battleChannel==='weapon-dungeon'?'武器副本':'問道塔';$('[data-turn]').textContent='';
     $('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>暫時未能進入試煉</h2><p>${esc(error.message)}</p><button type="button" class="tc-primary" data-retry-entry>重新進入</button><button type="button" ${battleChannel==='weapon-dungeon'?'data-weapon-dungeon-menu':'data-exit'}>${battleChannel==='weapon-dungeon'?'返回武器副本':'返回宗門'}</button></div>`;

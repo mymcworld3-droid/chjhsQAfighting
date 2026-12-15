@@ -88,3 +88,12 @@ test('tower uses a unified expedition scene and accessible floor path',()=>{
  assert.match(css,/orientation:landscape/);
  assert.doesNotMatch(src,/qyt-shell|qyt-controls|qyt-art/);
 });
+
+test('start response exposes authoritative campaign without extra preview query',async()=>{
+ const db=database(),now=Date.now();
+ db.records.set(api.PLAYERS+'/u1',{trial:{version:1,seed,stage:8,best:7}});
+ const replay=await api.start(db,'u1',{mode:'pve',trialFloor:2},now);
+ assert.equal(replay.trial.stage,2);assert.equal(replay.towerProgress.stage,8);assert.equal(replay.towerProgress.best,7);
+ const resumed=await api.start(db,'u1',{mode:'pve',trialFloor:2},now);
+ assert.deepEqual(resumed.towerProgress,replay.towerProgress);
+});
