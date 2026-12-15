@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v9",
+  "revision": "senior-chinese-supplement-v10",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -6002,7 +6002,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v4",
+    "revision": "lesson-lexicon-v5",
     "entries": [
       {
         "word": "阡陌",
@@ -6760,6 +6760,183 @@
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15",
         "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "肯綮",
+        "char": "綮",
+        "sound": "ㄑㄧㄥˋ",
+        "zhuyin": "ㄎㄣˇ ㄑㄧㄥˋ",
+        "meaning": "筋骨相結的部位",
+        "title": "庖丁解牛",
+        "quote": "技經肯綮之未嘗，而況大軱乎？",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=莊子/養生主&oldid=6400427",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=77517",
+        "workTitles": [
+          "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "硎",
+        "char": "硎",
+        "sound": "ㄒㄧㄥˊ",
+        "zhuyin": "ㄒㄧㄥˊ",
+        "meaning": "磨刀石",
+        "title": "庖丁解牛",
+        "quote": "而刀刃若新發於硎",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=莊子/養生主&oldid=6400427",
+        "shapeDistractors": [
+          "型",
+          "形",
+          "刑"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7253",
+        "workTitles": [
+          "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "短褐",
+        "char": "褐",
+        "sound": "ㄏㄜˊ",
+        "zhuyin": "ㄉㄨㄢˇ ㄏㄜˊ",
+        "meaning": "粗布製成的衣服，古時多為貧民所穿",
+        "title": "公輸",
+        "quote": "鄰有短褐而欲竊之",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=墨子/公輸&oldid=2637063",
+        "shapeDistractors": [
+          "短渴",
+          "短喝",
+          "短揭"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=48326",
+        "workTitles": [
+          "文教 墨韓選讀：公輸、猛狗社鼠"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "度",
+        "char": "度",
+        "sound": "ㄉㄨㄛˋ",
+        "zhuyin": "ㄉㄨㄛˋ",
+        "meaning": "測量",
+        "title": "鄭人買履",
+        "quote": "先自度其足而置之其坐",
+        "textSource": "https://zh.wikisource.org/zh-hant/韓非子/外儲說左上",
+        "shapeDistractors": [],
+        "soundDistractors": [
+          "ㄉㄨˋ",
+          "ㄉㄨㄛˊ",
+          "ㄉㄨㄛˇ"
+        ],
+        "pronunciationKind": "context-polyphone",
+        "variantNote": "作動詞測量；同篇名詞「寧信度」音義不同，不在同題混用。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=2346",
+        "workTitles": [
+          "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "excludedQuotes": [
+          "寧信度",
+          "吾忘持度"
+        ]
+      },
+      {
+        "word": "荇",
+        "char": "荇",
+        "sound": "ㄒㄧㄥˋ",
+        "zhuyin": "ㄒㄧㄥˋ",
+        "meaning": "荇菜，一種水生植物",
+        "title": "再別康橋",
+        "quote": "輭泥上的靑荇",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=再別康橋&oldid=2490104",
+        "shapeDistractors": [
+          "杏",
+          "幸",
+          "姓"
+        ],
+        "variantNote": "保留公版底本輭、靑；不考其與軟、青的字形差異。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7266",
+        "workTitles": [
+          "再別康橋"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "溯",
+        "char": "溯",
+        "sound": "ㄙㄨˋ",
+        "zhuyin": "ㄙㄨˋ",
+        "meaning": "逆流而上",
+        "title": "再別康橋",
+        "quote": "向靑草更靑處漫溯",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=再別康橋&oldid=2490104",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=10137",
+        "workTitles": [
+          "再別康橋"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "瞥然",
+        "char": "瞥",
+        "sound": "ㄆㄧㄝ",
+        "zhuyin": "ㄆㄧㄝ ㄖㄢˊ",
+        "meaning": "忽然、迅疾地",
+        "title": "與元微之書",
+        "quote": "瞥然塵念",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=與元微之書&oldid=1970644",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=25054",
+        "workTitles": [
+          "與元微之書"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "萇弘化碧",
+        "char": "萇",
+        "sound": "ㄔㄤˊ",
+        "zhuyin": "ㄔㄤˊ ㄏㄨㄥˊ ㄏㄨㄚˋ ㄅㄧˋ",
+        "meaning": "比喻精誠忠正；在劇中寄託冤情昭雪的期望",
+        "title": "竇娥冤",
+        "quote": "這就是咱萇弘化碧，望帝啼鵑。",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=123793",
+        "shapeDistractors": [],
+        "variantNote": "原句依教育部辭典所引第三折，不考不同底本的字形。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=123793",
+        "workTitles": [
+          "竇娥冤"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
       }
     ],
     "rows": [
@@ -6777,8 +6954,11 @@
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "第2課 再別康橋",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "荇",
+          "溯"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7316,8 +7496,10 @@
         "bookId": "kiwi-108-chinese-2",
         "level": "高中一年級",
         "unit": "第4課 與元微之書",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "瞥然"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7566,8 +7748,10 @@
         "bookId": "kiwi-108-chinese-4",
         "level": "高中二年級",
         "unit": "第9課 竇娥冤",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "萇弘化碧"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7610,8 +7794,11 @@
         "bookId": "sanmin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第2課 再別康橋",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "荇",
+          "溯"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7904,8 +8091,10 @@
         "bookId": "sanmin-108-chinese-3",
         "level": "高中二年級",
         "unit": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "度"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8010,8 +8199,11 @@
         "bookId": "sanmin-108-chinese-4",
         "level": "高中二年級",
         "unit": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "肯綮",
+          "硎"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8462,8 +8654,10 @@
         "bookId": "hanlin-108-chinese-4",
         "level": "高中二年級",
         "unit": "文教 墨韓選讀：公輸、猛狗社鼠",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "短褐"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8904,6 +9098,6 @@
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。 第27批以公開原作及教育部辭典核對新增詞，僅對應明列作品的選文；保留原作異文，不以未核實出版社版本或合法異體判分。"
   }
 }
