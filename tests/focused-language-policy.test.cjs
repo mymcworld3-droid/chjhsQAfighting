@@ -483,3 +483,21 @@ test('batch 43 scoped contextual polyphones, spelling and idiom evidence',()=>{
  const facet={concept:'詞義辨析',name:'成語運用'};
  for(const id of ["direction-and-judgment","expression-and-implication"]){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='direction-and-judgment'?'他希望減少浪費，卻不斷購買用不上的物品，行為與目標____。':'主持人一開始就提出今天要討論的主題，完全沒有迂迴鋪陳，可說是____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
 });
+
+
+test('batch 44 scope-safe polyphones and educational idiom contrasts',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ const words=["堵塞","要塞","屏息","屏風","率領","效率","曲折","曲調","假裝","假日","當然","上當","酬勞","酬謝","祕訣","訣竅","矜持","供詞","口供","折服","傳統","傳奇","貽誤","盤桓","忌憚","寧靜"];
+ for(const word of words){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);assert.equal(w.zhuyin.split(' ')[word.indexOf(w.char)],w.sound);
+  for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true}),wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),v={q:'「'+word+'」中的「'+w.char+'」怎麼讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord){assert.equal(D.dictionary[w.contrastWord].contrastWord,word);assert.ok(row.lexicon.includes(w.contrastWord));assert.ok(E.candidateIssue({...v,q:v.q+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));assert.ok(E.candidateIssue({...v,correct:wrong[0],wrong:[w.sound,...wrong.slice(1)]},{chineseSupplement:s},'chinese-pronunciation'));}
+   if(w.shapeDistractors.length===3){const p={q:'請選出表示下列詞義的正確字形：'+w.meaning+'，____。',correct:word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ assert.equal(D.dictionary['供詞'].sound,'ㄍㄨㄥ');assert.equal(D.dictionary['口供'].sound,'ㄍㄨㄥ');
+ const facet={concept:'詞義辨析',name:'成語運用'};
+ for(const id of ["teaching-method-and-equity","progress-and-self-limitation"]){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),correctIndex=1,v={q:id==='teaching-method-and-equity'?'教師依學生的個別能力設計不同練習，讓每人依適合的方式學習，這是____。':'作品已達優良水準，作者仍反覆檢討細節，希望更進一步改善品質，這是____。',correct:opts[correctIndex],wrong:opts.filter((_,i)=>i!==correctIndex),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
+});
