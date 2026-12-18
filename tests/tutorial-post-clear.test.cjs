@@ -35,22 +35,17 @@ test('tutorial drop rule does not change probability for later stages or a playe
   const legacy=roll({mode:'pve',trial:{stage:1,layoutVersion:3}},'learner',Manuals.normalize({}),()=>99);
   assert.equal(legacy.drop,null,'legacy v3 retries retain the original drop policy');
 });
-test('post-clear guide is gated on a real victory and follows verified battle close, training, slot and equip',()=>{
+test('tactical victory and weapon equipment retain real events independent of free practice onboarding',()=>{
   const battle=read('public/cultivation/tactical-combat.js');
   const guide=read('public/cultivation/first-answer-guide.js');
   const main=read('public/main-legacy.js');
   const manual=read('public/cultivation/manual-training-page.js');
   assert.match(battle,/next\.status==='finished'&&next\.winner==='player'/);
   assert.match(battle,/tutorialEvent\('stage-cleared',\{won:true\}\)/);
-  assert.match(battle,/data-tutorial-collapse>收起戰場/);
-  assert.match(battle,/if\(completedFirstStage\)tutorialEvent\('battle-closed'\)/);
-  assert.match(guide,/const events = \[[^\]]*'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped'/);
-  assert.match(guide,/if \(step===8 && detail\.won!==true\)return/);
-  assert.match(guide,/if \(step===12 && detail\.verified!==true\)return/);
   assert.match(main,/if\(pageId==='page-training'&&currentUserData\?\.uid\)/);
-  assert.match(manual,/tutorialManualEvent\('slot-opened'\)/);
   assert.match(manual,/tutorialManualEvent\('skill-equipped',\{verified:true/);
-  assert.match(manual,/await request|request\('\/api\/tactical\/manuals'\)\.then/);
+  assert.match(guide,/window\.firstAnswerGuideStep=\(\)=>-1/);
+  assert.doesNotMatch(guide,/kind==='stage-cleared'/);
 });
 test('social header and all four tabs share one row on mobile with no horizontal second row',()=>{
   const legacy=read('public/main-legacy.js');
@@ -71,13 +66,11 @@ test('social header and all four tabs share one row on mobile with no horizontal
   assert.match(css,/@media\(max-width:420px\)/);
   assert.match(read('public/index.html'),/styles\/social-compact\.css/);
 });
-test('tutorial progress after first attack survives reload and is account-bound',()=>{
-  const guide=read('public/cultivation/first-answer-guide.js');
-  assert.match(guide,/previous\?\.status==='pending'&&Number\.isInteger\(previous\.step\)/);
-  assert.match(guide,/previous\.step>=8&&previous\.step<stages\.length/);
-  assert.match(guide,/roomId=resume\?String\(previous\.roomId\|\|''\):''/);
-  assert.match(guide,/if\(!battleVisible&&previous\?\.status==='pending'&&nextStage>=2&&step<10\)step=10/);
-  assert.match(guide,/reveal\(target, viewportBounds\(target\)\)/);
-  assert.match(guide,/uid && uid === account \? step : -1/);
-  assert.match(guide,/if \(step===12 && detail\.verified!==true\)return/);
+test('free-practice guide persists per account without attaching to an old battlefield',()=>{
+ const guide=read('public/cultivation/first-answer-guide.js');
+ assert.match(guide,/qingyun:free-practice-guide:v1:/);
+ assert.match(guide,/previous\?\.status==='pending'&&previous\.step>=2\?2:0/);
+ assert.match(guide,/detail\.uid!==account/);
+ assert.match(guide,/reveal\(target,viewportBounds\(target\)\)/);
+ assert.match(guide,/uid&&uid===account\?step:-1/);
 });

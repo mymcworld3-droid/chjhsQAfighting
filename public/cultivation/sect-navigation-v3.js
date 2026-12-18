@@ -23,7 +23,6 @@ const menuGroups = [[
   ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank']
 ], [
   ['教師洞天', 'chalkboard-user', '#nav-teacher-dongtian', 'page-teacher-dongtian'],
-  ['設定', 'gear', '#nav-grid [data-target="page-settings"]', 'page-settings'],
   ['管理後台', 'user-shield', '#btn-admin-nav', 'page-admin', null, () => window.getCurrentUserData?.()?.isAdmin === true]
 ]];
 
@@ -90,6 +89,8 @@ function init() {
   const header = toggle.closest('.app-corner-header');
   const dock = document.getElementById('bottom-nav');
   const back = document.getElementById('sect-back');
+  const settings = document.getElementById('sect-settings');
+  const settingsEntry = ['設定','gear','#nav-grid [data-target="page-settings"]','page-settings'];
   const home = document.getElementById('page-home');
   const lobbyLayout = home.querySelector('.sect-lobby-layout');
   const entries = menu.querySelector('.sect-menu-entries');
@@ -111,6 +112,13 @@ function init() {
     const visible = Boolean(controlsAllowed());
     lobbyLayout?.classList.toggle('home-layout', home.hasAttribute('data-home-novice'));
     toggle.hidden = !visible;
+    if (settings) {
+      settings.hidden = !visible;
+      const source = sourceFor(settingsEntry);
+      settings.disabled = !source || isDisabled(source);
+      if(activePage()?.id==='page-settings')settings.setAttribute('aria-current','page');
+      else settings.removeAttribute('aria-current');
+    }
     back.hidden = !visible || activePage().id === 'page-home';
     if (menu.open && !visible) menu.close();
     home.querySelectorAll('[data-sect-destination]').forEach(control => {
@@ -150,6 +158,10 @@ function init() {
     }
   }
 
+  settings?.addEventListener('click', () => {
+    const source = sourceFor(settingsEntry);
+    if (controlsAllowed() && source && !isDisabled(source) && !document.querySelector('dialog[open]')) activateEntry(settingsEntry, source);
+  });
   toggle.addEventListener('click', () => {
     if (!controlsAllowed() || menu.open || document.querySelector('dialog[open]')) return;
     renderMenu();

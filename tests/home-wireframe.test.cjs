@@ -21,7 +21,7 @@ test('homepage retains original player realm card, supporting controls and main 
   for(const id of ['quest-open','xiuxian-meditate','sect-learning-entry','xiuxian-path','btn-home-start','quest-spotlight']){
     assert.equal(html.split('id="'+id+'"').length-1,1,id);
   }
-  assert.match(html,/id="btn-home-start"[^>]+onclick="[^"]*data-home-novice[^"]*\? startQuizFlow\(\) : startFreeQuizFlow\(\)"/);
+  assert.match(html,/id="btn-home-start"[^>]+onclick="startFreeQuizFlow\(\)"/);
   assert.doesNotMatch(html,/data-home-action="store"/);
   assert.match(html,/id="page-launch-wardrobe"/);
   assert.doesNotMatch(html,/class="launch-wardrobe-entry"/);
@@ -134,7 +134,7 @@ test('landscape uses the frozen 26:44:30 tracks and compact variant without new 
   assert.match(css,/grid-template-columns:minmax\(0,27fr\) minmax\(0,43fr\) minmax\(0,30fr\)/);
   assert.match(css,/--home-cta-height:48px/);
   assert.equal((html.match(/id="btn-home-start"/g)||[]).length,1);
-  assert.match(html,/id="btn-home-start"[^>]+onclick="[^"]*data-home-novice[^"]*\? startQuizFlow\(\) : startFreeQuizFlow\(\)"/);
+  assert.match(html,/id="btn-home-start"[^>]+onclick="startFreeQuizFlow\(\)"/);
   assert.match(html,/id="btn-home-free-quiz"[^>]+onclick="startFreeQuizFlow\(\)"/);
 });
 
@@ -249,7 +249,7 @@ test('two orientations keep trial/free quiz and available activity rows',()=>{
   assert.match(css,/#btn-home-free-quiz\{[^}]*min-height:44px/s);
   assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
-  assert.match(html,/id="btn-home-start"[^>]*onclick="[^"]*data-home-novice[^"]*\? startQuizFlow\(\) : startFreeQuizFlow\(\)"/);
+  assert.match(html,/id="btn-home-start"[^>]*onclick="startFreeQuizFlow\(\)"/);
   assert.ok(html.indexOf('id="home-trial-ecology-image"')<html.indexOf('id="btn-home-start"'));
   assert.doesNotMatch(html,/data-home-action="demon-domain"/);
   for(const action of ['meditation','learning'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);

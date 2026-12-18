@@ -1,4 +1,4 @@
-import {mountPractice} from './adaptive-learning-beta-practice.js?v=20261214-question-text-v1';
+import {mountPractice} from './adaptive-learning-beta-practice.js?v=20261218-free-guide';
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const SCOPE='/api/adaptive-learning-engine-beta/scope-editor';
 let generation=0,dispose=null,panel=null,abort=null,panelOwner='';
@@ -30,6 +30,7 @@ export async function openAdaptiveSolo(){
   if(!['confirmed','partial'].includes(r.scope.resolutionStatus)){error('已儲存範圍仍待教材證據確認，暫不能出題。');return;}
   const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,closeLabel:'結束修行',
    onPracticeAnswer:(correct,gain,id)=>window.recordFreePracticeAnswer?.(correct,gain,'adaptive:'+id),
+   onPracticeQuestion:()=>window.advanceFirstFreePracticeGuide?.(owner,'next'),
    onConfirmedReward:(host,id)=>{
     if(!active()||!id)return;
     host.setAttribute('data-realm-confirmed-settlement','');

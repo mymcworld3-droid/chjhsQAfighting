@@ -1,6 +1,6 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
-import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261214-question-text-v1';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261218-free-guide';
 window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
 import './cultivation/question-visual-engine.js?v=20261214-question-text-v1';
 import './cultivation/question-text.js?v=20261214-question-text-v1';
@@ -14,7 +14,7 @@ import './cultivation/adaptive-learning.js?v=20261112-stamina-main-solo-learning
 import './cultivation/ability-insights-core.js';
 import './cultivation/answer-gold-rules.js';
 import './cultivation/quest-rules.js';
-import './cultivation/first-visit.js?v=20261212-unified-title-v1';
+import './cultivation/first-visit.js?v=20261218-free-practice-guide';
 import { resolvePlayerAvatar } from './cultivation/profile-avatar.js';
 import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
@@ -3516,6 +3516,7 @@ window.nextQuestion = async () => {
     if (soloNextBusy || !quiz || !answeredSoloQuizzes.has(quiz) || window.isOpportunityActive?.()) return;
     const account = auth.currentUser?.uid;
     soloNextBusy = true;
+    if (!trialQuestionSession && freePracticeSession?.uid === account) window.advanceFirstFreePracticeGuide?.(account, 'next');
     const button = document.getElementById('btn-next-step');
     if (button) button.disabled = true;
     // 只有完成來源題並按下一題，才啟動先前選定的延伸範圍。
@@ -4682,11 +4683,11 @@ function showTrialQuestionStatus(message, retry) {
 function displaySoloQuiz(quiz) {
     const session = trialQuestionSession;
     if (!session) {
+        if (freePracticeSession && freePracticeSession.uid === auth.currentUser?.uid) window.arrangeFreePracticeGuideAnswerA?.(freePracticeSession.uid, quiz);
         renderQuiz(quiz.data, quiz.rank, quiz.badge);
         soloQuestionCache.markLanguagePresented?.(quiz);
         return;
     }
-    window.arrangeFirstGuideAnswerA?.(auth.currentUser?.uid, quiz);
     soloDraws.set(quiz, soloCacheRevision);
     session.question = quiz;
     session.skipped = false;
@@ -4697,9 +4698,6 @@ function displaySoloQuiz(quiz) {
     const choose = async (index) => {
         if (session.pending || session.skipped || trialQuestionSession !== session ||
             window.currentActiveQuiz !== quiz || answeredSoloQuizzes.has(quiz)) return;
-        const guideStep = window.firstAnswerGuideStep?.(auth.currentUser?.uid);
-        if (guideStep===2) { window.showToast?.('請先設定並儲存學習範圍。'); return; }
-        if (guideStep===3 && index!==0) { window.showToast?.('請選擇正確的選項！'); return; }
         if (!quiz.bankQuestionId && !quiz.soloProof) {
             window.QASoloQuestionQueue.refreshUnverified();
             if (quiz.extendedPractice) window.currentActiveQuiz = null;
@@ -4746,10 +4744,12 @@ function recordFreePracticeAnswer(correct, cultivation, receiptId) {
     session.answered++;
     if (correct) session.correct++;
     session.cultivation += Number.isFinite(cultivation) ? cultivation : 0;
+    window.advanceFirstFreePracticeGuide?.(session.uid, 'answered');
 }
 window.recordFreePracticeAnswer = recordFreePracticeAnswer;
 window.startFreeQuizFlow = () => {
     const uid = auth.currentUser?.uid;
+    if (window.beginFirstFreePracticeGuide?.(uid)) return;
     if (uid && (freePracticeSession?.uid !== uid || !document.getElementById('page-quiz')?.classList.contains('active-page'))) {
         freePracticeSession = {uid, startedAt: Date.now(), answered: 0, correct: 0, cultivation: 0, pending: 0, receipts: new Set()};
     }
@@ -4791,6 +4791,7 @@ window.leaveQuizPage = () => {
     dialog.querySelector('[data-recap-continue]').onclick = () => dialog.close();
     dialog.querySelector('[data-recap-home]').onclick = () => {
         if (freePracticeSession === session) freePracticeSession = null;
+        window.advanceFirstFreePracticeGuide?.(session.uid, 'recap-home');
         dialog.close();
         window.switchToPage('page-home');
     };
@@ -4801,6 +4802,7 @@ window.leaveQuizPage = () => {
     freePracticeRecap = dialog;
     document.body.append(dialog);
     dialog.showModal();
+    window.advanceFirstFreePracticeGuide?.(session.uid, 'recap');
 };
 window.addEventListener('xiuxian:user-data-ready', () => {
     if (freePracticeSession && freePracticeSession.uid !== auth.currentUser?.uid) {

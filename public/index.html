@@ -89,7 +89,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="styles/first-visit.css?v=20261210-guide-auto-scroll">
+    <link rel="stylesheet" href="styles/first-visit.css?v=20261218-free-practice-guide">
     <link rel="stylesheet" href="styles/title-screen.css?v=20261214-title-exit">
     <link rel="stylesheet" href="styles/social-compact.css?v=20261210-scope-share-room">
     <link rel="stylesheet" href="styles/gameplay-page.css?v=20261214-transparent-atlas">
@@ -731,7 +731,7 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
-    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-single-back">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261218-settings-nav">
     <link rel="stylesheet" href="styles/sect-lobby.css?v=20261214-ambient-motes">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261214-expedition-unified">
 </head>
@@ -748,6 +748,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div class="flex items-center gap-3">
             <span id="launch-header-title" data-launch-own-title hidden></span>
             <div id="user-info" class="glass-capsule px-3 py-1 text-xs font-bold text-cyan-300 flex items-center gap-2" data-i18n="not_logged_in">未登入</div>
+            <button id="sect-settings" type="button" class="sect-settings-control" aria-label="設定" title="設定" hidden><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
             <button id="sect-menu-open" type="button" class="sect-menu-open" aria-label="全部功能" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><span class="sect-menu-lines" aria-hidden="true"></span></button>
         </div>
     </header>
@@ -917,7 +918,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <section class="home-practice" aria-label="今日修行">
                     <h3 class="home-section-label">今日修行</h3>
         <div class="xiuxian-quick-actions" aria-label="修行快捷入口">
-<button id="btn-home-start" type="button" onclick="document.getElementById('page-home').hasAttribute('data-home-novice') ? startQuizFlow() : startFreeQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
+<button id="btn-home-start" type="button" onclick="startFreeQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
                     <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/40 transition border border-blue-500/30">
                         <i class="fa-solid fa-scroll text-blue-400 text-lg group-hover:scale-110 transition-transform"></i>
                     </div>
@@ -1707,8 +1708,8 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261215-context-assets-v2"></script>
-    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
+    <script type="module" src="main.js?v=20261218-free-practice-guide"></script>
+    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261218-settings-nav"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

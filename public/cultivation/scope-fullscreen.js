@@ -231,7 +231,7 @@ import { playerRepository } from './data/player-repository.js';
     if (!mount() || opened) return;
     const activePage = document.querySelector('.page-section.active-page')?.id;
     returnPage = options?.returnPage || activePage || 'page-settings';
-    const backLabel = ({'page-quiz':'返回問道試煉','page-social':'返回仙盟'})[returnPage] || '返回設定';
+    const backLabel = ({'page-home':'返回宗門','page-quiz':window.isTrialQuestionSessionActive?.()?'返回問道試煉':'返回自由問道','page-social':'返回仙盟'})[returnPage] || '返回設定';
     const closeButton = $('ss-close');
     closeButton?.setAttribute('aria-label', backLabel);
     if (closeButton?.querySelector('span')) closeButton.querySelector('span').textContent = backLabel;

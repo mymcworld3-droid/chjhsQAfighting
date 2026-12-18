@@ -9,7 +9,7 @@ const rich=(tag,text)=>{
  return node;
 };
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
-export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd,onPracticeAnswer,closeLabel='返回範圍'}){
+export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd,onPracticeAnswer,onPracticeQuestion,closeLabel='返回範圍'}){
  let disposed=false,busy=false,current=null,last=null,submission=null,controls=[];
  const alive=()=>!disposed&&active();
  const call=(action,extra={})=>api({action,scopeId:scope.scopeId,scopeRevision:scope.revision,...extra},URL);
@@ -20,6 +20,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  const title=el('strong','自適應練習 · 範圍 v'+scope.revision);
  const textbookWarning=el('p');textbookWarning.className='beta-textbook-warning';textbookWarning.setAttribute('role','status');textbookWarning.hidden=true;
  const next=button('領取題目',()=>void load()),submit=button('提交答案',()=>void finish('answer')),skip=button('跳題',()=>void finish('skip')),back=button(closeLabel,onClose);
+ next.dataset.freeGuideNext='';submit.dataset.freeGuideSubmit='';back.dataset.freeGuideEnd='';body.dataset.freeGuideQuestion='';
  const hint=button('提示',()=>void revealHint());
  const reportPanel=el('details'),issue=el('select'),description=el('textarea'),reportStatus=el('p'),reportRows=el('div'),exclusionPanel=el('div');
  reportPanel.append(el('summary','題目回報'));issue.setAttribute('aria-label','回報類型');description.setAttribute('aria-label','回報說明');description.maxLength=1200;description.placeholder='請具體描述問題';
@@ -82,7 +83,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  async function load(){
   if(!alive()||busy||current)return;onReceiptEnd?.(body);busy=true;sync();status.textContent='正在準備題目…';
   try{const r=await call('next');if(!alive())return;
-   if(r.status==='presented'&&r.question)show(r.question);else{const reason={'awaiting-governance':'題目已完成程式驗證，仍等待獨立治理核准。','busy-or-budget':'出題配額或並行容量暫時不足。','supply-insufficient':'目前沒有符合範圍及品質要求的題目。','candidate-rejected':'候選題未通過品質驗證，未派發。','retry-later':'題目驗證暫未完成，請稍後重試。'}[r.preparationStatus]||'符合品質要求的題目準備中或供應不足，請稍後重試。';const config={'trusted-registry-not-configured':'尚未配置獨立來源及題目核准儲存庫。','model-configuration-missing':'既有 Gemini 出題服務尚未就緒。'}[r.configurationNotice];status.textContent=[reason,config].filter(Boolean).join(' ');}
+   if(r.status==='presented'&&r.question){show(r.question);onPracticeQuestion?.();}else{const reason={'awaiting-governance':'題目已完成程式驗證，仍等待獨立治理核准。','busy-or-budget':'出題配額或並行容量暫時不足。','supply-insufficient':'目前沒有符合範圍及品質要求的題目。','candidate-rejected':'候選題未通過品質驗證，未派發。','retry-later':'題目驗證暫未完成，請稍後重試。'}[r.preparationStatus]||'符合品質要求的題目準備中或供應不足，請稍後重試。';const config={'trusted-registry-not-configured':'尚未配置獨立來源及題目核准儲存庫。','model-configuration-missing':'既有 Gemini 出題服務尚未就緒。'}[r.configurationNotice];status.textContent=[reason,config].filter(Boolean).join(' ');}
   }catch(e){if(alive())status.textContent=e.message==='beta-storage-not-configured'?'既有 D1 A 或帳號驗證服務尚未就緒。':e.message==='study-correction-pending'?'正在分批更正學習紀錄，請再次領題。':'領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
  }
  async function finish(action){

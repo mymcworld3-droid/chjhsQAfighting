@@ -71,6 +71,7 @@ async function run() {
     const freeQuiz = at('#btn-home-free-quiz');
     const toggle = at('#sect-menu-open');
     const back = at('#sect-back');
+    const settings = at('#sect-settings');
     const menu = at('#sect-menu');
     const title = frame.getByRole('dialog', { name:'青雲問道' });
     await title.getByRole('button', { name:'踏入青雲', exact:true }).click({ timeout:45000 });
@@ -97,6 +98,8 @@ async function run() {
         return hit?.height >= 43 && Math.abs(stage.width-width) <= 1 &&
           Math.abs(stage.height-height) <= 1 && stage.top+hit.bottom <= height+1;
       }, {width,height});
+      const settingsHit = await settings.boundingBox();
+      assert.ok(settingsHit?.width>=43&&settingsHit.height>=43&&settingsHit.x>=0&&settingsHit.x+settingsHit.width<=width+1,JSON.stringify({width,height,settingsHit}));
       const mainAction = await trial.boundingBox();
       assert.ok(mainAction.height >= 43 && mainAction.y >= 0 && mainAction.y + mainAction.height <= height+1,JSON.stringify({width,height,mainAction}));
       const practice = await freeQuiz.boundingBox();
@@ -310,8 +313,7 @@ async function run() {
     await capture('quests',390,844);
     await page.keyboard.press('Escape');
     await at('#quest-dialog[open]').waitFor({state:'hidden'});
-    await toggle.click();
-    await menu.getByRole('button',{name:'設定',exact:true}).click();
+    await settings.click();
     await at('#page-settings.active-page').waitFor();
     await capture('settings',390,844);
 
@@ -331,19 +333,17 @@ async function run() {
     await back.click();
     await at('#page-home.active-page').waitFor();
     await at('body').evaluate(body => body.ownerDocument.defaultView.scheduleFirstAnswerGuide('u1',true));
-    await at('#page-home[data-home-novice]').waitFor();
-    await at('#home-novice-skip').waitFor();
-    assert.equal(await at('#home-novice-more').isVisible(),false);
-    assert.equal(await entry.first().isVisible(),false);
-    assert.equal(await festival.isVisible(),false);
-    assert.equal(await freeQuiz.isVisible(),false);
-    await toggle.click();
-    await menu.getByRole('button',{name:'修煉',exact:true}).waitFor();
-    assert.equal(await menu.getByRole('button',{name:'幻化',exact:true}).count(),1);
-    assert.equal(await menu.getByRole('button',{name:'開服慶典',exact:true}).count(),1);
-    assert.equal(await menu.getByRole('button',{name:'自由問道',exact:true}).count(),1);
-    await page.keyboard.press('Escape');
-    await menu.waitFor({state:'hidden'});
+    await at('#first-answer-guide').waitFor();
+    assert.equal(await at('#page-home[data-home-novice]').count(),0);
+    assert.equal(await entry.first().isVisible(),true);
+    assert.equal(await festival.isVisible(),true);
+    assert.equal(await settings.isVisible(),true);
+    await trial.click();
+    await at('#scope-studio:not([hidden])').waitFor();
+    await at('#first-answer-guide h2').filter({hasText:'設定學習範圍'}).waitFor();
+    await at('#first-answer-guide [data-guide-skip]').click();
+    await at('#ss-close').click();
+    await at('#scope-studio').waitFor({state:'hidden'});
 
     const adminPage = await context.newPage();
     await adminPage.goto(base+'/?qa=1&testUser=u2',{waitUntil:'domcontentloaded',timeout:45000});

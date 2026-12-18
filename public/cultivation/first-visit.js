@@ -1,5 +1,5 @@
 import './first-visit-rules.js';
-import './first-answer-guide.js?v=20261210-guide-first-eleventh';
+import './first-answer-guide.js?v=20261218-free-practice-guide';
 
 // Welcome and account invitations load with the auth core, before optional modules.
 (function () {

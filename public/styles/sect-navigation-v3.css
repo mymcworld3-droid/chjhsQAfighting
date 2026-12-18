@@ -115,3 +115,14 @@ body.sect-v3-ready #quest-dialog .quest-tabs button[aria-selected="true"] {
 }
 body.sect-v3-ready #quest-dialog .quest-progress i {background:var(--sect-gold)}
 html body.xianxia-theme.sect-v3-ready #quest-dialog .quest-claim:not(:disabled) {background:var(--sect-gold)!important}
+
+/* Settings is a first-class masthead destination, beside the full menu. */
+.sect-settings-control{box-sizing:border-box;min-width:44px;min-height:44px;display:inline-grid;place-items:center;flex:none;color:var(--sect-paper);background:none;border:0;font-size:19px;pointer-events:auto;touch-action:manipulation}
+.sect-settings-control[hidden]{display:none!important}
+.sect-settings-control[aria-current="page"],.sect-settings-control:hover{color:var(--sect-gold)}
+.sect-settings-control:focus-visible{outline:2px solid #ffe7a8;outline-offset:-3px}
+.sect-settings-control:disabled{opacity:.5}
+@media(max-width:420px){
+  html body.sect-v3-ready > header.app-corner-header > div{max-width:67%;gap:2px}
+  html body.sect-v3-ready > header.app-corner-header > div > :is(#user-info,#launch-header-title){min-width:0;max-width:24vw;overflow:hidden}
+}
