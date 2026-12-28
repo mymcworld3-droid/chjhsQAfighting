@@ -91,6 +91,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="styles/first-visit.css?v=20261218-free-practice-guide">
     <link rel="stylesheet" href="styles/title-screen.css?v=20261214-title-exit">
+    <link rel="stylesheet" href="styles/project-intro.css?v=20261228-project-intro-v1">
     <link rel="stylesheet" href="styles/social-compact.css?v=20261210-scope-share-room">
     <link rel="stylesheet" href="styles/gameplay-page.css?v=20261214-transparent-atlas">
     <link id="weapon-dungeons-style" rel="stylesheet" href="styles/weapon-dungeons.css">
@@ -1393,6 +1394,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <i class="fa-solid fa-clock-rotate-left mr-2"></i> 檢視答題紀錄
             </button>
             
+            <button id="settings-project-intro-preview" type="button" class="btn-cyber-ghost w-full py-3 rounded-xl mb-4"><i class="fa-solid fa-book-open" aria-hidden="true"></i> 關於青雲問道 · 專案介紹</button>
             <button id="btn-game-issue-report" type="button" class="btn-cyber-ghost w-full py-3 rounded-xl mb-4"><i class="fa-solid fa-flag"></i> 回報問題</button>
             </div>
 
@@ -1430,6 +1432,10 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <div id="page-admin" class="page-section hidden px-4">
             <h2 class="text-xl font-bold text-red-500 mb-4 font-sci mt-4">管理後台</h2>
+
+            <section id="admin-project-intro" class="glass-panel p-4 rounded-xl mb-4" data-admin-dashboard="1">
+                <button id="admin-project-intro-preview" type="button" class="btn-cyber-ghost w-full py-3 rounded-xl"><i class="fa-solid fa-play" aria-hidden="true"></i> 觀看首次進入專案介紹</button>
+            </section>
 
             <section id="admin-launch-celebration" class="glass-panel p-4 rounded-xl mb-4" data-admin-section-title="慶典營運" data-admin-section-icon="fa-scroll" hidden></section>
 
@@ -1700,15 +1706,23 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261214-question-card">
     <link rel="stylesheet" href="/styles/quiz-page.css?v=20261214-quiet-study">
+    <script>
+      // Load the optional local introduction without changing authentication or arrival state.
+      // Both title owners wait for this same promise; an unavailable intro never blocks login.
+      window.QAProjectIntroReady = import('./cultivation/project-intro.js?v=20261228-project-intro-v1')
+        .then(intro => { intro.bindProjectIntroEntries(); return intro.playFirstProjectIntro(); })
+        .catch(error => console.warn('[Project intro]', error));
+    </script>
     <script type="module">
       import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261214-title-exit';
+      await window.QAProjectIntroReady;
       if (!document.getElementById('qy-title-screen')) {
         window.QAInitialTitle = mountUnifiedTitleScreen('20261214-title-exit');
         window.getGameEntryMusicPhase = () => 'title';
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261228-rank-only-v1"></script>
+    <script type="module" src="main.js?v=20261228-project-intro-v1"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261218-settings-nav"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
