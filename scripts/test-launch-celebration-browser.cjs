@@ -169,7 +169,9 @@ async function run(name, options = {}) {
     assert.deepEqual(initialWarm.ready.slice().sort(),overviewArt.slice(0,2).map(file=>'/assets/launch-celebration/'+file).sort());
     assert.equal(initialWarm.total,new Set([...overviewArt,...communityArt,...shopArt,'shop-landscape.webp',...trialArt]).size);
     assert.equal(await page.locator('#page-home').isVisible(),true);
-    for(const file of [...communityArt,...shopArt,...trialArt].filter(file=>!file.startsWith('/')))
+    // The home fixture intentionally displays a peer's builder title, so its image
+    // is a visible home resource rather than speculative shop prefetch.
+    for(const file of [...communityArt,...shopArt,...trialArt].filter(file=>!file.startsWith('/')&&file!=='title-builder.webp'))
       assert.ok(!warmRequests.includes(file),'unvisited activity must not preload: '+file);
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);

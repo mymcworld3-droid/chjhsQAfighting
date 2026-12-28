@@ -3,42 +3,48 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
 (async()=>{const b=await (process.env.REALM_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
 try{const page=await b.newPage();
 const css=fs.readFileSync('public/styles/quest-system.css','utf8');
-await page.setContent('<style>'+css+' body{margin:0}#page-path{height:100dvh} .path-journey{height:100%;width:100%}</style><main id="page-path"><div class="path-journey"><nav class="path-stage-rail path-realm-rail">'+Array.from({length:10},(_,i)=>'<button class="path-stage-node" aria-pressed="'+(i===5)+'"><span class="path-emblem"></span><span>境界 '+i+'</span><small>任務</small></button>').join('')+'</nav><div class="path-stage-detail"><section class="path-stage-summary"><h2>當前境界</h2><div class="path-promotion"><button data-path-promote>晉升</button></div></section><section class="path-stage-tasks">'+Array.from({length:8},(_,i)=>'<article class="path-task"><h4>任務 '+i+'</h4><button>前往</button></article>').join('')+'</section></div></div></main>');
+// Use current production markup, not a fabricated manual promotion/task panel.
+const R=require('../public/cultivation/quest-rules.js'),Gate=require('../realm-dungeon-gate.cjs');
+const user={stats:{totalScore:85,totalCorrect:10,realmDungeonGateV1:{version:2,manualPromotion:false,highestScore:80,reserve:0}}};
+const snapshot={...R.view(user),realmGate:Gate.status(user.stats)};
+await page.setContent('<style>'+css+' body{margin:0}#page-path{height:100dvh} .path-journey{height:100%;width:100%}</style><main id="page-path"></main>');
+await page.addScriptTag({content:fs.readFileSync('public/cultivation/quest-rules.js','utf8')});
+await page.addScriptTag({content:fs.readFileSync('public/cultivation/quest-path-journey.js','utf8')});
+const source=fs.readFileSync('public/cultivation/quest-system.js','utf8');
+const markup=source.slice(source.indexOf('  function pathStageRail('),source.indexOf('  function render()'));
+await page.addScriptTag({content:"let selectedStage=null,previousActiveStage=null;const esc=String;"+markup+"\nwindow.paintRealm=(s,id=null)=>{selectedStage=id;previousActiveStage=null;document.getElementById('page-path').innerHTML=pathMarkup(s);};"});
+await page.evaluate(s=>{
+ window.getRealmIconMarkup=()=>'<span aria-hidden="true">道</span>';
+ window.getCurrentUserData=()=>({stats:{totalScore:s.realmGate.earned}});
+ window.getTrainingAccessScore=()=>s.realmGate.earned;
+ window.paintRealm(s);
+},snapshot);
+assert.equal(await page.locator('.path-stage-node').count(),R.PATH_REALMS.length);
+assert.equal(await page.locator('[aria-current="step"]').getAttribute('data-path-stage'),'path-golden');
+assert.match(await page.locator('.path-promotion').innerText(),/達標自動突破元嬰/);
+assert.equal(await page.locator('[data-path-promote],.path-stage-tasks,.path-realm-claim-dot').count(),0);
 for(const [width,height] of [[320,568],[390,844],[768,1024],[667,375],[1440,900]]){
  await page.setViewportSize({width,height});
  const map=page.locator('.path-realm-rail'),n=await map.evaluate(e=>({x:e.scrollWidth-e.clientWidth,y:e.scrollHeight-e.clientHeight,ox:getComputedStyle(e).overflowX,oy:getComputedStyle(e).overflowY,dash:getComputedStyle(e.firstElementChild,'::after').borderTopStyle,verticalDash:getComputedStyle(e.firstElementChild,'::after').borderLeftStyle}));
- if(width<height){assert.ok(n.x>0&&n.ox==='auto'&&n.oy==='hidden'&&n.dash==='dashed');assert.ok(n.y<=1);}else{assert.equal(n.oy,'auto');assert.equal(n.ox,'hidden');assert.equal(n.verticalDash,'dashed');assert.ok(n.x<=1);if(height<500)assert.ok(n.y>0);}
+ if(width<height){assert.ok(n.x>0&&n.ox==='auto'&&n.oy==='hidden'&&n.dash==='dashed',JSON.stringify(n));assert.ok(n.y<=1);}else{assert.equal(n.oy,'auto');assert.equal(n.ox,'hidden');assert.equal(n.verticalDash,'dashed');assert.ok(n.x<=1);if(height<500)assert.ok(n.y>0);}
  assert.equal(await map.locator('.path-island').count(),0);
  const first=await map.locator('.path-stage-node').first().boundingBox(),second=await map.locator('.path-stage-node').nth(1).boundingBox();
  if(width<height){assert.ok(second.x>=first.x+first.width&&Math.abs(second.y-first.y)<1);}else{assert.ok(second.y>=first.y+first.height&&Math.abs(second.x-first.x)<1);}
  const target=map.locator('[aria-pressed="true"]');await target.scrollIntoViewIfNeeded();assert.ok(await target.isVisible());
  const last=map.locator('.path-stage-node').last();await last.scrollIntoViewIfNeeded();assert.ok(await last.isVisible());
  assert.ok(await last.evaluate(e=>{const a=e.getBoundingClientRect(),v=e.parentElement.getBoundingClientRect();return a.left>=v.left-1&&a.right<=v.right+1&&a.top>=v.top-1&&a.bottom<=v.bottom+1;}),'last realm fully reachable');
- await page.locator('[data-path-promote]').scrollIntoViewIfNeeded();assert.ok(await page.locator('[data-path-promote]').isVisible());
+ const summary=page.locator('.path-promotion');await summary.scrollIntoViewIfNeeded();assert.ok(await summary.isVisible());
+ const progress=summary.locator('progress');assert.equal(await progress.getAttribute('max'),'120');assert.equal(await progress.getAttribute('value'),'85');
+ assert.ok(await page.locator('.path-unlocks').isVisible());
 }
-// Exercise the real rail renderer with authoritative task snapshots and CSS.
-const source=fs.readFileSync('public/cultivation/quest-system.js','utf8');
-const railSource=source.slice(source.indexOf('  function pathStageRail('),source.indexOf('  function pathMarkup('));
-await page.addScriptTag({content:fs.readFileSync('public/cultivation/quest-path-journey.js','utf8')});
-await page.addScriptTag({content:railSource+'\nwindow.renderRail=pathStageRail;'});
-await page.evaluate(()=>{
- window.esc=s=>String(s);const row=(id,stage,extra={})=>({id,realmStage:stage,realmScore:0,complete:true,claimable:true,claimed:false,locked:false,realmLocked:false,...extra});
- window.dotRows=[row('a','path-qi-five'),row('b','path-qi-five'),row('c','path-foundation'),row('d','path-golden',{realmLocked:true}),row('e','path-nascent',{claimable:false})];
- window.paintRail=()=>{const {groups,activeId}=QAPathJourney.journey({pathRows:dotRows,realmGate:{currentId:'path-foundation'}});document.querySelector('.path-realm-rail').innerHTML=renderRail(groups,activeId,activeId,()=>'<span class="path-emblem"></span>',g=>g.locked?'future':'current');};paintRail();
-});
-const dots=()=>page.locator('.path-realm-claim-dot').count();
-assert.equal(await dots(),2);
-for(const [width,height] of [[320,568],[390,844],[667,375],[1440,900]]){
- await page.setViewportSize({width,height});
- const node=page.locator('[data-path-stage="path-qi-five"]');await node.scrollIntoViewIfNeeded();
- const fit=await node.evaluate(e=>{const dot=e.querySelector('.path-realm-claim-dot').getBoundingClientRect(),icon=e.querySelector('.path-emblem').getBoundingClientRect(),rail=e.parentElement.getBoundingClientRect();return {width:dot.width,dx:Math.abs(dot.right-icon.right),dy:Math.abs(dot.top-icon.top),inside:dot.left>=rail.left&&dot.right<=rail.right&&dot.top>=rail.top&&dot.bottom<=rail.bottom};});
- assert.ok(fit.width>=10&&fit.dx<=1&&fit.dy<=1&&fit.inside,JSON.stringify(fit));
- assert.match(await node.getAttribute('aria-label'),/2 項待領獎/);
-}
-await page.evaluate(()=>{dotRows[0].claimed=true;paintRail();});assert.equal(await dots(),2);
-await page.evaluate(()=>{dotRows[1].claimed=true;paintRail();});assert.equal(await dots(),1);
-assert.equal(await page.locator('[data-path-stage="path-qi-five"] .path-realm-claim-dot').count(),0);
-await page.evaluate(()=>{dotRows[1].claimed=false;paintRail();});assert.equal(await dots(),2);
+// Selecting future realms displays the threshold and a return affordance;
+// optional task receipts never appear as compulsory promotion requirements.
+await page.evaluate(s=>paintRealm(s,'path-spirit'),snapshot);
+assert.match(await page.locator('.path-promotion').innerText(),/240/);
+assert.equal(await page.locator('[data-path-current]').count(),1);
+assert.equal(await page.locator('[data-path-promote],.path-realm-claim-dot').count(),0);
+await page.evaluate(s=>paintRealm(s),snapshot);
+assert.equal(await page.locator('[data-path-current]').count(),0);
 const f=fs.readFileSync('public/cultivation/realm-breakthrough-feedback.js','utf8');
 await page.setContent('<main id="page-path" class="active-page"></main>');
 await page.evaluate(()=>{window.getRealmUserUid=()=>window.owner;window.owner='a';window.score=79;window.getCurrentUserData=()=>({stats:{totalScore:window.score,realmDungeonGateV1:{manualPromotion:true}}});window.limitImmortalRank=i=>i;});

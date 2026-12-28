@@ -12,6 +12,14 @@ on:
       - 'public/module-versions.json'
       - 'scripts/test-tactical-browser.cjs'
       - '.github/workflows/moyuan-native-browser.yml'
+  pull_request:
+    branches: [Online]
+    paths:
+      - 'tests/moyuan-production-trigger.test.cjs'
+      - 'tests/tactical-stage5-near-death.test.cjs'
+      - 'scripts/test-tactical-browser.cjs'
+      - 'public/cultivation/tactical-combat.js'
+      - '.github/workflows/moyuan-native-browser.yml'
   workflow_dispatch:
 permissions:
   contents: read

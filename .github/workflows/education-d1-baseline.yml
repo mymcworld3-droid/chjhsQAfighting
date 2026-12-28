@@ -39,6 +39,14 @@ on:
       - 'tests/d1-feature-usage.test.cjs'
       - 'docs/education-research-development.md'
       - '.github/workflows/education-d1-baseline.yml'
+  pull_request:
+    branches: [Online]
+    paths:
+      - 'tests/adaptive-learning-engine-beta-reference-patterns.test.cjs'
+      - 'tests/launch-celebration.test.cjs'
+      - 'adaptive-learning-engine-beta-*.cjs'
+      - 'd1-*.cjs'
+      - '.github/workflows/education-d1-baseline.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -24,6 +24,15 @@ on:
       - 'tests/admin-analytics-release.test.cjs'
       - 'scripts/test-admin-analytics-browser.cjs'
       - '.github/workflows/admin-analytics-browser.yml'
+  pull_request:
+    branches: [Online]
+    paths:
+      - 'tests/realm-release.test.cjs'
+      - 'tests/admin-analytics-release.test.cjs'
+      - 'scripts/test-admin-analytics-browser.cjs'
+      - 'scripts/test-launch-celebration-browser.cjs'
+      - 'public/cultivation/admin-player-analytics.js'
+      - '.github/workflows/admin-analytics-browser.yml'
   workflow_dispatch:
 jobs:
   browser:
