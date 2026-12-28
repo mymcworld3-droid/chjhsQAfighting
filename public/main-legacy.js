@@ -202,9 +202,11 @@ function syncSoloQuestionCache() {
 
 
 window.addEventListener('qa:scope-exclusions-updated', event => {
-    const {state,quiz,changed} = event.detail || {};
-    if (!changed || !state || !currentUserData || !auth.currentUser?.uid) return;
+    const {state,quiz,changed,uid} = event.detail || {};
+    const account = auth.currentUser?.uid;
+    if (!changed || !state || !currentUserData || !account || uid !== account) return;
     const active = quiz === window.currentActiveQuiz;
+    const visible = document.getElementById('page-quiz')?.classList.contains('active-page');
     const alreadyAnswered = active && answeredSoloQuizzes.has(quiz);
     if (alreadyAnswered || trialQuestionSession) {
         // Keep the result and explanation readable until the player presses 下一題.
@@ -212,12 +214,12 @@ window.addEventListener('qa:scope-exclusions-updated', event => {
         return;
     }
     currentUserData.questionScopeExclusions = state;
-    if (!active) { syncSoloQuestionCache(); return; }
-    // The current unanswered question is neutral: no incorrect count or loss.
     // Refresh both the in-memory pool and persisted prefetch cache.
-    if (!trialQuestionSession) {
-        syncSoloQuestionCache();
-        void window.startQuizFlow();
+    syncSoloQuestionCache();
+    // Only the visible source question may request navigation. The public
+    // startQuizFlow name belongs to the tactical tower after feature startup.
+    if (active && visible && quiz?.mode !== 'trial-tower') {
+        void openSoloQuestionPage();
         window.showToast?.('已排除此類考法，本題不計錯，正在換題。');
     }
 });
@@ -1719,6 +1721,7 @@ onAuthStateChanged(auth, async (user) => {
         checkAdminRole(false);
         window.QAAdaptiveGameMode?.close();
         currentUserData = null;
+        pendingQuizScopeExclusions = null;
         window.resetPersonalProfileAutosave?.();
         window.QAFriendRequests?.reset();
         soloCacheIdentity = '';
@@ -2217,6 +2220,8 @@ window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
     if (pageId !== 'page-quiz') window.QAAdaptiveGameMode?.close();
     if (pageId !== 'page-quiz' && trialQuestionSession) trialQuestionSession.leave();
     const previousPage = document.querySelector('.page-section.active-page');
+    // Invalidate pending study loads when leaving the question route.
+    if (previousPage?.id === 'page-quiz' && pageId !== 'page-quiz') soloQuizOpenSerial += 1;
     const previousScroll = document.querySelector('body > main')?.scrollTop || 0;
     const finishTransition = beginSceneTransition(previousPage, nextPage, sceneTheme(pageId));
 
@@ -3045,7 +3050,7 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
     }
 
     switchToPage('page-quiz');
-    if (trialQuestionSession) document.getElementById('trial-question-status')?.remove();
+    document.getElementById('trial-question-status')?.remove?.();
     
     document.getElementById('quiz-container').classList.add('hidden');
     document.getElementById('feedback-section').classList.add('hidden');
@@ -3092,6 +3097,7 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
             displaySoloQuiz(q);
             return;
         } catch (error) {
+            if (opening !== soloQuizOpenSerial || auth.currentUser?.uid !== uid) return;
             console.error('[Extended Practice]', error);
             void window.trackPlayerAnalytics?.('question_load_failed', { mode: 'solo' });
             extendedPracticeState.active = false;
@@ -3122,12 +3128,9 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
         if (opening !== soloQuizOpenSerial || auth.currentUser?.uid !== uid) return;
         console.error(error);
         void window.trackPlayerAnalytics?.('question_load_failed', { mode: 'solo' });
-        if (trialQuestionSession) {
-            showTrialQuestionStatus(error.message, () => startSoloQuizFlow());
-            return;
-        }
-        alert(error?.message || '無法開始，請稍後再試');
-        switchToPage('page-home');
+        // Retrying a replacement must never leave the study page.
+        document.getElementById('quiz-loading')?.classList.add('hidden');
+        showTrialQuestionStatus(error.message, () => startSoloQuizFlow(), !!trialQuestionSession);
     }
 
 };
@@ -4669,8 +4672,8 @@ window.toggleQuizWhiteboard = (forceOpen) => {
     }
 };
 
-function showTrialQuestionStatus(message, retry) {
-    document.getElementById('trial-question-status')?.remove();
+function showTrialQuestionStatus(message, retry, inBattle = true) {
+    document.getElementById('trial-question-status')?.remove?.();
     const status = document.createElement('div');
     status.id = 'trial-question-status';
     status.className = 'glass-panel p-4 mb-4';
@@ -4678,7 +4681,7 @@ function showTrialQuestionStatus(message, retry) {
     const text = document.createElement('p');
     text.textContent = message || '暫時無法完成，請稍後再試。';
     status.append(text);
-    for (const [label, action] of [['重試', retry], ['返回戰場', () => trialQuestionSession?.back()]]) {
+    for (const [label, action] of [['重試', retry], inBattle ? ['返回戰場', () => trialQuestionSession?.back()] : ['結束修行', () => window.leaveQuizPage?.()]]) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn-cyber-primary mt-3 mr-2 px-4 py-2 rounded-lg text-xs';
@@ -4718,7 +4721,7 @@ function displaySoloQuiz(quiz) {
             return;
         }
         const options = document.getElementById('options-container');
-        document.getElementById('trial-question-status')?.remove();
+        document.getElementById('trial-question-status')?.remove?.();
         session.pending = true;
         for (const button of options.children) button.disabled = true;
         try {
@@ -4741,6 +4744,7 @@ function displaySoloQuiz(quiz) {
     renderQuiz(quiz.data, quiz.rank, quiz.badge, { onAnswer: choose });
 }
 
+// Stable local study owner; never call the public tower entry for question replacement.
 const openSoloQuestionPage = window.startQuizFlow;
 // Keep direct, unstructured question practice available alongside tactical trials.
 function recordFreePracticeAnswer(correct, cultivation, receiptId) {
@@ -4845,7 +4849,7 @@ window.QATrialQuestion = Object.freeze({
         updateQuizBackLabel();
         soloQuizOpenSerial += 1;
         if (window.currentActiveQuiz === question && answeredSoloQuizzes.has(question)) window.currentActiveQuiz = null;
-        document.getElementById('trial-question-status')?.remove();
+        document.getElementById('trial-question-status')?.remove?.();
         if (question && reportQuizSnapshot === question) {
             reportQuizSnapshot = null;
             document.getElementById('report-modal')?.classList.add('hidden', 'opacity-0');
@@ -5277,8 +5281,9 @@ window.submitReport = async ({ helperReason = '' } = {}) => {
         const skipVerifiedQuestion = () => {
             closeReportModal();
             // A late review must not skip the player's newer question.
-            if (window.currentActiveQuiz !== quiz) return;
-            if(trial){void trial.skip();return;}
+            if (window.currentActiveQuiz !== quiz || auth.currentUser?.uid !== user.uid ||
+                !document.getElementById('page-quiz')?.classList.contains('active-page')) return;
+            if(trial){if(trialQuestionSession===trial)void trial.skip();return;}
             if(quiz.mode==='trial-tower'){void quiz.onVerifiedSkip?.();return;}
             syncSoloQuestionCache();
             if (soloQuestionCache.getActive()?.data?.q === quiz.data?.q) {
@@ -5288,7 +5293,14 @@ window.submitReport = async ({ helperReason = '' } = {}) => {
             }
             window.currentActiveQuiz = null;
             void fillBuffer();
-            setTimeout(() => startQuizFlow(), 300);
+            // The report fade must not invoke the tower entry or reopen a page
+            // the player has left during that delay.
+            const opening = ++soloQuizOpenSerial;
+            setTimeout(() => {
+                if (opening === soloQuizOpenSerial && auth.currentUser?.uid === user.uid &&
+                    !window.currentActiveQuiz && document.getElementById('page-quiz')?.classList.contains('active-page'))
+                    void openSoloQuestionPage();
+            }, 300);
         };
         const retryReport = () => {
             // Keep the entered reason so a transient server failure is retryable.
