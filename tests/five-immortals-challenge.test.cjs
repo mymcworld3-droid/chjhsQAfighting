@@ -61,3 +61,55 @@ test('five-immortal challenges use separate cohort seat documents',()=>{
   assert.match(source,/fs\.where\('cohort', '==', cohort\)/);
   assert.match(source,/WRONG_COHORT/);
 });
+
+test('rank page contains only the standard ranking UI; challenge is opened separately in gameplay', () => {
+  const html = readFileSync(join(__dirname, '../public/index.html'), 'utf8');
+  const rank = html.slice(html.indexOf('id="page-rank"'), html.indexOf('id="page-settings"'));
+  const gameplay = html.slice(html.indexOf('id="page-gameplay"'), html.indexOf('id="page-training"'));
+  assert.match(rank, /id="leaderboard-body"/);
+  assert.match(rank, /id="leaderboard-refresh"/);
+  assert.doesNotMatch(rank, /五大仙|五仙問鼎|five-immortals/);
+  assert.match(gameplay, /id="gameplay-five-immortals-entry"/);
+  assert.doesNotMatch(source, /getElementById\('page-rank'\)/);
+});
+
+test('opening the ranking page does not mount or load the Five Immortals challenge; gameplay entry loads it on demand', async () => {
+  const vm = require('node:vm');
+  const els = new Map(), events = new Map(), entryEvents = new Map();
+  let gameplayHidden = true, inserted = 0, queries = 0;
+  const entry = { addEventListener: (name, fn) => entryEvents.set(name, fn), setAttribute: (name, value) => { entry[name] = value; } };
+  const entries = { after(box) {
+    inserted++;
+    els.set(box.id, box);
+    for (const id of ['five-immortal-list','five-immortal-lock']) {
+      els.set(id, {innerHTML:'', textContent:'', querySelectorAll:()=>[], querySelector:()=>null});
+    }
+  } };
+  els.set('gameplay-five-immortals-entry', entry);
+  els.set('page-gameplay',{classList:{contains:()=>gameplayHidden},querySelector:selector=>selector==='.gameplay-entries'?entries:null});
+  // A rank DOM mutation would be a regression: the challenge may not use it.
+  els.set('page-rank',{querySelector(){throw Error('must not mount in ranking');}});
+  const document = {readyState:'complete', getElementById:id=>els.get(id)||null,
+    createElement:()=>({hidden:false,querySelector:()=>null}),head:{appendChild(el){els.set(el.id,el);}}};
+  const window = {getCurrentUserData:()=>({stats:{totalScore:1500},profile:{educationLevel:'國中一年級'}}),
+    getLeaderboardEducationGroup:()=> 'junior', addEventListener:(name,fn)=>events.set(name,fn)};
+  const auth = {currentUser:{uid:'me'}};
+  const fs = {getFirestore:()=>({}), collection:()=>({}), where:()=>({}), query:()=>({}),
+    getDocs:async()=>{queries++;return {forEach(){}};}};
+  const testImport=async url=>url.includes('firebase-app')?{getApp:()=>({})}:url.includes('firebase-auth')?{getAuth:()=>auth}:fs;
+  vm.runInNewContext(source.replace(/^import .*;$/gm,'').replaceAll('import(', 'testImport('),
+    {window,document,testImport,console,resolvePlayerAvatar:()=>'',playerRepository:{}});
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  for(const event of ['xiuxian:user-data-ready','xiuxian:stats-updated','xiuxian:quest-progress-updated','focus','xiuxian:page-switched'])events.get(event)?.();
+  await tick();assert.equal(inserted,0);assert.equal(queries,0,'ranking never reads the challenge board');
+  gameplayHidden=false;
+  entryEvents.get('click')();await tick();
+  assert.equal(inserted,1);assert.equal(queries,1);
+  assert.equal(els.get('five-immortals').hidden,false);assert.equal(entry['aria-expanded'],'true');
+  assert.match(els.get('five-immortal-list').innerHTML,/儒仙/);
+  entryEvents.get('click')();assert.equal(els.get('five-immortals').hidden,true);
+  gameplayHidden=true;events.get('focus')();events.get('xiuxian:page-switched')();await tick();
+  assert.equal(queries,1);
+  gameplayHidden=false;entryEvents.get('click')();await tick();
+  assert.equal(inserted,1,'reopening uses the same section');assert.equal(queries,2);
+});
