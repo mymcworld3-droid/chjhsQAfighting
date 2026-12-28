@@ -831,6 +831,11 @@ function setGameEntryMusicPhase(entry, phase) {
 }
 
 function ensureWelcomeTitleScreen() {
+    // The index title can finish mounting after the optional introduction.
+    if (!welcomeTitleScreen && window.QAInitialTitle) {
+        welcomeTitleScreen = window.QAInitialTitle;
+        delete window.QAInitialTitle;
+    }
     if (!welcomeTitleScreen) welcomeTitleScreen = mountUnifiedTitleScreen(GAME_TITLE_VERSION);
     window.QAGameAudio?.setMusicPhase?.('title');
     return welcomeTitleScreen;
@@ -1522,8 +1527,12 @@ window.addEventListener('xiuxian:quest-progress-updated', () => {
 window.addEventListener('xiuxian:immortals-updated', () => {
     if (currentUserData) updateUIStats();
 });
-ensureWelcomeTitleScreen();
+// Defer the real title animation until the optional project introduction dismisses.
+void Promise.resolve(window.QAProjectIntroReady).then(ensureWelcomeTitleScreen);
 onAuthStateChanged(auth, async (user) => {
+    await window.QAProjectIntroReady;
+    // Firebase may emit a different account while the introduction is visible.
+    if ((auth.currentUser?.uid ?? null) !== (user?.uid ?? null)) return;
     if (window.QA_SPARRING_PUBLIC_ENABLED === true) window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));
     firstLoginUid = '';
     immortalBoardUnsub?.();
