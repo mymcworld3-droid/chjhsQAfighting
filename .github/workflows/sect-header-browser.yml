@@ -1,0 +1,37 @@
+name: Sect header browser acceptance
+on:
+  pull_request:
+    branches: [Online, main]
+    paths:
+      - 'public/index.html'
+      - 'public/styles/sect-navigation-v3.css'
+      - 'public/styles/learning-page.css'
+      - 'public/cultivation/sect-navigation-v3.js'
+      - 'scripts/test-sect-header-browser.cjs'
+      - '.github/workflows/sect-header-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-sect-header-browser.cjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sect-header-${{ matrix.engine }}
+          path: artifacts/sect-header
+          if-no-files-found: warn
