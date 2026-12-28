@@ -340,8 +340,11 @@ async function run(name, options = {}) {
       const probe=document.createElement('span');probe.style.backgroundColor=expected;document.body.append(probe);
       const same=getComputedStyle(el).backgroundColor===getComputedStyle(probe).backgroundColor;probe.remove();return same;
     }),true);
-    assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),1);
+    // The current wardrobe has one route-level back button; the old
+    // shop shortcut has been removed to keep the page focused on cosmetics.
+    assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),0);
     assert.equal(await profile.getByRole('button',{name:'返回宗門'}).count(),1);
+    assert.equal(await profile.locator('[data-sect-back-source=route]').count(),1);
     assert.equal(await profile.locator('.launch-wardrobe-group').count(),4);
     assert.equal(await profile.locator('.launch-wardrobe-group:visible').count(),1);
     assert.equal(await profile.locator('[data-wardrobe-group=avatar]').isVisible(),true);
