@@ -24,9 +24,14 @@ test('bright accent layer is loaded statically after dark theme/preload styles',
 });
 
 test('global theme is brighter without becoming a light theme', () => {
-  assert.match(css, /--xq-paper:#fff5df/);
-  assert.match(css, /--xq-muted:#c4b79e/);
-  assert.match(css, /body\.xianxia-theme\{[\s\S]*background:#12100c!important/);
+  const format=read('public/styles/content-format.css');
+  const theme=read('public/xianxia.css');
+  assert.match(format,/--qy-ink: #14241e/);
+  assert.match(format,/--qy-paper: #f1e7d0/);
+  assert.match(format,/--qy-muted: #b8c6b5/);
+  assert.match(theme,/--xq-paper: var\(--qy-paper\)/);
+  assert.match(theme,/background: var\(--qy-ink\) !important/);
+  assert.doesNotMatch(css,/--xq-(?:paper|muted|ink)\s*:/);
   assert.match(css, /\.glass-panel\{[\s\S]*rgba\(48,41,29,.95\)/);
   assert.match(css, /body\.xianxia-theme main\{/);
 });

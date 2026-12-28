@@ -1,18 +1,21 @@
 /* Shared content roles. These rules change formatting, never scene geometry,
    state colors, navigation visibility, or the sizes of battlefield artwork. */
 :root {
-  /* U12: warm-black canvas, dark-brown cards and muted gold, matching the
-     preferred original palette. State and rarity colors stay local. */
-  --qy-ink: #17140f;
-  --qy-surface: #242018;
-  --qy-inset: #1b1812;
-  --qy-jade: #d9b66d;
-  --qy-gold: #c7a35e;
-  --qy-paper: #eee4d0;
-  --qy-muted: #bcae94;
-  --qy-line: rgba(210,185,137,.18);
-  --qy-accent-line: rgba(217,182,109,.55);
-  --qy-glass: rgba(32,28,21,.96);
+  /* U12: ink-green canvas, jade surfaces and restrained antique gold.
+     State and rarity colors stay local. */
+  --qy-ink: #14241e;
+  --qy-surface: #20332a;
+  --qy-inset: #192820;
+  --qy-jade: #a5cbb3;
+  --qy-gold: #d2b374;
+  --qy-paper: #f1e7d0;
+  --qy-muted: #b8c6b5;
+  --qy-line: rgba(210,179,116,.18);
+  --qy-accent-line: rgba(165,203,179,.55);
+  --qy-glass: rgba(32,51,42,.96);
+  --qy-gold-bright: #dfbd79;
+  --qy-scene-shade-start: rgba(20,36,30,.94);
+  --qy-scene-shade-end: rgba(25,40,32,.91);
   --qy-space-1: 4px;
   --qy-space-2: 8px;
   --qy-space-3: 12px;
@@ -30,7 +33,7 @@
   --qy-title-item: 16px;
   --qy-text: 14px;
   --qy-small: 12px;
-  --qy-meta: 11px;
+  --qy-meta: var(--qy-small);
   --qy-question: clamp(17px,1.6vw,23px);
   --qy-option: clamp(15px,1.3vw,18px);
   --qy-reading-line: 1.8;

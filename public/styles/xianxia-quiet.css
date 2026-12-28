@@ -1,4 +1,4 @@
-/* 青雲問道 · 墨金
+/* 青雲問道 · 墨綠古金
    Keep the existing content grids, spacing, scrolling and hit areas; the dock
    below fills the navigation safe area without a gap at the canvas edge.
    Scene art, item silhouettes, rarity, combat feedback and notification dots
@@ -9,18 +9,6 @@ body.xianxia-theme {
   --ui-control-radius: var(--qy-radius-control);
   --ui-card-radius: var(--qy-radius-card);
   --ui-panel-radius: var(--qy-radius-panel);
-  --xq-ink: var(--qy-ink);
-  --xq-surface: var(--qy-surface);
-  --xq-paper: var(--qy-paper);
-  --xq-muted: var(--qy-muted);
-  --xq-gold: var(--qy-gold);
-  --xq-jade: var(--qy-jade);
-  --xq-line: var(--qy-line);
-  --glass-bg: var(--qy-glass);
-  --glass-border: var(--qy-line);
-  --xq-bright-gold: #dfbd79;
-  --xq-bright-jade: var(--qy-jade);
-  --xq-bright-ivory: var(--qy-paper);
   --quiet-surface: var(--qy-surface);
   --quiet-inset: var(--qy-inset);
   --quiet-line: var(--qy-line);
@@ -31,7 +19,7 @@ body.xianxia-theme {
 
 /* One distant landscape; remove the additional colored spotlights on pages. */
 body.xianxia-theme::before {
-  background: linear-gradient(115deg,rgba(20,17,12,.88),rgba(27,23,17,.8)),
+  background: linear-gradient(115deg,var(--qy-scene-shade-start),var(--qy-scene-shade-end)),
     var(--xq-scene-art) center / cover !important;
   filter: saturate(.55) brightness(.8) !important;
 }

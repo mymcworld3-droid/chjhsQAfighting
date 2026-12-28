@@ -2,26 +2,6 @@
    保留黑金修仙基調，利用暖金、玉青、紙白與環境光增加層次。
    此檔應載於所有主題與預載樣式之後，避免 JS 載入後才跳色。 */
 
-:root{
-  --xq-ink:#12100c;
-  --xq-surface:#2a251b;
-  --xq-jade:#9fd8c4;
-  --xq-gold:#e6bd63;
-  --xq-paper:#fff5df;
-  --xq-muted:#c4b79e;
-  --xq-line:rgba(235,198,112,.36);
-  --glass-bg:rgba(31,27,20,.93);
-  --glass-border:rgba(235,198,112,.32);
-  --xq-bright-gold:#f1ca72;
-  --xq-bright-jade:#91d9bf;
-  --xq-bright-ivory:#fff3d8;
-}
-
-body.xianxia-theme{
-  background:#12100c!important;
-  color:var(--xq-paper);
-}
-
 body.xianxia-theme::before{
   background:
     linear-gradient(115deg,rgba(9,8,6,.78),rgba(24,20,13,.67)),
