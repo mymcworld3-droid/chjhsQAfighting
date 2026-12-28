@@ -149,21 +149,28 @@ async function run(name, options = {}) {
       const paint=await layer.evaluate(el=>{const css=getComputedStyle(el),rect=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();return {visible:css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>0,position:css.position,width:rect.width,height:rect.height,parentWidth:parent.width,parentHeight:parent.height,mask:css.maskImage||css.webkitMaskImage};});
       assert.ok(paint.visible&&paint.position==='absolute'&&paint.width>0&&paint.height>0&&Math.abs(paint.width-paint.parentWidth)<=4&&Math.abs(paint.height-paint.parentHeight)<=4&&paint.mask.includes('gradient'),JSON.stringify(paint));
     }
-    // All real event assets must be requested and decoded before entering.
-    await page.waitForFunction(()=>window.__launchWarmup?.total>0 &&
-      window.__launchWarmup.ready.length===window.__launchWarmup.total &&
-      window.__launchWarmup.active===0,{},{timeout:45000});
-    const warmed=await page.evaluate(()=>window.__launchWarmup);
-    assert.equal(warmed.failed.length,0);
-    const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
-      .filter(file=>/\.(webp|png)$/i.test(file)&&file!=='founder-sword-icon.webp')
-      .map(file=>'/assets/launch-celebration/'+file);
-    expectedArt.push('/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp');
-    assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
+    // Startup intentionally loads only the visible celebration tile. Verify
+    // the group's actual decoded assets after each user-intent navigation.
+    const overviewArt=['hero-landscape.webp','seal-mark.webp',...['login','daily','starter','realm','community','trial'].map(x=>'activity-'+x+'.webp'),'promo-seals.webp'];
+    const communityArt=Array.from({length:5},(_,i)=>'community-stage-'+(i+1)+'.webp');
+    const shopArt=['shop-portrait.webp','promo-collection.webp','founder-sword.webp','skin-liuguang.webp','skin-zhenyue.webp','skin-zhuxing.webp','frame-first-light.png','title-first-disciple.webp','title-path-begins.webp','title-builder.webp','title-pioneer.webp','founder-token.webp','/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'];
+    const trialArt=['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp','guardian-idle.webp','guardian-windup.webp','guardian-attack.webp','qingyun-cut-cloud.webp','qingyun-return-wind.webp','qingyun-open-sky.webp'];
+    const waitDecodedGroup=async files=>{
+      const expected=files.map(file=>file.startsWith('/')?file:'/assets/launch-celebration/'+file);
+      await page.waitForFunction(expected=>{
+        const warm=window.__launchWarmup;
+        return !!warm&&expected.every(url=>warm.ready.includes(url))&&warm.active===0&&warm.pending===0;
+      },expected,{timeout:45000});
+      const warmed=await page.evaluate(()=>window.__launchWarmup);
+      assert.deepEqual(warmed.failed,[]);
+      return warmed;
+    };
+    const initialWarm=await waitDecodedGroup(overviewArt.slice(0,2));
+    assert.deepEqual(initialWarm.ready.slice().sort(),overviewArt.slice(0,2).map(file=>'/assets/launch-celebration/'+file).sort());
+    assert.equal(initialWarm.total,new Set([...overviewArt,...communityArt,...shopArt,'shop-landscape.webp',...trialArt]).size);
     assert.equal(await page.locator('#page-home').isVisible(),true);
-    for(const file of ['hero-landscape.webp','activity-login.webp','promo-seals.webp','shop-portrait.webp','shop-landscape.webp','skin-liuguang.webp','frame-first-light.png','community-stage-5.webp','ancestral-hall-board.webp','guardian-attack.webp','qingyun-open-sky.webp']){
-      assert.ok(warmRequests.includes(file),'not preloaded: '+file);
-    }
+    for(const file of [...communityArt,...shopArt,...trialArt].filter(file=>!file.startsWith('/')))
+      assert.ok(!warmRequests.includes(file),'unvisited activity must not preload: '+file);
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(()=>{
@@ -185,6 +192,7 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry]').click();
     const center=page.locator('#page-launch-celebration');
     await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    await waitDecodedGroup(overviewArt);
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     assert.equal(await page.locator('.app-corner-header').isHidden(),true);
     const full=await page.locator('main').boundingBox();
@@ -238,6 +246,7 @@ async function run(name, options = {}) {
     }
     await page.setViewportSize({width:390,height:844});
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
+    await waitDecodedGroup(communityArt);
     assert.deepEqual(await decodedFiles(center.locator('.launch-stage-thumb')),
       [1,2,3,4,5].map(stage=>`community-stage-${stage}.webp`));
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-1.webp']);
@@ -266,6 +275,7 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     const shop=page.locator('#page-launch-shop');
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-portrait.webp');
+    await waitDecodedGroup(shopArt);
     assert.equal(await shop.locator('.launch-vault-group').count(),4);
     assert.equal(await shop.locator('.launch-treasure-feature').count(),1);
     assert.equal(await shop.locator('.launch-vault-slot').count(),10);
@@ -440,6 +450,9 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
     const trial=page.locator('#page-launch-trial');
     await checkBackground(trial.locator('.launch-trial-poster'),'ancestral-hall-entry.webp');
+    await waitDecodedGroup(trialArt);
+    for(const file of [...overviewArt,...communityArt,...shopArt,...trialArt,'shop-landscape.webp'].filter(file=>!file.startsWith('/')))
+      assert.ok(warmRequests.includes(file),'unrequested after visiting activity: '+file);
     assert.deepEqual(await decodedFiles(trial.locator('.launch-guardian-poster img')),['guardian-portrait.webp']);
     assert.equal(await trial.locator('[data-launch=start]').count(),1);
     assert.deepEqual(await trial.locator('.launch-trial-node strong').allTextContents(),['築基','金丹','化神']);
