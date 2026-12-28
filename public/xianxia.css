@@ -1,17 +1,20 @@
 /* 青雲問道 · 水墨、青玉與古金。保留既有功能 class，集中管理視覺。 */
 :root {
-  --xq-ink: #0d211f;
-  --xq-surface: #142d29;
-  --xq-jade: #9dc6ac;
-  --xq-gold: #d4b879;
-  --xq-paper: #f1e9d5;
-  --xq-muted: #aab7a6;
-  --xq-line: rgba(199, 181, 133, .25);
+  --xq-ink: var(--qy-ink);
+  --xq-surface: var(--qy-surface);
+  --xq-jade: var(--qy-jade);
+  --xq-gold: var(--qy-gold);
+  --xq-paper: var(--qy-paper);
+  --xq-muted: var(--qy-muted);
+  --xq-line: var(--qy-line);
   --xq-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
   /* Shared plates also appear in stylesheets under styles/. */
   --xq-scene-art: url('/assets/scenes/mountains-landscape-ai.webp');
   --xq-loading-art: url('/assets/scenes/loading-landscape-ai.webp');
-  --glass-bg: rgba(19, 42, 37, .94);
+  --glass-bg: var(--qy-glass);
+  --xq-bright-gold: var(--qy-gold-bright);
+  --xq-bright-jade: var(--qy-jade);
+  --xq-bright-ivory: var(--qy-paper);
   --glass-border: var(--xq-line);
   --neon-cyan: #a9c6af;
   --neon-blue: #659580;
@@ -25,7 +28,7 @@
 }
 body.xianxia-theme {
   color: var(--xq-paper);
-  background: #0d211f !important;
+  background: var(--qy-ink) !important;
   font-family: var(--xq-serif);
 }
 body.xianxia-theme::before {

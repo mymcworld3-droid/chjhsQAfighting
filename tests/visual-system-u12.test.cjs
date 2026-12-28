@@ -2,12 +2,16 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..','public',p),'utf8');
+const legacy=read('xianxia.css'),gold=read('xianxia-gold.css'),bright=read('xianxia-bright-accents.css');
 const format=read('styles/content-format.css'),quiet=read('styles/xianxia-quiet.css'),review=read('styles/interface-cleanup-pages.css'),header=read('styles/interface-cleanup.css'),index=read('index.html');
 test('U12 central palette and aliases distinguish jade from gold',()=>{
   const palette=Object.fromEntries([...format.matchAll(/(--qy-[\w-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
   for(const key of ['ink','surface','inset','jade','gold','paper','muted','line','space-1','space-2','space-3','space-4','space-5','font-body','font-title','font-number','font-code','question','option','reading-line'])assert.ok(palette['--qy-'+key],key);
-  assert.notEqual(palette['--qy-jade'],palette['--qy-gold']);
-  for(const key of ['ink','surface','jade','gold','paper','muted','line'])assert.match(quiet,new RegExp('--xq-'+key+':\\s*var\\(--qy-'+key+'\\)'));
+  assert.deepEqual(Object.fromEntries(['ink','surface','inset','jade','gold','paper','muted'].map(key=>[key,palette['--qy-'+key]])),{ink:'#14241e',surface:'#20332a',inset:'#192820',jade:'#a5cbb3',gold:'#d2b374',paper:'#f1e7d0',muted:'#b8c6b5'});
+  assert.equal(palette['--qy-small'],'12px');
+  assert.equal(palette['--qy-meta'],'var(--qy-small)');
+  for(const key of ['ink','surface','jade','gold','paper','muted','line'])assert.match(legacy,new RegExp('--xq-'+key+':\\s*var\\(--qy-'+key+'\\)'));
+  for(const css of [gold,bright,quiet])assert.doesNotMatch(css,/--xq-(?:ink|surface|jade|gold|paper|muted|line|bright-gold|bright-jade|bright-ivory)\s*:/);
   for(const key of ['surface','inset','gold','paper','muted','line'])assert.match(review,new RegExp('--review-'+key+':\\s*var\\(--qy-'+key+'\\)'));
   assert.match(header,/--ui-panel-radius:var\(--qy-radius-panel\)/);
 });

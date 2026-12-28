@@ -16,7 +16,7 @@ const artifactAdmin = read('public/cultivation/admin-artifact-manager.js');
 const materialAdmin = read('public/cultivation/admin-material-manager.js');
 
 test('index contains all visual-critical theme and training styles up front', () => {
-  assert.match(index, /href="xianxia-gold\.css"/);
+  assert.match(index, /href="xianxia-gold\.css\?v=20\d{6}-[\w-]+"/);
   assert.match(index, /href="xianxia-blackgold-harmony\.css"/);
   assert.match(index, /href="styles\/cultivation-training-compact\.css\?v=20260917-fit1"/);
   assert.match(index, /href="cultivation-training-v3\.css(?:\?v=[^"]+)?"/);

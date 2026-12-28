@@ -16,7 +16,7 @@ body.ui-cleanup {
   --app-header-space:calc(var(--app-header-height) + env(safe-area-inset-top,0px) + 3px);
 }
 body.ui-cleanup::before {
-  background:linear-gradient(110deg,rgba(16,17,16,.94),rgba(22,22,18,.91)),var(--xq-scene-art) center/cover!important;
+  background:linear-gradient(110deg,var(--qy-scene-shade-start),var(--qy-scene-shade-end)),var(--xq-scene-art) center/cover!important;
   filter:saturate(.35)!important;
 }
 /* Corner masthead: only the two small badges are painted or interactive.
@@ -62,7 +62,7 @@ html body.ui-cleanup > header.app-corner-header > div {
   display:flex;align-items:center;justify-content:flex-end;padding:0 7px;
   pointer-events:none;
 }
-body.ui-cleanup #user-info {background:transparent!important;border:0!important;color:#b9b19f!important;font-size:11px;font-weight:400;padding:0}
+body.ui-cleanup #user-info {background:transparent!important;border:0!important;color:var(--qy-muted)!important;font-size:var(--qy-small);font-weight:400;padding:0}
 html body.ui-cleanup > header.app-corner-header #user-info {
   min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   line-height:1.2;display:block;box-shadow:none!important;

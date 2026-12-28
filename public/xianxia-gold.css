@@ -1,23 +1,9 @@
 /* 黑金仙界主題：以墨黑、曜石黑與暖金為主，白色只保留在主要文字。 */
 
 :root {
-  --xq-ink: #090909;
-  --xq-surface: #111111;
-  --xq-jade: #d6ad55;
-  --xq-gold: #d8b15d;
-  --xq-paper: #f5f1e8;
-  --xq-muted: #aaa08b;
-  --xq-line: rgba(216,177,93,.30);
-  --glass-bg: rgba(12,12,12,.92);
-  --glass-border: var(--xq-line);
   --neon-cyan: #d8b15d;
   --neon-blue: #b98a34;
   --neon-pink: #ead8ad;
-}
-
-body.xianxia-theme {
-  color: var(--xq-paper);
-  background: #070707 !important;
 }
 
 body.xianxia-theme::before {

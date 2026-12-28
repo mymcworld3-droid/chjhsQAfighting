@@ -1,6 +1,6 @@
 # 青雲問道 V2 · U12 視覺規範
 
-以宗門現有青綠美術為基準。唯一共用基準位於 public/styles/content-format.css 的 --qy-* 變數。xianxia-quiet、interface-cleanup 與 interface-cleanup-pages 的舊變數是相容別名，不應再建立另一套主色。保留現有背景、獨立導覽美術、武器等階色、答題對錯、生命體力及危險區色彩。
+以宗門現有青綠美術為基準。唯一共用基準位於 public/styles/content-format.css 的 --qy-* 變數。xianxia.css 的 --xq-* 色彩變數、xianxia-quiet、interface-cleanup 與 interface-cleanup-pages 的舊變數是相容別名，不應再建立另一套主色。保留現有背景、獨立導覽美術、武器等階色、答題對錯、生命體力及危險區色彩。
 
 | 角色 | 變數 | 色值 / 規格 |
 |---|---|---|
@@ -14,7 +14,7 @@
 | 間距 | --qy-space-1…5 | 4 / 8 / 12 / 16 / 24 px |
 | 圓角 | --qy-radius-control/card/panel | 8 / 10 / 14 px；不套用全螢幕外框或圖片 |
 | 標題 | --qy-font-title | 系統楷體優先，Noto Serif TC 備援；宗門四字保留原 MasaFont |
-| 內文 | --qy-font-body | 清楚的繁體中文無襯線，14 px；次要 12 px，輔助 11 px |
+| 內文 | --qy-font-body | 清楚的繁體中文無襯線，14 px；次要及輔助最小 12 px（--qy-meta 為 --qy-small 相容別名） |
 | 數字 | --qy-font-number | 等寬數字功能；不改原始數值 |
 | 題幹／選項 | --qy-question / --qy-option | 17–23 / 15–18 px；閱讀行高 1.8 |
 
