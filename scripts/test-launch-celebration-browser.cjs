@@ -530,9 +530,15 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'返回宗門'}).click();
     await setAdmin(true);
     await page.reload();
-    await page.waitForFunction(()=>window.__launchWarmup?.ready.includes('/assets/launch-celebration/hero-landscape.webp'));
+    // Admin accounts bypass the settling status request and therefore do not
+    // enqueue speculative warmup on home. Verify the visible tile, then the
+    // decoded overview after navigating into the isolated preview.
+    await checkBackground(page.locator('[data-launch-entry]'),'hero-landscape.webp');
+    assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] img')),['seal-mark.webp','hero-landscape.webp']);
     await page.locator('[data-launch-entry]').click();
     await center.getByText('管理員預覽',{exact:true}).waitFor();
+    await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    await waitDecodedGroup(overviewArt);
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     await page.setViewportSize({width:1180,height:820});
     await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('admin-overview-1180');
