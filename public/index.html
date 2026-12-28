@@ -710,7 +710,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261229-u12-ink-green">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261210-scope-share-room">
     <link rel="stylesheet" href="styles/home-wireframe.css?v=20261212-v3-home-pilot">
-    <link rel="stylesheet" href="styles/learning-page.css?v=20261210-page-hierarchy">
+    <link rel="stylesheet" href="styles/learning-page.css?v=20261229-shared-heading">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261212-v3-control-pilot">
     <link rel="stylesheet" href="styles/shared-dialogs.css?v=20261212-v3-dialog-owners">
@@ -732,14 +732,17 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
-    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261218-settings-nav">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261229-shared-heading">
     <link rel="stylesheet" href="styles/sect-lobby.css?v=20261214-ambient-motes">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261214-expedition-unified">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
 
     <header class="app-corner-header fixed top-0 left-0 w-full z-40">
-        <button id="sect-back" type="button" class="sect-back-control" aria-label="返回上一頁" hidden><span aria-hidden="true">‹</span><span>返回</span></button>
+        <span class="sect-page-heading">
+            <button id="sect-back" type="button" class="sect-back-control" aria-label="返回上一頁" hidden><span aria-hidden="true">‹</span><span>返回</span></button>
+            <span id="sect-page-title" aria-hidden="true" hidden></span>
+        </span>
         <h1 class="xianxia-brand">
             <button id="brand-home" type="button" class="xianxia-brand-home" onclick="returnToImmortalHome()" aria-label="青雲問道，返回宗門" title="返回宗門">
                 <span class="app-brand-wordmark" lang="zh-Hant">青雲問道</span>
@@ -1003,7 +1006,7 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <section id="page-learning" class="page-section hidden" aria-labelledby="learning-page-title">
             <header class="learning-heading qy-page-heading">
-                <h2 id="learning-page-title">學習</h2>
+                <h2 id="learning-page-title" data-sect-page-heading>學習</h2>
                 <button type="button" class="learning-back" data-qy-nav-action="back" data-sect-back-source="route" onclick="switchToPage('page-home')" aria-label="返回宗門">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 宗門
                 </button>
@@ -1723,7 +1726,7 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </script>
     <script type="module" src="main.js?v=20261228-scope-route-v1"></script>
-    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261218-settings-nav"></script>
+    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261229-shared-heading"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

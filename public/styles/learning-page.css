@@ -5,6 +5,13 @@ body.ui-cleanup #page-learning {
   padding: 4px max(clamp(14px, 4vw, 30px), env(safe-area-inset-right)) 24px
     max(clamp(14px, 4vw, 30px), env(safe-area-inset-left));
 }
+/* The shared masthead shows the title only when its real back control is active.
+   Keep the existing h2 available to the section's aria-labelledby, and retain
+   the original local header as the non-hydrated/standalone fallback. */
+body.sect-v3-ready:has(#sect-page-title:not([hidden])) #page-learning.active-page .learning-heading {
+  position:absolute;inline-size:1px;block-size:1px;min-height:0;
+  padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);
+}
 .learning-back {
   min-height: 44px;
   padding: 6px 10px;

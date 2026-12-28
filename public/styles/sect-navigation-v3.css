@@ -34,10 +34,25 @@ html body.sect-v3-ready > header.app-corner-header:has(#sect-menu-open:not([hidd
 .sect-back-control:not([hidden]) {display:inline-flex;align-items:center;gap:6px}
 .sect-menu-open:not([hidden]) {display:inline-grid;place-items:center}
 .sect-back-control[hidden],.sect-menu-open[hidden] {display:none!important}
-.sect-back-control {
-  position:absolute;top:max(4px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
-  padding:0 11px;border:1px solid var(--sect-rule);border-radius:4px;background:var(--sect-raised);
+.sect-page-heading {
+  position:absolute;top:max(var(--qy-space-1),env(safe-area-inset-top));
+  left:max(10px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:var(--qy-space-2);
+  max-inline-size:calc(100% - min(235px,28vw) - 112px - max(10px,env(safe-area-inset-left)) - env(safe-area-inset-right));
+  pointer-events:none;
 }
+.sect-back-control {
+  position:relative;flex:none;
+  padding:0 var(--qy-space-3);border:1px solid var(--qy-line);
+  border-radius:var(--qy-radius-control);background:var(--qy-surface);
+  color:var(--qy-paper);font-size:var(--qy-text);
+}
+#sect-page-title {
+  min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--qy-paper);font-size:var(--qy-title-section);font-weight:600;line-height:1.35;
+}
+#sect-page-title[hidden] {display:none}
+
 .sect-menu-open {
   position:relative;width:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;flex:none;
 }
@@ -54,7 +69,7 @@ html body.sect-v3-ready > header.app-corner-header:has(#sect-menu-open:not([hidd
 }
 @media(hover:hover) {
   .sect-menu-open:hover,#sect-menu button:not(:disabled):hover {color:#ffe7a8}
-  .sect-back-control:hover {background:#3a4a40;border-color:var(--sect-gold)}
+  .sect-back-control:hover {background:var(--qy-inset);border-color:var(--qy-gold)}
 }
 .sect-menu-open:active,#sect-menu button:not(:disabled):active {color:var(--sect-gold)}
 #sect-menu button:disabled {opacity:.48;cursor:default}
@@ -123,6 +138,7 @@ html body.xianxia-theme.sect-v3-ready #quest-dialog .quest-claim:not(:disabled) 
 .sect-settings-control:focus-visible{outline:2px solid #ffe7a8;outline-offset:-3px}
 .sect-settings-control:disabled{opacity:.5}
 @media(max-width:420px){
+  .sect-page-heading {max-inline-size:calc(100% - 24vw - 106px - max(10px,env(safe-area-inset-left)) - env(safe-area-inset-right))}
   html body.sect-v3-ready > header.app-corner-header > div{max-width:67%;gap:2px}
   html body.sect-v3-ready > header.app-corner-header > div > :is(#user-info,#launch-header-title){min-width:0;max-width:24vw;overflow:hidden}
 }
