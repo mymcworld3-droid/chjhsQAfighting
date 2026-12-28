@@ -97,15 +97,16 @@ window.openQuizScopeExclusion = async (context = {}) => {
   const alive=()=>dialog===root && getMainUser()?.uid===owner;
   const current=()=>battle
     ? context.isCurrent?.()===true
-    : window.currentActiveQuiz===origin;
-  let battleChanged=null,trialRefresh=false;
+    : window.currentActiveQuiz===origin && $('page-quiz')?.classList.contains('active-page');
+  let battleChanged=null,trialRefresh=false,mutating=false;
   const closeAndApply=()=>{
-    const saved=battleChanged,refresh=trialRefresh;
+    if(mutating)return;
+    const saved=battleChanged,refresh=trialRefresh,stillCurrent=current();
     close();
-    if(saved&&battle&&getMainUser()?.uid===owner)
+    if(saved&&battle&&stillCurrent&&getMainUser()?.uid===owner)
       void Promise.resolve(context.onUpdated?.(saved)).catch(error=>
         console.warn('[Battle scope exclusion]',error?.message||error));
-    if(refresh&&getMainUser()?.uid===owner)
+    if(refresh&&stillCurrent&&window.isTrialQuestionSessionActive?.()&&getMainUser()?.uid===owner)
       void window.QATrialQuestion?.next?.();
   };
   cancel.onclick=closeAndApply;
@@ -124,18 +125,19 @@ window.openQuizScopeExclusion = async (context = {}) => {
       const remove=button('取消排除');
       remove.style.fontSize='12px';
       remove.onclick=async()=>{
-        remove.disabled=true;
+        if(mutating)return;
+        mutating=true;cancel.disabled=true;save.disabled=true;remove.disabled=true;
         try {
           const result=await request({action:'remove',unit,id:rule.id});
           if(!alive())return;
           globalThis.QAQuestionPresentation.setLearningStatus(status,'success','已取消這項排除規則。');
           renderRules(result.rules);
-          window.dispatchEvent(new CustomEvent('qa:scope-exclusions-updated',{detail:{state:result.state,quiz:origin,changed:true}}));
+          window.dispatchEvent(new CustomEvent('qa:scope-exclusions-updated',{detail:{state:result.state,quiz:origin,uid:owner,changed:true}}));
           if(battle)battleChanged=result.state;
           else if(window.isTrialQuestionSessionActive?.()&&current() &&
             $('feedback-section')?.classList.contains('hidden'))trialRefresh=true;
         }catch(error){if(alive())globalThis.QAQuestionPresentation.setLearningStatus(status,'error',error.message);}
-        finally{if(remove.isConnected)remove.disabled=false;}
+        finally{mutating=false;if(alive()){cancel.disabled=false;save.disabled=false;}if(remove.isConnected)remove.disabled=false;}
       };
       row.append(content,remove);existingRows.append(row);
     }
@@ -149,7 +151,8 @@ window.openQuizScopeExclusion = async (context = {}) => {
     if(!alive() || !current()){
       globalThis.QAQuestionPresentation.setLearningStatus(status,'error','題目或登入帳號已變更，請關閉後重開。');return;
     }
-    save.disabled=true;globalThis.QAQuestionPresentation.setLearningStatus(status,'pending','正在儲存這項範圍限制…');
+    if(mutating)return;
+    mutating=true;cancel.disabled=true;save.disabled=true;globalThis.QAQuestionPresentation.setLearningStatus(status,'pending','正在儲存這項範圍限制…');
     try {
       const result=await request({action:'add',unit,text:exclusion});
       if(!alive())return;
@@ -163,11 +166,15 @@ window.openQuizScopeExclusion = async (context = {}) => {
           : window.isTrialQuestionSessionActive?.()
             ? '已儲存；關閉後重新取題，本題不計錯、不影響戰場。'
             : '已儲存；本題不計錯，將依新限制重新取題。');
-      window.dispatchEvent(new CustomEvent('qa:scope-exclusions-updated',{detail:{state:result.state,quiz:origin,changed:true}}));
+      window.dispatchEvent(new CustomEvent('qa:scope-exclusions-updated',{detail:{state:result.state,quiz:origin,uid:owner,changed:true}}));
       if(battle)battleChanged=result.state;
       else if(window.isTrialQuestionSessionActive?.()&&!alreadyAnswered)trialRefresh=true;
+      // Successful submission returns to the owning study view. A graded
+      // question keeps its explanation; an unanswered question is replaced.
+      mutating=false;
+      closeAndApply();
     }catch(error){if(alive())globalThis.QAQuestionPresentation.setLearningStatus(status,'error',error.message);}
-    finally{if(save.isConnected)save.disabled=false;}
+    finally{mutating=false;if(save.isConnected){save.disabled=false;cancel.disabled=false;}}
   };
   root.showModal?.();
   input.focus();
