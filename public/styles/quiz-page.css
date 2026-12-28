@@ -1,5 +1,6 @@
-/* Shared solo question route, including questions opened from a trial. */
-html body.xianxia-theme #page-quiz {
+/* Shared question palette: solo/trial and sparring use the same reading surface. */
+html body.xianxia-theme #page-quiz,
+html body.xianxia-theme #tactical-combat .tc-sparring-quiz {
   --quiz-sheet: #172a25;
   --quiz-well: #12231f;
   --quiz-line: #9dac9038;
@@ -11,6 +12,16 @@ html body.xianxia-theme #page-quiz {
   --qy-question: clamp(17px, 1.1vw + 6px, 21px);
   --qy-option: clamp(15px, .55vw + 10px, 17px);
   --qy-reading-line: 1.82;
+}
+/* The sparring modal keeps its own layout, but not a second reading palette. */
+html body.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-pair-entry > .tc-question-sheet.glass-panel {
+  border: 1px solid var(--quiz-line) !important;
+  border-radius: var(--quiz-card-radius) !important;
+  background: var(--quiz-sheet) !important;
+  box-shadow: none !important;
+}
+html body.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet [data-qy-stem] {
+  color: var(--quiz-text) !important;
 }
 html body.xianxia-theme #page-quiz #quiz-container { margin-top: 8px; }
 html body.xianxia-theme #page-quiz .quiz-main-column > .quiz-sheet:first-child {
