@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {createFixture}=require('../tests/helpers/sparring-flow-fixture.cjs');
 const engine=process.argv[2]||'chromium';
 const out=process.env.SECT_HEADER_SCREENSHOT_DIR||'artifacts/sect-header';
-const sizes=[[390,844],[780,430],[820,1180],[1280,720]];
+const sizes=[[390,844],[780,430],[820,1180],[1280,720],[320,568]];
 async function main(){
   const f=await createFixture({productionHtml:true});
   let browser;
@@ -62,8 +62,19 @@ async function main(){
         const layout=await section.evaluate(el=>{
           const d=el.ownerDocument,rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
           const h=d.querySelector('#sect-page-title');
-          return {title:rect(el.querySelector('h2')),sharedTitle:h&&!h.hidden?h.textContent:null,sharedTitleRect:h&&!h.hidden?rect(h):null,back:rect(d.getElementById('sect-back')),right:rect(d.querySelector('header.app-corner-header > div')),main:rect(d.querySelector('body > main')),scrollWidth:d.documentElement.scrollWidth,clientWidth:d.documentElement.clientWidth};
+          return {title:rect(el.querySelector('h2')),sharedTitle:h&&!h.hidden?h.textContent:null,sharedTitleRect:h&&!h.hidden?rect(h):null,titleFits:h&&!h.hidden?h.scrollWidth<=h.clientWidth+1:null,back:rect(d.getElementById('sect-back')),right:rect(d.querySelector('header.app-corner-header > div')),main:rect(d.querySelector('body > main')),scrollWidth:d.documentElement.scrollWidth,clientWidth:d.documentElement.clientWidth};
         });
+        assert.ok(layout.scrollWidth<=layout.clientWidth+1,JSON.stringify(layout));
+        if(id==='page-learning'){
+          assert.equal(layout.sharedTitle,'學習');
+          assert.ok(layout.sharedTitleRect.width>0&&layout.titleFits,JSON.stringify(layout));
+          assert.ok(layout.back.right<=layout.sharedTitleRect.x&&layout.sharedTitleRect.right<=layout.right.x,JSON.stringify(layout));
+          assert.ok(layout.sharedTitleRect.bottom<=layout.main.y+1,JSON.stringify(layout));
+          const original=section.locator('#learning-page-title');
+          assert.equal(await original.count(),1);
+          assert.equal(await section.getAttribute('aria-labelledby'),'learning-page-title');
+          assert.ok(await original.evaluate(el=>el.closest('.learning-heading').getBoundingClientRect().width<=1.1));
+        }else assert.equal(layout.sharedTitle,null,'unmigrated page retains original heading');
         report.push({id,width,height,...layout});
         await page.screenshot({path:path.join(out,engine+'-'+id+'-'+width+'x'+height+'.png'),animations:'disabled'});
       }
@@ -74,6 +85,7 @@ async function main(){
     await at('#daily-english-vocabulary').click();
     await capture('page-daily-vocabulary');
     await back.click();await at('#page-learning.active-page').waitFor();
+    assert.equal(await at('#sect-page-title').textContent(),'學習');
     await back.click();await at('#page-home.active-page').waitFor();
     await at('#sect-menu-open').click();await menu.getByRole('button',{name:'九州仙榜',exact:true}).click();
     await capture('page-rank');
@@ -81,6 +93,7 @@ async function main(){
     await at('#sect-settings').click();await capture('page-settings');
     await back.click();await at('#page-home.active-page').waitFor();
     assert.equal(await back.isVisible(),false);
+    assert.equal(await at('#sect-page-title').isVisible(),false);
     fs.writeFileSync(path.join(out,engine+'-geometry.json'),JSON.stringify(report,null,2));
     console.log(engine+': real header routes and four viewport captures passed');
   }finally{await browser?.close();await f.close();}

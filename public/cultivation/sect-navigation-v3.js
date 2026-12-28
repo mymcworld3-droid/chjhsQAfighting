@@ -89,6 +89,7 @@ function init() {
   const header = toggle.closest('.app-corner-header');
   const dock = document.getElementById('bottom-nav');
   const back = document.getElementById('sect-back');
+  const pageTitle = document.getElementById('sect-page-title');
   const settings = document.getElementById('sect-settings');
   const settingsEntry = ['設定','gear','#nav-grid [data-target="page-settings"]','page-settings'];
   const home = document.getElementById('page-home');
@@ -120,6 +121,12 @@ function init() {
       else settings.removeAttribute('aria-current');
     }
     back.hidden = !visible || activePage().id === 'page-home';
+    // Opt-in visual heading; the original semantic heading and all route owners stay in place.
+    if (pageTitle) {
+      const text = back.hidden ? '' : activePage()?.querySelector('[data-sect-page-heading]')?.textContent.trim() || '';
+      if (pageTitle.textContent !== text) pageTitle.textContent = text;
+      pageTitle.hidden = !text;
+    }
     if (menu.open && !visible) menu.close();
     home.querySelectorAll('[data-sect-destination]').forEach(control => {
       const entry = lobbyEntry(control);
