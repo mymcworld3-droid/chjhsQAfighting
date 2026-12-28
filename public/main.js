@@ -224,6 +224,8 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=20261215-context-assets-v2`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
+      } else if (modulePath === './cultivation/five-immortals.js') {
+        loadedModule = await import(`${modulePath}?v=20261228-rank-only-v1`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
         loadedModule = await import(`${modulePath}?v=20261215-first-frame-v1`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
