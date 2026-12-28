@@ -14,15 +14,18 @@ test('server reminder acknowledgements validate scope and suppress already compl
  client.mergeSeen('b',a.seen);assert.equal(client.peek('b',state,true),null);
  client.update('c',null,state);assert.equal(client.peek('c',state,true).type,'ready');
 });
-test('all major gates preserve banked cultivation and require explicit correct target; true immortal additionally requires seat',()=>{
- const realms=R.PATH_REALMS,claimed={pathClaimed:R.PATH.map(q=>q.id)};
+test('all major realms release legacy reserve once and reject manual promotion; immortality requires a seat',()=>{
+ const realms=R.PATH_REALMS.filter(r=>r.score<=1920);
  for(let i=1;i<realms.length;i++){
-  const prev=realms[i-1],next=realms[i],threshold=i===realms.length-1?1920:next.score;
-  const stats={totalScore:threshold-1,realmDungeonGateV1:{manualPromotion:true,highestScore:prev.score,reserve:1}};
-  assert.equal(Gate.promote(stats,claimed,prev.id,true),null);
-  if(next.id==='path-immortal')assert.equal(Gate.promote(stats,claimed,next.id,false),null);
-  const p=Gate.promote(stats,claimed,next.id,true);assert.ok(p,next.id);assert.equal(p.score+p.state.reserve,threshold);
-  const after={totalScore:p.score,realmDungeonGateV1:p.state,...(p.immortal?{realmPathImmortalReady:true}:{})};
-  assert.equal(Gate.promote(after,claimed,next.id,true),null);
+  const prev=realms[i-1],next=realms[i];
+  const stats={totalScore:next.score-1,realmDungeonGateV1:{manualPromotion:true,highestScore:prev.score,reserve:1}};
+  const p=Gate.apply(stats);assert.equal(p.score,next.score);assert.equal(p.state.reserve,0);
+  assert.equal(p.state.highestScore,next.score);
+  const after={totalScore:p.score,realmDungeonGateV1:p.state};
+  assert.equal(Gate.status(after,{},{}).currentId,next.id);
+  assert.deepEqual(Gate.apply(after),p);
+  assert.equal(Gate.promote(after,{},next.id,true),null);
  }
+ assert.equal(Gate.status({totalScore:1920},{},{},false).next.needsSeat,true);
+ assert.equal(Gate.status({totalScore:1920},{},{},true).currentId,'path-immortal');
 });

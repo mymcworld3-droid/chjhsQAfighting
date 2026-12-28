@@ -180,10 +180,11 @@ test('a stale next request cannot skip a newer answered question; session and da
  await assert.rejects(f.service.finish('u1',{date:'2026-10-15',runId:first.runId}),/已跨日/);
  await assert.rejects(f.service.answer('u1',{...envelope,date:'2026-10-15',choice:0,activeMs:500}),/已跨日/);
 });
-test('meditation settlement banks cultivation at an unpromoted realm boundary',async()=>{
+test('meditation settlement advances automatically at a realm boundary',async()=>{
  const f=fixture({stats:{totalScore:79,gold:0,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:20,reserve:0}}});
- const result=await complete(f);assert.equal(result.economy.score,79);
- assert.ok(result.economy.realmGate.reserve>=2);assert.equal(result.economy.realmGate.highestScore,20);
+ const result=await complete(f);assert.equal(result.economy.score,81);
+ assert.equal(result.economy.realmGate.reserve,0);assert.equal(result.economy.realmGate.highestScore,80);
+ assert.equal(result.economy.realmGate.manualPromotion,false);
  assert.deepEqual(result.economy.realmGate,f.user().stats.realmDungeonGateV1);
 });
 
@@ -193,5 +194,5 @@ test('personal status excludes friends and does not persist an unverified coop m
  const personal=await f.service.status('u1',{personal:true});
  assert.equal(personal.personalOnly,true);assert.equal(personal.personalStars,2);assert.deepEqual(personal.rankings,[]);
  assert.deepEqual(f.db.docs.get(RESULTS+'/'+dayId('u1',date)),before);
- const shared=await f.service.status('u1');assert.equal(shared.rankings.length,3);assert.equal(shared.stars,12);
+ const shared=await f.service.status('u1');assert.equal(shared.rankings.length,3);assert.equal(shared.stars,8); // Unversioned friend receipts are capped at three stars each.
 });

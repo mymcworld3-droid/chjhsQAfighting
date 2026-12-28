@@ -59,7 +59,7 @@ test('native encounter shares the live board and routes actions to the story con
  assert.match(story,/renderer\.sprite=originalSprite/);
 });
 
-test('last beast defeat reserves stage four immediately without settlement or another end-turn',async()=>{
+test('last beast defeat settles a regular stage-four victory immediately without retired story or another end-turn',async()=>{
  const api=require('../tactical-combat-api.cjs').__test,{database}=require('./helpers/tactical-db.cjs');
  const db=database(),now=Date.now(),seed='0123456789abcdef0123456789abcdef';
  db.records.set(api.PLAYERS+'/u1',{trial:{version:1,seed,stage:4,best:3}});
@@ -69,10 +69,16 @@ test('last beast defeat reserves stage four immediately without settlement or an
  beasts.forEach(a=>a.hp=0);Object.assign(beasts[0],{x:2,y:3,hp:1});
  const gold=db.records.get('users/u1').stats.gold;
  const hit=await api.command(db,'u1',{roomId:room.id,revision:room.revision,requestId:'moyuan-last-beast',type:'attack',x:2,y:3},now);
- assert.equal(hit.status,'active');assert.equal(hit.turn,1);assert.equal(hit.moyuanPending,true);
- assert.equal(hit.rewarded.length,0);assert.equal(db.records.get('users/u1').stats.gold,gold);
- assert.equal(db.records.get(api.PLAYERS+'/u1').moyuanStoryV1.stage,4);
- assert.equal((await api.moyuanBegin(db,'u1',{sourceRoomId:room.id},now)).scene.id,room.id);
+ assert.equal(hit.status,'finished');assert.equal(hit.winner,'player');
+ assert.notEqual(hit.moyuanPending,true);
+ assert.ok(db.records.get('users/u1').stats.gold>=gold,'victory cannot deduct gold');
+ assert.equal(db.records.get(api.PLAYERS+'/u1').moyuanStoryV1,undefined);
+ const pointer=db.records.get(api.PLAYERS+'/u1');
+ assert.equal(pointer.trial.best,4);assert.equal(pointer.trial.stage,5);
+ const settledGold=db.records.get('users/u1').stats.gold;
+ const next=await api.start(db,'u1',{mode:'pve'},now+1);
+ assert.equal(next.trial.stage,5);assert.notEqual(next.id,room.id);
+ assert.equal(db.records.get('users/u1').stats.gold,settledGold,'starting the next floor cannot settle the last victory again');
 });
 test('previously completed story is not replayed in stage four',async()=>{
  const api=require('../tactical-combat-api.cjs').__test,{database}=require('./helpers/tactical-db.cjs');

@@ -4,7 +4,7 @@ const root='http://realm-release.test',dir='public/cultivation/';
 const S=require('../realm-reminder-state.cjs'),R=require('../public/cultivation/quest-rules.js'),Gate=require('../realm-dungeon-gate.cjs');
 const user={stats:{totalScore:19,totalCorrect:1,realmDungeonGateV1:{manualPromotion:true,highestScore:0,reserve:1}},questProgress:{totals:{weaponUpgrade:3}}};
 const snap={...R.view(user),realmGate:Gate.status(user.stats,{}, {},false,{user})};
-const seen=new Map();let permits=0,failed=0;
+const seen=new Map();let permits=0,failed=0,requests=0;
 (async()=>{
  const browser=await(process.env.REALM_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
  try{
@@ -18,6 +18,7 @@ const seen=new Map();let permits=0,failed=0;
      "import {openAdaptiveSolo,closeAdaptiveSolo} from './adaptive-learning-game-mode.js';window.closeAdaptiveSolo=closeAdaptiveSolo;window.openAdaptiveSolo=openAdaptiveSolo;window.owner="+JSON.stringify(owner)+";window.state=QARealmGuidance.select("+JSON.stringify(snap)+",{uid:owner,owner,fresh:true});window.L=QARealmGuidance.ledger();L.update(owner,null,state);window.getRealmUserUid=()=>owner;window.getRealmPromotionGuidance=()=>state;window.peekRealmGuidanceReminder=()=>L.peek(owner,state,true);window.acknowledgeRealmGuidanceReminder=()=>false;window.isRealmGuidanceSettlementSafe=h=>h.isConnected&&h.hasAttribute('data-realm-confirmed-settlement')&&!document.getElementById('xiuxian-story-layer');window.requestRealmGuidanceDisplay=async(id)=>{try{const r=await fetch('/permit',{method:'POST',body:JSON.stringify({id,owner})});if(!r.ok)return {granted:false,retry:true};const d=await r.json();L.mergeSeen(owner,d.seen);return d;}catch{return {granted:false,retry:true};}finally{window.permitFinished=true;}};window.openCultivationPathQuests=()=>window.navigated=true;window.switchToPage=()=>{};openAdaptiveSolo();"});
     if(path==='/data/project-repository.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:"export const getMainUser=()=>({uid:window.owner});export const authenticatedMainFetch=(url,init)=>fetch(url,init);"});
     if(path==='/permit'){
+     requests++;
      if(offline&&attempt++===0){failed++;return send({},503);}
      const {id,owner:uid}=route.request().postDataJSON();const result=S.present(seen.get(uid)||[],id,snap);seen.set(uid,result.seen);if(result.granted)permits++;
      return send(result);
@@ -42,22 +43,23 @@ const seen=new Map();let permits=0,failed=0;
   const a=await device('a'),b=await device('a');
   await Promise.all([a.answer(),b.answer()]);await a.page.waitForFunction(()=>document.querySelector('[data-realm-confirmed-settlement]'));
   await Promise.all([a.page.waitForFunction(()=>L.peek(owner,state,true)===null),b.page.waitForFunction(()=>L.peek(owner,state,true)===null)]);
-  assert.equal(permits,1);
-  const winner=await Promise.race([a,b].map(x=>x.page.locator('.mr-realm-guidance').waitFor({timeout:15000}).then(()=>x)));
-  await winner.page.locator('.mr-realm-guidance').waitFor();assert.match(await winner.page.locator('.mr-realm-guidance').innerText(),/突破契機已至/);
-  assert.equal(await a.page.locator('.mr-realm-guidance').count()+await b.page.locator('.mr-realm-guidance').count(),1);
-  await winner.page.getByRole('button',{name:'下一題'}).click();await winner.page.getByText('作答中；答案由伺服器批改。').waitFor();assert.equal(await winner.page.locator('.mr-realm-guidance').count(),0);
-  const c=await device('b',true),failedResponse=c.page.waitForResponse(r=>r.url().endsWith('/permit')&&r.status()===503);await c.answer();await failedResponse;
+  assert.equal(snap.realmGate.currentId,'path-foundation');
+  assert.equal(snap.realmGate.reserve,0);
+  assert.equal(snap.realmGate.earned,20);
+  for(const x of [a,b]){
+   assert.equal(await x.page.locator('.mr-realm-guidance').count(),0);
+   await x.page.getByRole('button',{name:'下一題'}).click();
+   await x.page.getByText('作答中；答案由伺服器批改。').waitFor();
+   assert.equal(await x.page.locator('.mr-realm-guidance').count(),0);
+  }
+  const c=await device('b',true);await c.answer();
   await c.page.waitForFunction(()=>document.querySelector('[data-realm-confirmed-settlement]'));
-  // A known failed transport before commit must not consume the pending reminder.
-  assert.equal(failed,1);
-  assert.equal(await c.page.locator('.mr-realm-guidance').count(),0);
-  await c.page.waitForFunction(()=>window.permitFinished===true);
   await c.page.evaluate(()=>window.dispatchEvent(new Event('online')));
-  await c.page.locator('.mr-realm-guidance').waitFor();assert.equal(permits,2);
   await c.page.evaluate(()=>{window.owner='c';window.dispatchEvent(new Event('xiuxian:user-ready'));});
-  await c.page.locator('.mr-realm-guidance').waitFor({state:'detached'});
+  assert.equal(await c.page.locator('.mr-realm-guidance').count(),0);
+  assert.equal(requests,0,'automatic realms must not request retired display permissions');
+  assert.equal(permits,0);assert.equal(failed,0);
   for(const x of [a,b,c])await x.ctx.close();
-  console.log('Adaptive question → confirmed reward → server display permit → next question; cross-device/account/reconnect fixtures passed');
+  console.log('Adaptive answer settlement and next question work without retired realm reminders across devices/accounts/reconnect');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

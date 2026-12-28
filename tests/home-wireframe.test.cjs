@@ -76,10 +76,10 @@ test('large circle displays current question-trial terrain image instead of a re
   assert.doesNotMatch(html,/home-disc-symbol|走入宗門|生態觀景/);
   assert.match(css,/\.home-realm-disc img\{/);
   assert.match(css,/object-fit:cover/);
-  assert.match(js,/Ecology\.fromBattle\(data\.state\)/);
+  assert.match(js,/Ecology\.fromBattle\(\{mode:'pve',trial:event\.detail\.trial,\s*terrain:event\.detail\.terrain,map:event\.detail\.map\}\)/);
   assert.match(js,/Ecology\.fromProgress\(info,Tactical\)/);
   assert.match(battle,/xiuxian:tactical-trial-updated/);
-  assert.match(battle,/detail:\{uid,trial:next\.trial,terrain:next\.terrain,map:next\.map\}/);
+  assert.match(battle,/detail:\{uid,trial:next\.trial,terrain:next\.terrain,map:next\.map,status:next\.status,roomId:next\.id,revision:next\.revision\}/);
 });
 
 

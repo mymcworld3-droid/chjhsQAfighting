@@ -71,7 +71,7 @@ test('expired artifact buffs only attempt one cleanup at a time and wait after f
   assert.match(artifact, /expiredBuffRetryAfter = Date\.now\(\) \+ \(isQuotaFailure\(error\) \? QUOTA_RETRY_MS : ORDINARY_RETRY_MS\)/);
 });
 
-test('cooperative meditation only polls open views or unfinished shared progress, with slower background-page refresh',()=>{
+test('cooperative meditation never polls closed friend lists, even on unfinished shared progress',()=>{
   const vm=require('node:vm');
   let reads=0,time=1000000,done=false,opened=false;
   const context={document:{hidden:false},navigator:{onLine:true},busy:false,session:null,userData:()=>({friends:['friend']}),lastStatusAt:time-60000,
@@ -80,10 +80,10 @@ test('cooperative meditation only polls open views or unfinished shared progress
   const section=meditation.slice(meditation.indexOf('  function poll() {'),meditation.indexOf('  setInterval(poll,60000);'));
   vm.runInNewContext(section+'\nthis.run=poll;',context);
   context.run();assert.equal(reads,0,'before personal completion the existing badge needs no friend polling');
-  done=true;context.run();assert.equal(reads,0,'closed views wait five minutes');
-  time+=300000;context.run();assert.equal(reads,1);
-  context.state.stars=15;context.run();assert.equal(reads,1,'complete shared progress stops further friend reads');
-  opened=true;context.run();assert.equal(reads,2,'open rankings can still refresh');
-  context.document.hidden=true;context.run();assert.equal(reads,2);
-  context.document.hidden=false;context.navigator.onLine=false;context.run();assert.equal(reads,2);
+  done=true;context.run();assert.equal(reads,0,'closed views do not read friend progress');
+  time+=300000;context.run();assert.equal(reads,0,'no delayed background scan');
+  context.state.stars=15;context.run();assert.equal(reads,0);
+  opened=true;context.run();assert.equal(reads,1,'open rankings can still refresh');
+  context.document.hidden=true;context.run();assert.equal(reads,1);
+  context.document.hidden=false;context.navigator.onLine=false;context.run();assert.equal(reads,1);
 });

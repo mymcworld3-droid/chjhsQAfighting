@@ -15,6 +15,14 @@ on:
       - 'launch-celebration-*.cjs'
       - 'scripts/test-launch-celebration-browser.cjs'
       - '.github/workflows/launch-celebration-browser.yml'
+  pull_request:
+    branches: [Online, main]
+    paths:
+      - 'public/**'
+      - 'tests/helpers/sparring-flow-fixture.cjs'
+      - 'scripts/test-launch*-browser.cjs'
+      - 'launch-celebration-*.cjs'
+      - '.github/workflows/launch-celebration-browser.yml'
   workflow_dispatch:
 jobs:
   browser:

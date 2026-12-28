@@ -72,7 +72,7 @@ function setup() {
     context.cache.setActive(normal);
     context.cache.append(buffered);
     context.soloQuestionCache = context.cache;
-    vm.runInContext('let pendingQuizScopeExclusions = null, trialQuestionSession = null, soloQuizOpenSerial = 0, soloCacheRevision = 0, soloDraws = new WeakMap(), quizBuffer = [], isFetchingBuffer = false; const soloSession = { active:true, mode:"infinite", correctCount:0, wrongCount:0 };'
+    vm.runInContext('let freePracticeSession = null, pendingQuizScopeExclusions = null, trialQuestionSession = null, soloQuizOpenSerial = 0, soloCacheRevision = 0, soloDraws = new WeakMap(), quizBuffer = [], isFetchingBuffer = false; const soloSession = { active:true, mode:"infinite", correctCount:0, wrongCount:0 };'
         + section('function questionOriginText(', 'const quizHelperState =')
         + section('let soloNextBusy = false;', 'async function handleAnswer(')
         + section('async function fetchExtendedPracticeQuestion(', 'const quizWhiteboardState =')

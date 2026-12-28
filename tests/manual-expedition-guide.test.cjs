@@ -32,7 +32,7 @@ test('server-canonical stage-1 realm gives 20 EXP per manual killing blow',()=>{
   assert.equal(g.estimatedKills,2);
   assert.equal(g.action,'battle');
   assert.match(renderManualExpedition(g,opts),/第 1 關/);
-  assert.match(renderManualExpedition(g,opts),/前往問道試煉/);
+  assert.match(renderManualExpedition(g,opts),/前往問道塔/);
 });
 
 test('the same next level at stage 5 predicts 35 XP per kill and one kill',()=>{

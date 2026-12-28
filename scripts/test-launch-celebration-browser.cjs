@@ -124,13 +124,13 @@ async function run(name, options = {}) {
     };
     const warmRequests=[];
     page.on('request',req=>{if(req.url().includes('/assets/launch-celebration/'))warmRequests.push(new URL(req.url()).pathname.split('/').at(-1));});
-    // Cold cache: withhold the hero response, ensure the home is not revealed
+    // Cold cache: withhold a critical scene response, ensure home is not revealed
     // before the actual image has decoded, then release the same request.
     let releaseHero,heroRequested,heroContinued;
     const continued=new Promise(resolve=>{heroContinued=resolve;});
     const held=new Promise(resolve=>{releaseHero=resolve;});
     const requested=new Promise(resolve=>{heroRequested=resolve;});
-    const heroRoute='**/assets/launch-celebration/hero-landscape.webp';
+    const heroRoute='**/assets/home-v2/portal-bamboo-320.webp';
     await page.route(heroRoute,async route=>{heroRequested();await held;await route.continue();heroContinued();});
     const navigation=page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
     await requested;await navigation;
@@ -139,9 +139,8 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
     const first=await page.evaluate(()=>window.__firstHomeArt);
     assert.equal(first.timedOut,false);
-    assert.equal(first.ready.length,first.total);
-    assert.equal(first.total,18);
-    for(const file of ['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg'])
+    assert.equal(first.total,3,'only the three first-frame scene assets block startup');
+    for(const file of ['sect-portrait-540.webp','portal-bamboo-320.webp','portal-ring.svg'])
       assert.ok(first.ready.includes('/assets/home-v2/'+file),file);
     const layers=page.locator('#page-home .home-action-art');
     assert.equal(await layers.count(),3);

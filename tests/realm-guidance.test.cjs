@@ -7,13 +7,17 @@ function snap({earned=20,reserve=1,missing=[],ready=earned>=20&&!missing.length,
  return {pathRows:rows,realmGate:{currentId,earned,reserve,next:{id:targetId,realm:'築基',score,missingTasks:missing.map(q=>({id:q.id,title:q.title})),needsSeat,ready}}};
 }
 const select=(s,opts={})=>G.select(s,{...options,...opts});
-test('actual server gate: 19 effective + 1 reserve is full, unclaimed tasks can qualify',()=>{
+test('actual server gate releases 19 effective + 1 legacy reserve without a manual reminder',()=>{
  const user={stats:{totalScore:19,totalCorrect:1,realmDungeonGateV1:{manualPromotion:true,highestScore:0,reserve:1}},questProgress:{totals:{weaponUpgrade:3}}};
  const snapshot={...R.view(user),realmGate:Gate.status(user.stats,{}, {},false,{user})};
  assert.equal(snapshot.realmGate.earned,20);
- assert.equal(select(snapshot).kind,'ready');
+ assert.equal(snapshot.realmGate.currentId,'path-foundation');
+ assert.equal(snapshot.realmGate.reserve,0);
+ assert.equal(select(snapshot).kind,'normal');
+ assert.equal(select(snapshot).ready,false);
  assert.ok(snapshot.pathRows.some(q=>q.complete&&!q.claimed));
 });
+
 test('normal, tasks complete before score, capped with old realm task, ready and processing',()=>{
  const xp=row('xp','score'),old=row('old');
  assert.equal(select(snap({earned:19,reserve:0,missing:[xp,old]})).kind,'normal');

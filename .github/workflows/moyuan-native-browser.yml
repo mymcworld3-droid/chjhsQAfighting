@@ -5,6 +5,7 @@ on:
     paths:
       - 'public/cultivation/stage2-simulator.js'
       - 'public/cultivation/stage3-simulator.js'
+      - 'tests/moyuan-production-trigger.test.cjs'
       - 'tests/tactical-stage5-near-death.test.cjs'
       - 'public/cultivation/tactical-combat.js'
       - 'public/cultivation/tactical-rules.js'

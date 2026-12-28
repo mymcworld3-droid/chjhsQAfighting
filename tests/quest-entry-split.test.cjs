@@ -24,16 +24,16 @@ test('仙道 uses a dedicated page route, while normal tasks retain their dialog
  assert.match(ui,/此境界解鎖玩法/);
 });
 
-test('realm summary shows unlocks directly below the stage status without duplicate stage-goal card',()=>{
+test('realm summary shows automatic progression and unlocks without duplicate stage-goal card',()=>{
  assert.doesNotMatch(ui,/class="path-stage-progress"|階段目標|目標修為 \$\{group.target\}/);
- assert.match(ui,/class="path-stage-status[^\n]*\n\s*<div class="path-unlocks">/);
+ assert.match(ui,/class="path-stage-status[^\n]*\n\s*<div class="path-promotion">\$\{progress\}<\/div><div class="path-unlocks">/);
 });
 
 test('portrait realm rail scrolls horizontally, landscape scrolls vertically, detail remains reachable',()=>{
  const css=read('public/styles/quest-system.css');
  assert.match(ui,/class="path-stage-detail"/);
  assert.doesNotMatch(ui,/class="path-island"|path-island-map/);
- assert.match(ui,/class="path-rail-emblem">\$\{badge\(g\)\}\$\{g\.claimable\?`<span class="path-realm-claim-dot"/);
+ assert.match(ui,/class="path-rail-emblem">\$\{badge\(g\)\}<\/span>/);
  assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
  assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:row;[^}]*overflow-x:auto;overflow-y:hidden/);
  assert.match(css,/\.path-stage-detail\{[^}]*display:flex;flex-direction:column;overflow-y:auto/);

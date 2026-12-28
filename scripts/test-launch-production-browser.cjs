@@ -70,7 +70,7 @@ async function main(){
         const observer=new MutationObserver(()=>{
           const home=document.querySelector('#page-home.active-page:not(.hidden)');
           if(!home||seen.first)return;
-          seen.first={images:[...home.querySelectorAll('.home-action-art')].map(img=>({src:img.getAttribute('src'),complete:img.complete,width:img.naturalWidth,decoded:window.QAHomeEntryArt?.has(img.getAttribute('src'))===true})),sceneReady:['bamboo','water','desert','snow','ruins'].every(id=>window.QAHomeEntryArt?.has('/assets/home-v2/portal-'+id+'-320.webp')===true),heroReady:window.QAHomeEntryArt?.has('/assets/launch-celebration/hero-landscape.webp')===true};
+          seen.first={images:[...home.querySelectorAll('.home-action-art')].map(img=>({src:img.getAttribute('src'),complete:img.complete,width:img.naturalWidth,decoded:window.QAHomeEntryArt?.has(img.getAttribute('src'))===true})),sceneReady:window.QAHomeEntryArt?.has('/assets/home-v2/portal-bamboo-320.webp')===true&&window.QAHomeEntryArt?.has('/assets/home-v2/portal-ring.svg')===true,heroReady:window.QAHomeEntryArt?.has('/assets/launch-celebration/hero-landscape.webp')===true};
           observer.disconnect();
         });
         observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
@@ -86,6 +86,23 @@ async function main(){
       const frame=page.frameLocator('#game-frame');
       try{assert.equal(await frame.locator('#page-home.active-page:not(.hidden)').count(),0,'home revealed before image response');}
       finally{holdHero=false;releaseHero?.();releaseHero=null;}
+      // A fresh browser must finish the actual introductory overlay before
+      // reaching the title. Exercise both manual progression and skip.
+      const intro=frame.locator('#qy-project-intro');
+      await intro.waitFor({timeout:30000});
+      assert.equal(await frame.locator('#qy-title-screen').count(),0,'title mounted before introduction finished');
+      if(uid==='u1'){
+        for(let scene=1;scene<=7;scene++){
+          const ready=frame.locator('#qy-project-intro[data-scene="'+scene+'"][data-phase="ready"]');
+          await ready.waitFor({timeout:15000});
+          assert.ok(await ready.locator('[data-intro-next]').isEnabled());
+          await ready.locator('[data-intro-next]').click();
+        }
+      }else{
+        await intro.locator('[data-intro-skip]').click();
+      }
+      await intro.waitFor({state:'detached',timeout:15000});
+      assert.equal(await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.localStorage.getItem('qingyun:project-intro:v1')),'seen');
       const title=frame.getByRole('dialog',{name:'青雲問道'});
       await title.waitFor({timeout:30000});
       assert.equal(await frame.locator('#game-startup-gate').isVisible(),false,'loading stays behind the title');

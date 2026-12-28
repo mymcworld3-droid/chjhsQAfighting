@@ -65,7 +65,7 @@ test('complete path grants three dungeon tickets, retains existing draw tickets 
   db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
   let expectedTickets=4;
   for(const q of rules.PATH){
-    if(q.id==='path-immortal')assert.ok((await questTransaction(db,'u1',{kind:'promote',id:q.id},now)).promotion);
+    if(q.id==='path-immortal')assert.equal((await questTransaction(db,'u1',null,now)).quests.realmGate.currentId,'path-immortal');
     const paid=await questTransaction(db,'u1',{kind:'path',id:q.id,weaponDungeonTicket:999},now);
     assert.equal(paid.awarded,true,q.id);
     assert.equal(paid.reward.weaponDungeonTicket,q.reward.weaponDungeonTicket);
@@ -307,33 +307,19 @@ test('legacy numeric indices preserve receipts and skip removed story quests',()
  assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-cave'));
 });
 
-test('all conditions unlock promotion before any rewards are claimed, and old rewards remain payable',async()=>{
+test('automatic promotion releases old reserve before task claims, and genuine completed rewards remain payable',async()=>{
  const user=sample();user.stats.totalScore=19;user.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:0,reserve:8};
- const db=fakeDb(user);
- const needed=rules.pathPrerequisites(20,{}).map(q=>q.id);
+ const db=fakeDb(user),needed=rules.pathPrerequisites(20,{}).map(q=>q.id);
  const before=await questTransaction(db,'u1',null,now);
+ assert.equal(before.balances.totalScore,27);assert.equal(before.balances.realmDungeonGateV1.reserve,0);
+ assert.deepEqual(before.promotion,{from:'path-qi-five',to:'path-foundation'});
  assert.equal(before.quests.realmGate.next.ready,false);
- assert.ok(before.quests.realmGate.next.missingTasks.some(q=>q.id==='path-meditation'));
- await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now),/晉升條件/);
+ assert.equal(before.quests.pathCompleted,0);
+ assert.equal(before.quests.pathRows.find(q=>q.id==='path-meditation').claimable,false);
+ assert.equal(before.quests.pathRows.find(q=>q.id==='path-foundation').realmLocked,false);
+ const replay=await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now);
+ assert.equal(replay.promotion,undefined);assert.equal(replay.balances.totalScore,27);assert.equal(replay.balances.gold,20);
  db.docs.get('users/u1').questProgress={totals:{weaponUpgrade:3,meditation:1}};
- const ready=await questTransaction(db,'u1',null,now);
- assert.equal(ready.quests.realmGate.next.ready,true);
- assert.equal(ready.quests.pathCompleted,0);
- assert.equal(ready.quests.pathRows.find(q=>q.id==='path-foundation').realmLocked,true);
- await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now),/晉升條件/);
- const promoted=await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now);
- assert.deepEqual(promoted.promotion,{from:'path-qi-five',to:'path-foundation'});
- assert.equal(promoted.balances.totalScore,27);
- assert.equal(promoted.balances.gold,20);
- assert.equal(promoted.quests.pathCompleted,0);
- assert.deepEqual(db.docs.get('questStates/u1').pathClaimed,[]);
- assert.deepEqual(db.docs.get('questStates/u1').pathSatisfied,needed);
- assert.equal(promoted.quests.pathRows.find(q=>q.id==='path-foundation').realmLocked,false);
- await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now),/晉升條件/);
- // Proven tasks stay claimable even if effective cultivation later falls.
- db.docs.get('users/u1').stats.totalScore=18;
- const after=await questTransaction(db,'u1',null,now);
- assert.ok(after.quests.pathRows.filter(q=>needed.includes(q.id)).every(q=>q.complete&&q.claimable));
  for(const id of needed){
   assert.equal((await questTransaction(db,'u1',{kind:'path',id},now)).awarded,true);
   assert.equal((await questTransaction(db,'u1',{kind:'path',id},now)).awarded,false);
@@ -342,34 +328,30 @@ test('all conditions unlock promotion before any rewards are claimed, and old re
  assert.equal(db.docs.get('users/u1').stats.gold,140);
 });
 
-test('independent tasks can be claimed in reverse order while future realms and promotion stay locked',async()=>{
+test('independent tasks can be claimed in reverse order while the next unearned realm remains locked',async()=>{
  const player=sample();player.stats.totalScore=19;
  player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:0,reserve:65};
  player.questProgress={totals:{weaponUpgrade:3,meditation:1,solo:10,battle:1}};
  const db=fakeDb(player);withBattleProgress(db);
  const qi=rules.PATH.filter(q=>rules.PATH_STAGE[q.id].score===0);
  const initial=await questTransaction(db,'u1',null,now);
+ assert.equal(initial.balances.totalScore,84);assert.equal(initial.quests.realmGate.currentId,'path-golden');
  assert.ok(qi.length>1);
  assert.ok(initial.quests.pathRows.filter(q=>q.realmStage==='path-qi-five').every(q=>q.claimable&&!q.sequenceLocked));
- assert.ok(initial.quests.pathRows.filter(q=>q.realmStage==='path-foundation').every(q=>q.realmLocked&&!q.claimable));
- await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-trial-first'},now),/尚未完成/);
+ assert.ok(initial.quests.pathRows.filter(q=>q.realmStage==='path-nascent').every(q=>q.realmLocked&&!q.claimable));
  for(const q of qi.slice(1).reverse()){
   const result=await questTransaction(db,'u1',{kind:'path',id:q.id},now);
   assert.equal(result.awarded,true,q.id);
   assert.equal(result.quests.path.id,qi[0].id);
-  assert.equal(result.quests.realmGate.next.ready,true);
+  assert.equal(result.quests.realmGate.next.ready,false);
   assert.equal((await questTransaction(db,'u1',{kind:'path',id:q.id},now)).awarded,false);
  }
  const final=await questTransaction(db,'u1',{kind:'path',id:qi[0].id},now);
- assert.equal(final.quests.realmGate.next.ready,true);
- assert.equal(final.balances.totalScore,19);
- assert.ok(final.quests.pathRows.filter(q=>q.realmStage==='path-foundation').every(q=>q.realmLocked&&!q.claimable));
- const promoted=await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now);
- assert.ok(promoted.quests.pathRows.filter(q=>q.realmStage==='path-foundation').every(q=>!q.realmLocked));
- assert.ok(promoted.quests.pathRows.filter(q=>q.realmStage==='path-golden').every(q=>q.realmLocked&&!q.claimable));
- const foundation=rules.PATH.filter(q=>rules.PATH_STAGE[q.id].id==='path-foundation');
- const later=foundation.at(-1);
- assert.equal((await questTransaction(db,'u1',{kind:'path',id:later.id},now)).awarded,true);
+ assert.equal(final.awarded,true);
+ assert.equal(final.quests.realmGate.currentId,'path-golden');
+ assert.equal(final.balances.realmDungeonGateV1.reserve,0);
+ const old=await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now);
+ assert.equal(old.promotion,undefined);assert.equal(old.balances.totalScore,final.balances.totalScore);
 });
 
 test('settings-only path task is retired without erasing receipts or blocking cultivation promotion',async()=>{
@@ -385,7 +367,8 @@ test('settings-only path task is retired without erasing receipts or blocking cu
  await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-scope'},now),/找不到/);
  for(const id of ids)assert.equal((await questTransaction(db,'u1',{kind:'path',id},now)).awarded,true);
  assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-scope'));
- assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now)).promotion);
+ assert.equal(before.quests.realmGate.currentId,'path-foundation');
+ assert.equal((await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now)).promotion,undefined);
 });
 
 test('retired duel path task does not block Golden Core promotion and old receipts remain',async()=>{
@@ -395,9 +378,10 @@ test('retired duel path task does not block Golden Core promotion and old receip
  const db=fakeDb(player,{pathClaimed:needed});
  const v=await questTransaction(db,'u1',null,now);
  assert.ok(v.quests.pathRows.every(q=>q.metric!=='battle'));
- assert.equal(v.quests.realmGate.next.ready,true);
+ assert.equal(v.quests.realmGate.currentId,'path-golden');
+ assert.equal(v.quests.realmGate.next.ready,false);
  await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-duel'},now),/找不到/);
- assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion);
+ assert.equal((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion,undefined);
  assert.ok(rules.normalizeState({pathClaimed:['path-duel']}).pathClaimed.includes('path-duel'));
 });
 
@@ -412,10 +396,10 @@ test('weapon milestones count distinct owned weapons from authoritative EXP and 
  await assert.rejects(questTransaction(db,'u1',{kind:'path',id:one},now),/尚未完成/);
  db.docs.set('tacticalManuals/u1',{books:{[a.id]:{exp:M.totalExpForLevel(5)},[b.id]:{exp:M.totalExpForLevel(5)-1}}});
  let v=await questTransaction(db,'u1',null,now);
- assert.equal(row(v,one).claimable,true);assert.equal(row(v,two).current,1);assert.equal(row(v,two).realmLocked,true);
+ assert.equal(row(v,one).claimable,true);assert.equal(row(v,two).current,1);assert.equal(row(v,two).realmLocked,false);assert.equal(row(v,two).claimable,false);
  assert.equal((await questTransaction(db,'u1',{kind:'path',id:one},now)).awarded,true);
  assert.equal((await questTransaction(db,'u1',{kind:'path',id:one},now)).awarded,false);
- assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion);
+ assert.equal((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion,undefined);
  db.docs.get('tacticalManuals/u1').books[b.id].exp=M.totalExpForLevel(5);
  v=await questTransaction(db,'u1',null,now);
  assert.equal(row(v,two).current,2);assert.equal(row(v,two).claimable,true);

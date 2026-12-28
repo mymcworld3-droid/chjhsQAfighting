@@ -15,6 +15,8 @@ on:
       - 'learning-history.cjs'
       - 'learning-followup.cjs'
       - 'learning-helper-evidence.cjs'
+      - 'tests/adaptive-learning-engine-beta-reference-patterns.test.cjs'
+      - 'tests/launch-celebration.test.cjs'
       - 'tests/learning-followup.test.cjs'
       - 'tests/question-helper-discussion.test.cjs'
       - 'public/main-legacy.js'
