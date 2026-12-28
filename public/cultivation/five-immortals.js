@@ -25,9 +25,10 @@ import { playerRepository } from './data/player-repository.js';
   let sessionSerial = 0;
   let lastLoadedCohort = null;
   let lastCleanupAt = 0;
+  let connectionPending = null;
 
   const css = `
-    .five-immortals{margin:0 0 16px;padding:20px 14px;border:1px solid rgba(216,177,93,.24);border-radius:24px;background:linear-gradient(145deg,rgba(27,22,13,.97),rgba(7,7,7,.98));box-shadow:0 20px 60px rgba(0,0,0,.32);overflow:hidden}.five-immortals h3{margin:0;color:#f5e7c3;font-size:19px;font-weight:900;text-align:center;letter-spacing:.12em}.five-immortals>p{margin:7px 0 0;color:#95866b;font-size:10px;text-align:center;line-height:1.7}.five-immortal-rule{margin:14px auto 0;max-width:720px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.five-immortal-rule div{padding:9px;border:1px solid rgba(216,177,93,.12);border-radius:12px;background:rgba(216,177,93,.03);text-align:center}.five-immortal-rule span{display:block;color:#756a58;font-size:7px}.five-immortal-rule b{display:block;margin-top:3px;color:#d8ba72;font-size:10px}.five-immortals-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 44px}.five-immortals-head h3{margin:0}.five-immortals-help{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.5);background:rgba(216,177,93,.08);color:#e8c66f;font-size:17px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 0 0 1px rgba(216,177,93,.05),0 8px 24px rgba(0,0,0,.28);transition:.18s ease}.five-immortals-help:hover,.five-immortals-help[aria-expanded="true"]{background:rgba(216,177,93,.18);border-color:rgba(232,198,111,.82);color:#fff0bd;box-shadow:0 0 18px rgba(216,177,93,.16)}.five-immortal-guide{margin:10px auto 0;max-width:720px;padding:12px;border:1px solid rgba(216,177,93,.16);border-radius:16px;background:rgba(216,177,93,.035)}.five-immortal-guide[hidden]{display:none}.five-immortal-guide>p{margin:0;color:#9b8c70;font-size:9px;text-align:center;line-height:1.75}.five-immortal-guide .five-immortal-rule{margin-top:10px}.five-immortal-guide .five-immortal-extra{margin-top:10px;color:#81755f;font-size:8px}.podium-container{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:48px;min-height:220px}.podium-slot{display:flex;flex-direction:column;align-items:center;width:19%;min-width:0;background:rgba(255,255,255,.025);border:1px solid rgba(216,177,93,.14);border-bottom:none;border-radius:9px 9px 0 0;padding:10px 3px 6px;position:relative}.rank-1{order:3;height:190px;background:linear-gradient(to top,rgba(216,177,93,.14),rgba(255,255,255,.02));border-color:rgba(216,177,93,.46)}.rank-2{order:2;height:158px}.rank-3{order:4;height:142px}.rank-4{order:1;height:124px}.rank-5{order:5;height:108px}.avatar-wrapper{position:absolute;top:-25px;left:50%;transform:translateX(-50%);z-index:4}.rank-1 .avatar-wrapper{top:-37px;filter:drop-shadow(0 0 14px rgba(216,177,93,.45))}.immortal-name{font-size:11px;font-weight:900;color:#f2e4c4;margin-top:23px;text-align:center}.rank-1 .immortal-name{font-size:14px;color:#f6dc93;margin-top:34px}.immortal-subject{font-size:8px;font-weight:900;color:#b89a55;margin-top:3px}.immortal-owner-box{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}.immortal-owner{font-size:9px;color:#b6a98c;text-align:center;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.immortal-record{font-size:8px;color:#d7b96d;font-weight:900}.immortal-status{font-size:7px;color:#8d8067}.immortal-btn{margin-top:4px;padding:5px 3px;width:94%;border-radius:7px;border:1px solid rgba(216,177,93,.38);background:rgba(216,177,93,.09);color:#f0d997;font-size:9px;font-weight:900;cursor:pointer}.immortal-btn:disabled{opacity:.36;cursor:not-allowed}.five-locked{margin-top:14px;text-align:center;color:#9f725f;font-size:9px}.fi-backdrop{position:fixed;inset:0;z-index:8200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.86);backdrop-filter:blur(12px)}.fi-modal{width:min(100%,650px);max-height:90dvh;overflow:auto;border:1px solid rgba(216,177,93,.35);border-radius:26px;background:radial-gradient(circle at 50% 0,rgba(216,177,93,.12),transparent 30%),linear-gradient(145deg,#1a150c,#070707);box-shadow:0 35px 110px rgba(0,0,0,.7);padding:22px;color:#eee1c1}.fi-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.fi-kicker{font-size:8px;letter-spacing:.2em;color:#a58a50;font-weight:900}.fi-head h3{margin:4px 0 0;font-size:24px;color:#f4e2b9}.fi-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:#10100e;color:#aa9a7b}.fi-scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}.fi-scoreboard div{padding:10px;border:1px solid rgba(216,177,93,.12);border-radius:12px;background:rgba(255,255,255,.02);text-align:center}.fi-scoreboard span{display:block;color:#756b59;font-size:7px}.fi-scoreboard b{display:block;margin-top:4px;color:#e0bd69;font-size:16px}.fi-note{padding:9px 11px;border-left:2px solid #b78c39;background:rgba(216,177,93,.04);color:#97886d;font-size:9px;line-height:1.6}.fi-loading{padding:48px 10px;text-align:center;color:#aa9564;font-size:11px}.fi-question{margin-top:16px;padding:16px;border:1px solid rgba(216,177,93,.14);border-radius:18px;background:rgba(255,255,255,.02)}.fi-question h4{margin:0;color:#f0e2c4;font-size:17px;line-height:1.65}.fi-options{display:grid;gap:8px;margin-top:14px}.fi-option{min-height:48px;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1px solid rgba(216,177,93,.14);background:rgba(255,255,255,.025);color:#d8c7a4;text-align:left}.fi-option:hover:not(:disabled){border-color:rgba(216,177,93,.42);background:rgba(216,177,93,.06)}.fi-option span{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.24);color:#dabb68;font-size:9px}.fi-option.correct{border-color:rgba(92,170,112,.55);background:rgba(61,126,76,.12)}.fi-option.wrong{border-color:rgba(190,83,66,.55);background:rgba(143,52,42,.12)}.fi-result{text-align:center;padding:28px 8px 10px}.fi-result-seal{width:74px;height:74px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.4);color:#e4bf65;font:900 30px serif}.fi-result h4{margin:0;color:#f1e1bb;font-size:23px}.fi-result p{color:#9b8d72;font-size:10px;line-height:1.7}.fi-actions{display:flex;justify-content:center;gap:8px;margin-top:15px}.fi-actions button{min-height:40px;padding:0 16px;border-radius:12px;font-size:10px;font-weight:900}.fi-primary{border:1px solid #c69b41;background:linear-gradient(135deg,#9a6d22,#5d3a0c);color:#fff0c7}.fi-ghost{border:1px solid rgba(216,177,93,.2);background:rgba(216,177,93,.04);color:#c8b68d}@media(max-width:640px){.podium-container{gap:3px}.podium-slot{padding-left:1px;padding-right:1px}.immortal-owner{font-size:7px}.immortal-btn{font-size:7px}.five-immortal-rule{grid-template-columns:1fr}.fi-scoreboard{grid-template-columns:repeat(3,1fr)}}
+    .five-immortals[hidden]{display:none!important}#page-gameplay .five-immortals{grid-column:1/-1;min-width:0}.five-immortals{margin:0 0 16px;padding:20px 14px;border:1px solid rgba(216,177,93,.24);border-radius:24px;background:linear-gradient(145deg,rgba(27,22,13,.97),rgba(7,7,7,.98));box-shadow:0 20px 60px rgba(0,0,0,.32);overflow:hidden}.five-immortals h3{margin:0;color:#f5e7c3;font-size:19px;font-weight:900;text-align:center;letter-spacing:.12em}.five-immortals>p{margin:7px 0 0;color:#95866b;font-size:10px;text-align:center;line-height:1.7}.five-immortal-rule{margin:14px auto 0;max-width:720px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.five-immortal-rule div{padding:9px;border:1px solid rgba(216,177,93,.12);border-radius:12px;background:rgba(216,177,93,.03);text-align:center}.five-immortal-rule span{display:block;color:#756a58;font-size:7px}.five-immortal-rule b{display:block;margin-top:3px;color:#d8ba72;font-size:10px}.five-immortals-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 44px}.five-immortals-head h3{margin:0}.five-immortals-help{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.5);background:rgba(216,177,93,.08);color:#e8c66f;font-size:17px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 0 0 1px rgba(216,177,93,.05),0 8px 24px rgba(0,0,0,.28);transition:.18s ease}.five-immortals-help:hover,.five-immortals-help[aria-expanded="true"]{background:rgba(216,177,93,.18);border-color:rgba(232,198,111,.82);color:#fff0bd;box-shadow:0 0 18px rgba(216,177,93,.16)}.five-immortal-guide{margin:10px auto 0;max-width:720px;padding:12px;border:1px solid rgba(216,177,93,.16);border-radius:16px;background:rgba(216,177,93,.035)}.five-immortal-guide[hidden]{display:none}.five-immortal-guide>p{margin:0;color:#9b8c70;font-size:9px;text-align:center;line-height:1.75}.five-immortal-guide .five-immortal-rule{margin-top:10px}.five-immortal-guide .five-immortal-extra{margin-top:10px;color:#81755f;font-size:8px}.podium-container{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:48px;min-height:220px}.podium-slot{display:flex;flex-direction:column;align-items:center;width:19%;min-width:0;background:rgba(255,255,255,.025);border:1px solid rgba(216,177,93,.14);border-bottom:none;border-radius:9px 9px 0 0;padding:10px 3px 6px;position:relative}.rank-1{order:3;height:190px;background:linear-gradient(to top,rgba(216,177,93,.14),rgba(255,255,255,.02));border-color:rgba(216,177,93,.46)}.rank-2{order:2;height:158px}.rank-3{order:4;height:142px}.rank-4{order:1;height:124px}.rank-5{order:5;height:108px}.avatar-wrapper{position:absolute;top:-25px;left:50%;transform:translateX(-50%);z-index:4}.rank-1 .avatar-wrapper{top:-37px;filter:drop-shadow(0 0 14px rgba(216,177,93,.45))}.immortal-name{font-size:11px;font-weight:900;color:#f2e4c4;margin-top:23px;text-align:center}.rank-1 .immortal-name{font-size:14px;color:#f6dc93;margin-top:34px}.immortal-subject{font-size:8px;font-weight:900;color:#b89a55;margin-top:3px}.immortal-owner-box{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}.immortal-owner{font-size:9px;color:#b6a98c;text-align:center;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.immortal-record{font-size:8px;color:#d7b96d;font-weight:900}.immortal-status{font-size:7px;color:#8d8067}.immortal-btn{margin-top:4px;padding:5px 3px;width:94%;border-radius:7px;border:1px solid rgba(216,177,93,.38);background:rgba(216,177,93,.09);color:#f0d997;font-size:9px;font-weight:900;cursor:pointer}.immortal-btn:disabled{opacity:.36;cursor:not-allowed}.five-locked{margin-top:14px;text-align:center;color:#9f725f;font-size:9px}.fi-backdrop{position:fixed;inset:0;z-index:8200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.86);backdrop-filter:blur(12px)}.fi-modal{width:min(100%,650px);max-height:90dvh;overflow:auto;border:1px solid rgba(216,177,93,.35);border-radius:26px;background:radial-gradient(circle at 50% 0,rgba(216,177,93,.12),transparent 30%),linear-gradient(145deg,#1a150c,#070707);box-shadow:0 35px 110px rgba(0,0,0,.7);padding:22px;color:#eee1c1}.fi-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.fi-kicker{font-size:8px;letter-spacing:.2em;color:#a58a50;font-weight:900}.fi-head h3{margin:4px 0 0;font-size:24px;color:#f4e2b9}.fi-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:#10100e;color:#aa9a7b}.fi-scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}.fi-scoreboard div{padding:10px;border:1px solid rgba(216,177,93,.12);border-radius:12px;background:rgba(255,255,255,.02);text-align:center}.fi-scoreboard span{display:block;color:#756b59;font-size:7px}.fi-scoreboard b{display:block;margin-top:4px;color:#e0bd69;font-size:16px}.fi-note{padding:9px 11px;border-left:2px solid #b78c39;background:rgba(216,177,93,.04);color:#97886d;font-size:9px;line-height:1.6}.fi-loading{padding:48px 10px;text-align:center;color:#aa9564;font-size:11px}.fi-question{margin-top:16px;padding:16px;border:1px solid rgba(216,177,93,.14);border-radius:18px;background:rgba(255,255,255,.02)}.fi-question h4{margin:0;color:#f0e2c4;font-size:17px;line-height:1.65}.fi-options{display:grid;gap:8px;margin-top:14px}.fi-option{min-height:48px;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1px solid rgba(216,177,93,.14);background:rgba(255,255,255,.025);color:#d8c7a4;text-align:left}.fi-option:hover:not(:disabled){border-color:rgba(216,177,93,.42);background:rgba(216,177,93,.06)}.fi-option span{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.24);color:#dabb68;font-size:9px}.fi-option.correct{border-color:rgba(92,170,112,.55);background:rgba(61,126,76,.12)}.fi-option.wrong{border-color:rgba(190,83,66,.55);background:rgba(143,52,42,.12)}.fi-result{text-align:center;padding:28px 8px 10px}.fi-result-seal{width:74px;height:74px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(216,177,93,.4);color:#e4bf65;font:900 30px serif}.fi-result h4{margin:0;color:#f1e1bb;font-size:23px}.fi-result p{color:#9b8d72;font-size:10px;line-height:1.7}.fi-actions{display:flex;justify-content:center;gap:8px;margin-top:15px}.fi-actions button{min-height:40px;padding:0 16px;border-radius:12px;font-size:10px;font-weight:900}.fi-primary{border:1px solid #c69b41;background:linear-gradient(135deg,#9a6d22,#5d3a0c);color:#fff0c7}.fi-ghost{border:1px solid rgba(216,177,93,.2);background:rgba(216,177,93,.04);color:#c8b68d}@media(max-width:640px){.podium-container{gap:3px}.podium-slot{padding-left:1px;padding-right:1px}.immortal-owner{font-size:7px}.immortal-btn{font-size:7px}.five-immortal-rule{grid-template-columns:1fr}.fi-scoreboard{grid-template-columns:repeat(3,1fr)}}
   `;
 
   function userData() { return window.getCurrentUserData?.() || null; }
@@ -36,7 +37,7 @@ import { playerRepository } from './data/player-repository.js';
   function seatId(group, role) { return group + '__' + role; }
   function eligible() { return !!currentGroup() && currentScore() >= TRIBULATION_SCORE; }
   function roleById(id) { return ROLES.find((r) => r.id === id) || null; }
-  function ownerRecord(id) { return Math.max(0, Number(owners[id]?.challengeScore) || 0); }
+  function ownerRecord(id) { return lastLoadedCohort === currentGroup() ? Math.max(0, Number(owners[id]?.challengeScore) || 0) : 0; }
   function escapeHtml(value) { return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;'); }
 
   function toast(message) {
@@ -239,6 +240,7 @@ import { playerRepository } from './data/player-repository.js';
     if (!role || !user) { toast('請先登入，才能問鼎五仙。'); return; }
     if (!currentGroup()) { toast('請先到設定頁設定年級，才能查看及問鼎五仙。'); return; }
     if (!eligible()) { toast(`只有渡劫以上修士（${TRIBULATION_SCORE} 修為）能問鼎五仙。`); return; }
+    if (lastLoadedCohort !== currentGroup()) { toast('仙位紀錄尚未讀取，請稍後再試。'); return; }
     const serial = ++sessionSerial;
     challenge = { active: true, serial, cohort: currentGroup(), attemptId: Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9), role, streak: 0, questionNumber: 0, target: ownerRecord(roleId), busy: false, question: null, seenQuestions: [], nextPromise: null };
     ensureModal();
@@ -390,11 +392,11 @@ import { playerRepository } from './data/player-repository.js';
       return;
     }
     const sorted = [...ROLES].sort((a, b) => ownerRecord(b.id) - ownerRecord(a.id) || a.id.localeCompare(b.id));
-    const renderData = ROLES.map((role) => ({ ...role, rank: sorted.findIndex((item) => item.id === role.id) + 1, owner: owners[role.id] || null }));
+    const renderData = ROLES.map((role) => ({ ...role, rank: sorted.findIndex((item) => item.id === role.id) + 1, owner: lastLoadedCohort === cohort ? (owners[role.id] || null) : null }));
     container.innerHTML = renderData.map((role) => {
       const owner = role.owner;
       const mine = owner?.uid === uid;
-      const canTry = !!uid && !!cohort && eligible();
+      const canTry = !!uid && !!cohort && lastLoadedCohort === cohort && eligible();
       return `<div class="podium-slot rank-${role.rank}"><div class="avatar-wrapper">${avatarHtml(owner?.equipped, role.rank === 1)}</div><div class="immortal-name">${role.name}</div><div class="immortal-subject">${role.subject} · ${role.desc}</div><div class="immortal-owner-box">${owner ? `<div class="immortal-owner">${escapeHtml(owner.displayName || '無名仙客')}</div><div class="immortal-record">連答 ${ownerRecord(role.id)} 題</div><div class="immortal-status">${mine ? '你的仙位' : '在榜仙主'}</div>` : `<div class="immortal-owner" style="color:#625949">仙位懸空</div><div class="immortal-record">紀錄 0 題</div>`}<button class="immortal-btn" data-immortal="${role.id}" ${canTry ? '' : 'disabled'}>${mine ? '刷新紀錄' : owner ? '挑戰仙主' : '問鼎仙位'}</button></div></div>`;
     }).join('');
     container.querySelectorAll('[data-immortal]').forEach((button) => { button.onclick = () => startChallenge(button.dataset.immortal); });
@@ -409,16 +411,16 @@ import { playerRepository } from './data/player-repository.js';
       style.textContent = css;
       document.head.appendChild(style);
     }
-    const rank = document.getElementById('page-rank');
-    if (!rank) return;
+    const entries = document.getElementById('page-gameplay')?.querySelector('.gameplay-entries');
+    if (!entries) return null;
     let box = document.getElementById('five-immortals');
     if (!box) {
       box = document.createElement('section');
       box.id = 'five-immortals';
       box.className = 'five-immortals';
+      box.hidden = true;
       box.innerHTML = `<div class="five-immortals-head"><h3>九州五大仙</h3><button id="five-immortals-help" class="five-immortals-help" type="button" aria-label="查看五大仙遊戲方式" aria-expanded="false" title="遊戲方式">!</button></div><div id="five-immortals-guide" class="five-immortal-guide" hidden><p>渡劫以上方可問鼎 · 依學制出題 · 一錯即止 · 1920 修為先入半仙 · 榜上五席方為真仙</p><div class="five-immortal-rule"><div><span>境界門檻</span><b>渡劫 · 1320 修為</b></div><div><span>問鼎方式</span><b>連續答對直到答錯</b></div><div><span>挑戰限制</span><b>無限次嘗試</b></div></div><p class="five-immortal-extra">每一仙位對應固定科目；挑戰沒有總題數，也沒有次數限制。一路答到第一次答錯為止，只有嚴格超過目前紀錄才能奪位，同分不換榜；每名修士同時只能據有一席仙位。真仙境界須同時達到 1920 修為並在榜；掉榜後恢復半仙，修為保留。</p></div><div id="five-immortal-list" class="podium-container"></div><div id="five-immortal-lock" class="five-locked"></div>`;
-      const anchor = rank.querySelector('.glass-panel') || rank.firstElementChild;
-      if (anchor) anchor.before(box); else rank.prepend(box);
+      entries.after(box);
     }
     const helpButton = box.querySelector('#five-immortals-help');
     const guide = box.querySelector('#five-immortals-guide');
@@ -429,21 +431,49 @@ import { playerRepository } from './data/player-repository.js';
         helpButton.setAttribute('aria-expanded', String(!guide.hidden));
       });
     }
-    render();
+    return box;
+  }
+
+  function boardVisible() {
+    const box = document.getElementById('five-immortals');
+    const page = document.getElementById('page-gameplay');
+    return !!box && !box.hidden && !!page && !page.classList.contains('hidden');
+  }
+
+  function refreshOwners() {
+    if (connectionPending) return connectionPending;
+    // The normal leaderboard and True Immortal qualification each have their
+    // own data flows. Only load the challenge board after an explicit opening.
+    connectionPending = (db ? loadOwners() : connect()).finally(() => { connectionPending = null; });
+    return connectionPending;
   }
 
   function boot() {
-    mount();
-    connect();
-    window.addEventListener('xiuxian:stats-updated', render);
+    const entry = document.getElementById('gameplay-five-immortals-entry');
+    if (!entry) return;
+    entry.addEventListener('click', () => {
+      const box = mount();
+      if (!box) return;
+      box.hidden = !box.hidden;
+      entry.setAttribute('aria-expanded', String(!box.hidden));
+      if (!box.hidden) {
+        render();
+        void refreshOwners();
+      }
+    });
+    window.addEventListener('xiuxian:stats-updated', () => { if (boardVisible()) render(); });
     const refreshIfCohortChanged = () => {
-      if (currentGroup() !== lastLoadedCohort && db) void loadOwners();
+      if (!boardVisible()) return;
+      if (currentGroup() !== lastLoadedCohort) void refreshOwners();
       else render();
     };
     window.addEventListener('xiuxian:user-data-ready', refreshIfCohortChanged);
     window.addEventListener('xiuxian:quest-progress-updated', refreshIfCohortChanged);
-    window.addEventListener('focus', () => { if (db) loadOwners(); });
-    window.addEventListener('xiuxian:appearance-updated', () => { if (db) void loadOwners(); });
+    window.addEventListener('focus', () => { if (boardVisible()) void refreshOwners(); });
+    window.addEventListener('xiuxian:appearance-updated', () => { if (boardVisible()) void refreshOwners(); });
+    window.addEventListener('xiuxian:page-switched', () => {
+      if (boardVisible()) void refreshOwners();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
