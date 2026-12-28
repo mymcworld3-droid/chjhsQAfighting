@@ -17,13 +17,12 @@ test('all 26 live catalog tasks have exactly their own destination; no invented 
  assert.deepEqual(active.filter(q=>q.metric==='trialStage').map(q=>q.target),[1,5,10]);
  assert.deepEqual(active.filter(q=>q.metric==='weaponDungeonClear').map(q=>q.target),[1,3,6,10,15,21,28]);
 });
-test('actual early realm excludes future unlocked previews, supports early objectives and removes achieved but unclaimed',()=>{
+test('automatic realm progression does not highlight path task destinations',()=>{
  const s=snapshot(0),state=G.select(s,opts);
  assert.equal(state.kind,'normal');
  const tasks=G.activeTasks(s,state);
- assert.ok(tasks.some(q=>q.id==='path-meditation'));
- assert.ok(tasks.some(q=>q.id==='path-first-answer'));
- assert.ok(!tasks.some(q=>q.destination==='weaponDungeon'||q.destination==='trial'));
+ assert.deepEqual(tasks,[]);
+ assert.ok(s.pathRows.some(q=>q.id==='path-first-answer'&&!q.complete),'optional tasks remain available in their own view');
  const complete=snapshot(19,0,1,{stats:{totalCorrect:1},progress:{totals:{weaponUpgrade:3}}});
  const result=G.activeTasks(complete,G.select(complete,opts));
  assert.equal(result.length,0);

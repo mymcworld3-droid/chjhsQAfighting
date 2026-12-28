@@ -54,7 +54,7 @@ test('nearest available objective wins without suggesting locked or already clai
   data.weekly = [quest('weekly', 45, 50)];
   assert.equal(ctx.recommendedQuest().q.id, 'weekly');
   data.weekly[0].claimed = true;
-  assert.equal(ctx.recommendedQuest().q.id, 'path');
+  assert.equal(ctx.recommendedQuest().q.id, 'daily','legacy path receipts are not recommendations');
 });
 
 test('rollover and account changes cannot expose expired rewards or another player snapshot', () => {
@@ -63,7 +63,7 @@ test('rollover and account changes cannot expose expired rewards or another play
   data.daily = [quest('daily', 10, 10, { claimable: true })];
   data.weekly = [quest('weekly', 10, 10, { claimable: true })];
   rollover();
-  assert.equal(ctx.recommendedQuest().q.id, 'path');
+  assert.equal(ctx.recommendedQuest(), null,'expired daily and weekly rows never return');
   user({ uid: 'u2' });
   assert.equal(ctx.recommendedQuest(), null);
   ctx.renderSpotlight();
@@ -152,25 +152,25 @@ test('home progress meter reads numeric quest data, clears missing and cross-acc
   user({uid:'u2'});ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
 });
 
-test('a later ready path task is recommended even if the first task is incomplete',()=>{
+test('even ready legacy path rewards do not replace daily recommendations',()=>{
  const {ctx,data}=fixture();
  data.path=quest('first',0,10,{claimable:false});
  data.pathRows=[data.path,quest('later',10,10,{claimable:true}),quest('future',10,10,{locked:true,claimable:false})];
- assert.equal(ctx.recommendedQuest().q.id,'later');
+ assert.equal(ctx.recommendedQuest(),null);
 });
 
-test('promotion glow requires a current-account confirmed ready state and stops after settlement',()=>{
+test('retired manual promotion glow stays disabled even with a cached ready state',()=>{
  const {ctx,data,rootClasses,user}=fixture();
  const flag='qa-realm-promotion-ready';
  data.pathRows=[];data.realmGate={currentId:'path-qi-five',earned:20,reserve:1,next:{id:'path-foundation',realm:'築基',score:20,missingTasks:[],needsSeat:false,ready:true}};
  ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false,'optimistic data cannot enable glow');
  ctx.setServer(data);ctx.syncQuestIndicator();
- assert.equal(rootClasses.has(flag),true);
+ assert.equal(rootClasses.has(flag),false);
  ctx.setPromotion(true);ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false);
  ctx.setPromotion(false);ctx.syncQuestIndicator();
- assert.equal(rootClasses.has(flag),true);
+ assert.equal(rootClasses.has(flag),false);
  ctx.markStale();ctx.syncQuestIndicator();assert.equal(rootClasses.has(flag),false,'invalidated server data cannot enable glow');
   ctx.setServer({...data,realmGate:{...data.realmGate,next:{...data.realmGate.next,ready:false}}});ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false);

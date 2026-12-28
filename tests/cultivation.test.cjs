@@ -250,16 +250,16 @@ test('ordinary streaks never create Dao-heart shields or bonus cultivation', asy
   assert.equal(h.context.currentUserData.stats.goldenCoreShield, undefined);
 });
 
-test('foundation answers bank cultivation at 79 until manual promotion', async () => {
+test('foundation answers advance automatically to Golden Core and use the new realm reward', async () => {
   const h=setup(79);
   await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore,79);
-  assert.equal(h.context.currentUserData.stats.realmDungeonGateV1.reserve,1);
+  assert.equal(h.context.currentUserData.stats.totalScore,80);
+  assert.deepEqual(h.context.currentUserData.stats.realmDungeonGateV1,{version:2,manualPromotion:false,highestScore:80,reserve:0});
   assert.equal(h.context.currentUserData.stats.gold,25);
   h.newQuiz();await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore,79);
-  assert.equal(h.context.currentUserData.stats.realmDungeonGateV1.reserve,2);
-  assert.equal(h.context.currentUserData.stats.gold,50);
+  assert.equal(h.context.currentUserData.stats.totalScore,82);
+  assert.equal(h.context.currentUserData.stats.realmDungeonGateV1.reserve,0);
+  assert.equal(h.context.currentUserData.stats.gold,55);
 });
 test('Golden Core realm gives +2 correct, deducts one for mistakes and leaves skips unpenalized', async () => {
   const h = setup(80);

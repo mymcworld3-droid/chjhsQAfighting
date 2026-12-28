@@ -74,7 +74,7 @@ test('tower selector is a gameplay subview and not a modal',()=>{
  assert.match(src,/querySelector\('#page-gameplay \.gameplay-shell'\)/);
  assert.match(src,/createElement\('section'\)/);
  assert.match(src,/host\.append\(panel\)/);
- assert.match(src,/data-sect-back-source="local"/);
+ assert.match(src,/data-sect-back-source=\\?"local\\?"/);
  assert.doesNotMatch(src,/showModal\(|::backdrop|createElement\('dialog'\)/);
 });
 

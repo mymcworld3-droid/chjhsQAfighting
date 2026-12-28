@@ -93,7 +93,8 @@ test('D1 retains authoritative earning evidence, deduplicates repeated submissio
   const { db }=setup();
   await started(db);
   const intro=await status(db);
-  assert.equal(intro.balance,50);
+  // Automatically attained realm also grants the authoritative path milestone reward.
+  assert.equal(intro.balance,70);
   await Promise.all([
     credit(db,live,'第一題','proof-1'),
     credit(db,live,'第一題','proof-2')
@@ -106,7 +107,7 @@ test('D1 retains authoritative earning evidence, deduplicates repeated submissio
   assert.equal(daily.contribution,20);
   assert.equal(daily.global,20);
   assert.equal(daily.meditation,1);
-  assert.equal(daily.balance,90);
+  assert.equal(daily.balance,110);
   await credit(db,live+R.DAY,'第二題','proof-1');
   const tomorrow=await status(db, live+R.DAY);
   assert.equal(tomorrow.today,0);

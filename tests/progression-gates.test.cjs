@@ -260,7 +260,7 @@ test('startup completion closes cloud banks before revealing home and opens them
   const transitionOpen = legacy.indexOf("curtain.classList.add('is-opening')", transitionStart);
   assert.ok(transitionStart >= 0 && coveredSwitch > transitionStart && transitionOpen > coveredSwitch,
     'clouds close first, home is mounted while covered, then clouds open');
-  assert.match(legacy, /enterHomeWithStartupCloudCurtain\(\)[\s\S]*?await playStartupCloudCurtain\(\(\) =>/);
+  assert.match(legacy, /enterHomeWithStartupCloudCurtain\(\)[\s\S]*?await playStartupCloudCurtain\(async \(\) =>/);
 });
 
 test('startup cloud curtain uses two full-screen overlapping PNG layers and preloads them early', () => {

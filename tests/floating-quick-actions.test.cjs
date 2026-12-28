@@ -8,8 +8,8 @@ const nav = index.slice(index.indexOf('<nav id="bottom-nav"'), index.indexOf('<d
 
 test('home practice retains solo entry and intentionally omits the duel shortcut', () => {
   assert.match(home, /<section class="home-practice" aria-label="今日修行">/);
-  assert.match(home, /id="btn-home-start"[^>]*onclick="[^"]*data-home-novice[^"]*\? startQuizFlow\(\) : startFreeQuizFlow\(\)"/);
-  assert.match(index, /id="gameplay-trial-entry"[^>]*onclick="startQuizFlow\(\)"/);
+  assert.match(home, /id="btn-home-start"[^>]*onclick="startFreeQuizFlow\(\)"/);
+  assert.match(index, /id="gameplay-trial-entry"[^>]*onclick="window\.openTowerMenu\?\.\(\)"/);
   assert.doesNotMatch(home, /id="btn-home-pvp"|>鬥法論道</);
   assert.doesNotMatch(nav, /xiuxian-quick-actions|btn-home-start|btn-home-pvp/);
   assert.equal((index.match(/id="btn-home-start"/g)||[]).length,1);
@@ -19,9 +19,10 @@ test('home practice retains solo entry and intentionally omits the duel shortcut
 test('secondary records are available through a native collapsed disclosure with their data bindings intact', () => {
   const records = home.match(/<details class="home-records">([\s\S]*?)<\/details>/);
   assert.ok(records);
+  assert.doesNotMatch(home,/id="story-archive-launcher"/);
   assert.match(records[1], /<summary>修行紀錄/);
   for (const id of ['display-score','display-accuracy','display-streak','display-best-streak']) assert.match(records[1],new RegExp(`id="${id}"`));
-  for (const id of ['quest-open','story-archive-launcher','xiuxian-meditate','xiuxian-path','sect-learning-entry','quest-spotlight']) assert.match(home,new RegExp(`id="${id}"`));
+  for (const id of ['quest-open','xiuxian-meditate','xiuxian-path','sect-learning-entry','quest-spotlight']) assert.match(home,new RegExp(`id="${id}"`));
 });
 
 test('the review stylesheet is loaded before app startup and obsolete floating-action geometry is removed', () => {

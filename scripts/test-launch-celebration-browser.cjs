@@ -124,13 +124,13 @@ async function run(name, options = {}) {
     };
     const warmRequests=[];
     page.on('request',req=>{if(req.url().includes('/assets/launch-celebration/'))warmRequests.push(new URL(req.url()).pathname.split('/').at(-1));});
-    // Cold cache: withhold the hero response, ensure the home is not revealed
+    // Cold cache: withhold a critical scene response, ensure home is not revealed
     // before the actual image has decoded, then release the same request.
     let releaseHero,heroRequested,heroContinued;
     const continued=new Promise(resolve=>{heroContinued=resolve;});
     const held=new Promise(resolve=>{releaseHero=resolve;});
     const requested=new Promise(resolve=>{heroRequested=resolve;});
-    const heroRoute='**/assets/launch-celebration/hero-landscape.webp';
+    const heroRoute='**/assets/home-v2/portal-bamboo-320.webp';
     await page.route(heroRoute,async route=>{heroRequested();await held;await route.continue();heroContinued();});
     const navigation=page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
     await requested;await navigation;
@@ -139,9 +139,8 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
     const first=await page.evaluate(()=>window.__firstHomeArt);
     assert.equal(first.timedOut,false);
-    assert.equal(first.ready.length,first.total);
-    assert.equal(first.total,18);
-    for(const file of ['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg'])
+    assert.equal(first.total,3,'only the three first-frame scene assets block startup');
+    for(const file of ['sect-portrait-540.webp','portal-bamboo-320.webp','portal-ring.svg'])
       assert.ok(first.ready.includes('/assets/home-v2/'+file),file);
     const layers=page.locator('#page-home .home-action-art');
     assert.equal(await layers.count(),3);
@@ -150,21 +149,30 @@ async function run(name, options = {}) {
       const paint=await layer.evaluate(el=>{const css=getComputedStyle(el),rect=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();return {visible:css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>0,position:css.position,width:rect.width,height:rect.height,parentWidth:parent.width,parentHeight:parent.height,mask:css.maskImage||css.webkitMaskImage};});
       assert.ok(paint.visible&&paint.position==='absolute'&&paint.width>0&&paint.height>0&&Math.abs(paint.width-paint.parentWidth)<=4&&Math.abs(paint.height-paint.parentHeight)<=4&&paint.mask.includes('gradient'),JSON.stringify(paint));
     }
-    // All real event assets must be requested and decoded before entering.
-    await page.waitForFunction(()=>window.__launchWarmup?.total>0 &&
-      window.__launchWarmup.ready.length===window.__launchWarmup.total &&
-      window.__launchWarmup.active===0,{},{timeout:45000});
-    const warmed=await page.evaluate(()=>window.__launchWarmup);
-    assert.equal(warmed.failed.length,0);
-    const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
-      .filter(file=>/\.(webp|png)$/i.test(file)&&file!=='founder-sword-icon.webp')
-      .map(file=>'/assets/launch-celebration/'+file);
-    expectedArt.push('/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp');
-    assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
+    // Startup intentionally loads only the visible celebration tile. Verify
+    // the group's actual decoded assets after each user-intent navigation.
+    const overviewArt=['hero-landscape.webp','seal-mark.webp',...['login','daily','starter','realm','community','trial'].map(x=>'activity-'+x+'.webp'),'promo-seals.webp'];
+    const communityArt=Array.from({length:5},(_,i)=>'community-stage-'+(i+1)+'.webp');
+    const shopArt=['shop-portrait.webp','promo-collection.webp','founder-sword.webp','skin-liuguang.webp','skin-zhenyue.webp','skin-zhuxing.webp','frame-first-light.png','title-first-disciple.webp','title-path-begins.webp','title-builder.webp','title-pioneer.webp','founder-token.webp','/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'];
+    const trialArt=['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp','guardian-idle.webp','guardian-windup.webp','guardian-attack.webp','qingyun-cut-cloud.webp','qingyun-return-wind.webp','qingyun-open-sky.webp'];
+    const waitDecodedGroup=async files=>{
+      const expected=files.map(file=>file.startsWith('/')?file:'/assets/launch-celebration/'+file);
+      await page.waitForFunction(expected=>{
+        const warm=window.__launchWarmup;
+        return !!warm&&expected.every(url=>warm.ready.includes(url))&&warm.active===0&&warm.pending===0;
+      },expected,{timeout:45000});
+      const warmed=await page.evaluate(()=>window.__launchWarmup);
+      assert.deepEqual(warmed.failed,[]);
+      return warmed;
+    };
+    const initialWarm=await waitDecodedGroup(overviewArt.slice(0,2));
+    assert.deepEqual(initialWarm.ready.slice().sort(),overviewArt.slice(0,2).map(file=>'/assets/launch-celebration/'+file).sort());
+    assert.equal(initialWarm.total,new Set([...overviewArt,...communityArt,...shopArt,'shop-landscape.webp',...trialArt]).size);
     assert.equal(await page.locator('#page-home').isVisible(),true);
-    for(const file of ['hero-landscape.webp','activity-login.webp','promo-seals.webp','shop-portrait.webp','shop-landscape.webp','skin-liuguang.webp','frame-first-light.png','community-stage-5.webp','ancestral-hall-board.webp','guardian-attack.webp','qingyun-open-sky.webp']){
-      assert.ok(warmRequests.includes(file),'not preloaded: '+file);
-    }
+    // The home fixture intentionally displays a peer's builder title, so its image
+    // is a visible home resource rather than speculative shop prefetch.
+    for(const file of [...communityArt,...shopArt,...trialArt].filter(file=>!file.startsWith('/')&&file!=='title-builder.webp'))
+      assert.ok(!warmRequests.includes(file),'unvisited activity must not preload: '+file);
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(()=>{
@@ -186,6 +194,7 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry]').click();
     const center=page.locator('#page-launch-celebration');
     await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    await waitDecodedGroup(overviewArt);
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     assert.equal(await page.locator('.app-corner-header').isHidden(),true);
     const full=await page.locator('main').boundingBox();
@@ -239,6 +248,7 @@ async function run(name, options = {}) {
     }
     await page.setViewportSize({width:390,height:844});
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
+    await waitDecodedGroup(communityArt);
     assert.deepEqual(await decodedFiles(center.locator('.launch-stage-thumb')),
       [1,2,3,4,5].map(stage=>`community-stage-${stage}.webp`));
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-1.webp']);
@@ -267,6 +277,7 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     const shop=page.locator('#page-launch-shop');
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-portrait.webp');
+    await waitDecodedGroup(shopArt);
     assert.equal(await shop.locator('.launch-vault-group').count(),4);
     assert.equal(await shop.locator('.launch-treasure-feature').count(),1);
     assert.equal(await shop.locator('.launch-vault-slot').count(),10);
@@ -329,8 +340,11 @@ async function run(name, options = {}) {
       const probe=document.createElement('span');probe.style.backgroundColor=expected;document.body.append(probe);
       const same=getComputedStyle(el).backgroundColor===getComputedStyle(probe).backgroundColor;probe.remove();return same;
     }),true);
-    assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),1);
+    // The current wardrobe has one route-level back button; the old
+    // shop shortcut has been removed to keep the page focused on cosmetics.
+    assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),0);
     assert.equal(await profile.getByRole('button',{name:'返回宗門'}).count(),1);
+    assert.equal(await profile.locator('[data-sect-back-source=route]').count(),1);
     assert.equal(await profile.locator('.launch-wardrobe-group').count(),4);
     assert.equal(await profile.locator('.launch-wardrobe-group:visible').count(),1);
     assert.equal(await profile.locator('[data-wardrobe-group=avatar]').isVisible(),true);
@@ -441,6 +455,9 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
     const trial=page.locator('#page-launch-trial');
     await checkBackground(trial.locator('.launch-trial-poster'),'ancestral-hall-entry.webp');
+    await waitDecodedGroup(trialArt);
+    for(const file of [...overviewArt,...communityArt,...shopArt,...trialArt,'shop-landscape.webp'].filter(file=>!file.startsWith('/')))
+      assert.ok(warmRequests.includes(file),'unrequested after visiting activity: '+file);
     assert.deepEqual(await decodedFiles(trial.locator('.launch-guardian-poster img')),['guardian-portrait.webp']);
     assert.equal(await trial.locator('[data-launch=start]').count(),1);
     assert.deepEqual(await trial.locator('.launch-trial-node strong').allTextContents(),['築基','金丹','化神']);
@@ -513,9 +530,15 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'返回宗門'}).click();
     await setAdmin(true);
     await page.reload();
-    await page.waitForFunction(()=>window.__launchWarmup?.ready.includes('/assets/launch-celebration/hero-landscape.webp'));
+    // Admin accounts bypass the settling status request and therefore do not
+    // enqueue speculative warmup on home. Verify the visible tile, then the
+    // decoded overview after navigating into the isolated preview.
+    await checkBackground(page.locator('[data-launch-entry]'),'hero-landscape.webp');
+    assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] img')),['seal-mark.webp','hero-landscape.webp']);
     await page.locator('[data-launch-entry]').click();
     await center.getByText('管理員預覽',{exact:true}).waitFor();
+    await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    await waitDecodedGroup(overviewArt);
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     await page.setViewportSize({width:1180,height:820});
     await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('admin-overview-1180');

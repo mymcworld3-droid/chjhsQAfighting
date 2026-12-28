@@ -2,6 +2,15 @@ name: Realm guidance browser acceptance
 on:
   push:
     branches: [Online]
+  pull_request:
+    branches: [Online]
+    paths:
+      - 'scripts/test-realm-*browser.cjs'
+      - 'scripts/test-realm-release-perf.cjs'
+      - 'tests/realm-*.test.cjs'
+      - 'public/cultivation/realm-guidance.js'
+      - 'public/cultivation/quest-system.js'
+      - '.github/workflows/realm-guidance-browser.yml'
   workflow_dispatch:
 jobs:
   guidance:
