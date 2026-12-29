@@ -107,6 +107,14 @@ body.ui-cleanup.xianxia-theme:has(:is(#page-learning.active-page, #page-daily-vo
   color: var(--dv-ink);
   font: 700 clamp(19px, 4.3vw, 25px)/1.35 var(--xq-serif, serif);
 }
+/* Keep the real heading for section labelling and the date in the content.
+   Local Back and title remain available when the shared masthead is inactive. */
+body.sect-v3-ready:has(#sect-page-title:not([hidden])) #page-daily-vocabulary.active-page #daily-vocabulary-title {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);
+}
+body.sect-v3-ready:has(#sect-page-title:not([hidden])) #page-daily-vocabulary.active-page .dv-header {
+  min-height:0;margin-block-end:var(--qy-space-2);padding-block:var(--qy-space-1);
+}
 .dv-header time {
   color: var(--dv-soft);
   font-size: 12px;
