@@ -138,6 +138,11 @@ html body.xianxia-theme.sect-v3-ready #quest-dialog .quest-claim:not(:disabled) 
 .sect-settings-control:focus-visible{outline:2px solid #ffe7a8;outline-offset:-3px}
 .sect-settings-control:disabled{opacity:.5}
 @media(max-width:420px){
+  /* Long page names may occupy two lines within the existing 44px control row. */
+  #sect-page-title {
+    white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+    font-size:var(--qy-title-item);line-height:1.15;
+  }
   .sect-page-heading {max-inline-size:calc(100% - 24vw - 106px - max(10px,env(safe-area-inset-left)) - env(safe-area-inset-right))}
   html body.sect-v3-ready > header.app-corner-header > div{max-width:67%;gap:2px}
   html body.sect-v3-ready > header.app-corner-header > div > :is(#user-info,#launch-header-title){min-width:0;max-width:24vw;overflow:hidden}
