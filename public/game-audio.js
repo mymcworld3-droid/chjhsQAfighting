@@ -376,11 +376,13 @@
     function mount() {
       const page = doc?.getElementById('page-settings');
       if (!page || doc.getElementById('game-audio-settings')) return;
-      const link = doc.createElement('link'); link.rel = 'stylesheet'; link.href = 'styles/game-audio.css'; doc.head.appendChild(link);
+      const link = doc.createElement('link'); link.rel = 'stylesheet'; link.href = 'styles/game-audio.css?v=20261229-settings-heading'; doc.head.appendChild(link);
       const panel = doc.createElement('section'); panel.id = 'game-audio-settings'; panel.className = 'glass-panel game-audio-settings';
       panel.setAttribute('aria-label', '音效設定');
       panel.innerHTML = '<div><h3>音效</h3><p>答題、戰鬥與獎勵提示音</p></div><button type="button" role="switch" aria-label="遊戲音效" data-sfx-toggle></button><label for="game-sfx-volume">音量 <output for="game-sfx-volume"></output><input id="game-sfx-volume" type="range" min="0" max="100" step="1"></label><button type="button" data-sfx-preview>試聽</button>';
-      page.querySelector('h2')?.after(panel);
+      // Keep settings controls outside the page-heading's visual/accessibility wrapper.
+      const heading = page.querySelector('.settings-heading') || page.querySelector('h2');
+      if (heading) heading.after(panel); else page.prepend(panel);
       panel.querySelector('[data-sfx-toggle]').addEventListener('click', () => {
         setPreferences({ enabled: !preferences().enabled }); void unlock();
       });
