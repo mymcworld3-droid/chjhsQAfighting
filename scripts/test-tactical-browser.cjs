@@ -1181,6 +1181,7 @@ async function main(){
       for(let i=0;i<3;i++){
         await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
         await view.locator('#story-modal .story-next').click();
+      }
       await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-quiz]').disabled,undefined,{timeout:30000});
       const layout=await view.evaluate(()=>{
         const board=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)'),fx=document.querySelector('.tc-moyuan-fx'),a=board.getBoundingClientRect(),b=fx.getBoundingClientRect();
