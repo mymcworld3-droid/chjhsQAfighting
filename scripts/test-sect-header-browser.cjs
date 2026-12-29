@@ -65,17 +65,21 @@ async function main(){
           return {title:rect(el.querySelector('h2')),sharedTitle:h&&!h.hidden?h.textContent:null,sharedTitleRect:h&&!h.hidden?rect(h):null,titleFits:h&&!h.hidden?h.scrollWidth<=h.clientWidth+1&&h.scrollHeight<=h.clientHeight+1:null,back:rect(d.getElementById('sect-back')),right:rect(d.querySelector('header.app-corner-header > div')),main:rect(d.querySelector('body > main')),scrollWidth:d.documentElement.scrollWidth,clientWidth:d.documentElement.clientWidth};
         });
         assert.ok(layout.scrollWidth<=layout.clientWidth+1,JSON.stringify(layout));
-        if(['page-learning','page-daily-vocabulary'].includes(id)){
-          assert.equal(layout.sharedTitle,id==='page-learning'?'學習':'每日英文單字');
+        if(['page-learning','page-daily-vocabulary','page-rank'].includes(id)){
+          assert.equal(layout.sharedTitle,{'page-learning':'學習','page-daily-vocabulary':'每日英文單字','page-rank':'九州仙榜'}[id]);
           assert.ok(layout.sharedTitleRect.width>0&&layout.titleFits,JSON.stringify(layout));
           assert.ok(layout.back.right<=layout.sharedTitleRect.x&&layout.sharedTitleRect.right<=layout.right.x,JSON.stringify(layout));
           assert.ok(layout.sharedTitleRect.y>=layout.back.y-1&&layout.sharedTitleRect.bottom<=layout.back.bottom+1&&layout.sharedTitleRect.bottom<=layout.main.y+1,JSON.stringify(layout));
-          const titleId=id==='page-learning'?'learning-page-title':'daily-vocabulary-title';
+          const titleId={'page-learning':'learning-page-title','page-daily-vocabulary':'daily-vocabulary-title','page-rank':'rank-page-title'}[id];
           const original=section.locator('#'+titleId);
           assert.equal(await original.count(),1);
           assert.equal(await section.getAttribute('aria-labelledby'),titleId);
           assert.ok(await original.evaluate(el=>(el.closest('.learning-heading')||el).getBoundingClientRect().width<=1.1));
           if(id==='page-daily-vocabulary')assert.ok(await section.locator('[data-dv-date]').isVisible());
+          if(id==='page-rank'){
+            const refresh=await section.locator('#leaderboard-refresh').boundingBox();
+            assert.ok(refresh&&refresh.height>=43&&refresh.x>=0&&refresh.y>=layout.main.y-1&&refresh.x+refresh.width<=width+1,JSON.stringify(refresh));
+          }
         }else assert.equal(layout.sharedTitle,null,'unmigrated page retains original heading');
         report.push({id,width,height,...layout});
         await page.screenshot({path:path.join(out,engine+'-'+id+'-'+width+'x'+height+'.png'),animations:'disabled'});
@@ -97,6 +101,9 @@ async function main(){
     await back.click();await at('#page-home.active-page').waitFor();
     await at('#sect-menu-open').click();await menu.getByRole('button',{name:'九州仙榜',exact:true}).click();
     await capture('page-rank');
+    await at('#leaderboard-refresh').click();
+    await at('#page-rank.active-page #leaderboard-body').waitFor();
+    assert.equal(await at('#sect-page-title').textContent(),'九州仙榜');
     await back.click();await at('#page-home.active-page').waitFor();
     await at('#sect-settings').click();await capture('page-settings');
     await back.click();await at('#page-home.active-page').waitFor();
