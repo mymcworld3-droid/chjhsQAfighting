@@ -94,6 +94,7 @@ const XIUXIAN_FEATURE_MODULES = [
   './cultivation/player-growth-feedback.js',
   './cultivation/dongtian.js',
   './cultivation/opportunity-dongtian.js',
+  './cultivation/story/story-engine.js',
   './cultivation/admin-self-transfer.js',
   './cultivation/admin-account-manager.js',
   './cultivation/admin-player-analytics.js',
@@ -220,8 +221,8 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
-      } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-context-assets-v2`);
+      } else if (modulePath === './cultivation/tactical-combat.js' || modulePath === './cultivation/story/story-engine.js') {
+        loadedModule = await import(`${modulePath}?v=20261230-home-trial-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/five-immortals.js') {

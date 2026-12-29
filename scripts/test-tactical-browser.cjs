@@ -1049,8 +1049,7 @@ async function main(){
     }finally{await a.page.context().close();await b.page.context().close();}
   }
   try{
-    // These existing CI lanes now validate the replacement for the retired
-    // story encounters, in both Chromium and WebKit, rather than playing them.
+    // Validate the restored story-enabled entry and legacy room migration in both browsers.
     if(process.env.TACTICAL_SHEN_ONLY||process.env.TACTICAL_MOYUAN_ONLY){
       const floor=process.env.TACTICAL_SHEN_ONLY?5:4,now=Date.now(),seed='0123456789abcdef0123456789abcdef';
       db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:floor,best:floor-1}});
@@ -1087,13 +1086,15 @@ async function main(){
         const pointer=db.records.get(service.PLAYERS+'/u1'),room=db.records.get(service.ROOMS+'/'+pointer.roomIds.pve);
         assert.equal(room.trial.stage,floor);
         assert.notEqual(room.moyuanPending,true);
-        assert.notEqual(room.objective?.stage5Rescue,true);
+        assert.equal(!!room.objective?.stage5Rescue,floor===5);
+        assert.equal(!!room.moyuanFirstRound,floor===4);
+        assert.equal(room.storyRestoredV1,true);
         assert.equal(await view.locator('#story-modal').count(),0);
         if(old){assert.notEqual(room.id,old.id);assert.equal(db.records.get(service.ROOMS+'/'+old.id).finishReason,'story-retired');}
         if(floor===5)assert.equal(room.objective.type,'boss');
         assert.equal(pointer.trial.best,floor-1);
         assert.deepEqual(errors,[]);
-        console.log('Tower floor selection, lock, normal battle and story retirement verified',engine,floor);
+        console.log('Tower floor selection, lock, restored story eligibility and legacy migration verified',engine,floor);
       }finally{await view.page.context().close();}
       return;
     }

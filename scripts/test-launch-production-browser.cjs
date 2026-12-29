@@ -131,6 +131,8 @@ async function main(){
         await portrait.waitFor();
         assert.ok(await portrait.evaluate(el=>el.complete&&el.naturalWidth>0));
         assert.ok(await frame.locator('#btn-home-start').isVisible());
+        const free=await frame.locator('#btn-home-start').boundingBox(),trial=await frame.locator('#gameplay-trial-entry').boundingBox();
+        assert.ok(trial&&free&&trial.y>=free.y+free.height-1&&trial.height>=44,'Trial must be directly below free practice: '+JSON.stringify({free,trial,width,height}));
         const links=frame.locator('.sect-lobby-shortcuts button');
         assert.equal(await links.count(),4);
         for(const link of await links.all())assert.ok(await link.isVisible());
@@ -138,6 +140,16 @@ async function main(){
       }
       await page.setViewportSize({width:1180,height:820});
       const headerWasVisible=await frame.locator('.app-corner-header').isVisible();
+      await frame.locator('#gameplay-trial-entry').click();
+      await frame.locator('#qy-tower-menu').waitFor({state:'visible'});
+      await frame.locator('#sect-back').click();
+      await frame.locator('#page-home.active-page').waitFor();
+      assert.equal(await frame.locator('#qy-tower-menu').isHidden(),true);
+      await frame.locator('#sect-menu-open').click();
+      await frame.locator('#sect-menu').getByRole('button',{name:'劇情',exact:true}).click();
+      await frame.locator('#xiuxian-story-archive').waitFor();
+      assert.equal(await frame.locator('#xiuxian-story-archive [data-story-chapter]').count(),2);
+      await frame.locator('.story-archive-close').click();
       await frame.locator('#home-shortcuts [data-launch-entry] .home-action-art').waitFor();
       await frame.getByRole('button',{name:'開服慶典',exact:true}).click();
       const center=frame.locator('#page-launch-celebration.active-page');

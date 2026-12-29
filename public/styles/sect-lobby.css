@@ -335,3 +335,24 @@ html[data-realm-task-routes~="trial"] #gameplay-trial-entry strong::after{conten
 .free-practice-recap button:last-child{color:#272719;background:#c6ab73;font-weight:700}
 @keyframes free-practice-recap-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.free-practice-recap{animation:none}}
+
+
+/* Secondary trial action: the existing tower opens from home, without duplicating the free-practice action. */
+#page-home .home-practice .home-trial-entry{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;
+  background:#14241e;border:1px solid #bba16a;border-radius:8px;color:#f1e5c8;
+  text-align:left;touch-action:manipulation;cursor:pointer;box-sizing:border-box;
+}
+#page-home .home-trial-entry>i{width:32px;flex:0 0 32px;text-align:center;color:#d7b781;font-size:20px}
+#page-home .home-trial-entry>span:first-of-type{display:grid;gap:2px;min-width:0}
+#page-home .home-trial-entry strong{font:750 clamp(17px,1.7vw,23px)/1.2 var(--lobby-font,'Noto Serif TC',serif);color:#f1e5c8}
+#page-home .home-trial-entry small{font:500 11px/1.3 system-ui,sans-serif;color:#c6bda4}
+#page-home .home-trial-entry .sect-lobby-enter{margin-left:auto;color:#d7b781}
+#page-home .home-trial-entry:focus-visible{outline:2px solid #e5cea0;outline-offset:2px}
+#page-home .home-trial-entry:active{background:#263d34}
+#page-home[data-home-novice]:not(:has(#home-novice-more[aria-expanded="true"])) .home-trial-entry{display:none!important}
+@media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px){
+  #page-home .home-practice .home-trial-entry{padding:5px 9px;gap:7px}
+  #page-home .home-trial-entry small{display:none}
+}
+@media (hover:hover){#page-home .home-trial-entry:hover{background:#20352c;border-color:#e5cea0}}

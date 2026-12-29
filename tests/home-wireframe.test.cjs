@@ -409,3 +409,13 @@ test('all approved biome and badge variants fit the declared single-current-scen
     assert.ok(fixed+size('sect-landscape-960.webp')+size('portal-'+id+'-320.webp')<=300000);
   }
 });
+
+
+test('home trial is a single secondary action immediately below free practice',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/index.html'),'utf8');
+ assert.equal((html.match(/id="gameplay-trial-entry"/g)||[]).length,1);
+ assert.match(html,/<\/button>\s*<button[^>]*id="gameplay-trial-entry"[^>]*onclick="window\.openTowerMenu\?\.\(\)"[^>]*>[\s\S]*?<strong>問道試煉<\/strong>/);
+ assert.ok(html.indexOf('id="btn-home-start"')<html.indexOf('id="gameplay-trial-entry"'));
+ assert.ok(html.indexOf('id="gameplay-trial-entry"')<html.indexOf('id="page-gameplay"'));
+ assert.match(html,/id="story-archive-launcher"/);
+});

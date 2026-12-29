@@ -1,5 +1,5 @@
 import {readManualState,peekManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
-import {openTowerMenu} from './tower-floor-menu.js?v=20261215-context-assets-v2';
+import {openTowerMenu} from './tower-floor-menu.js?v=20261230-home-trial-v1';
 import {acceptTowerBattle,invalidateTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
@@ -46,7 +46,7 @@ const isDemonDomain=()=>battleChannel==='demon-domain';
 const isLaunchDungeon=()=>battleChannel==='launch-dungeon';
 const isLaunchPractice=()=>isLaunchDungeon()&&weaponDungeonSelection?.preview===true;
 const isDungeonChannel=()=>battleChannel==='weapon-dungeon'||isLaunchDungeon();
-const dungeonStartOptions=()=>isDungeonChannel()?{activity:battleChannel,...weaponDungeonSelection}:(selectedTowerFloor==null?{}:{trialFloor:selectedTowerFloor});
+const dungeonStartOptions=()=>isDungeonChannel()?{activity:battleChannel,...weaponDungeonSelection}:{trialStoryVersion:1,...(selectedTowerFloor==null?{}:{trialFloor:selectedTowerFloor})};
 const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
@@ -1354,6 +1354,10 @@ function maybeAnnounceBoss(){
   if(modalOpen||state?.mode!=='pve'||state?.status!=='active'||state.newEnemies?.length)return;
   const boss=CombatImpact.bossStatus(state);
   if(!boss||!boss.alive)return;
+  if(state.objective?.stage5Rescue&&state.objective.type==='escape'&&!shenOpeningRooms.has(shenRoomKey(state))){
+    if(renderer?.isAnimating||renderer?.isSettling)return;
+    bossTransitionPending=null;bossIntroSeenRoom=state.id;launchShenEncounter('opening');return;
+  }
   if(bossTransitionPending?.roomId===state.id){
     if(renderer?.isAnimating||renderer?.isSettling)return;
     const pending=bossTransitionPending;bossTransitionPending=null;
@@ -1739,7 +1743,11 @@ async function retryWeaponDungeon(){
   const info=state.weaponDungeon;
   await open('weapon-dungeon',{dungeonId:info.id||'peak-stone',difficulty:info.difficulty,retryFromRoomId:state.id});
 }
-function maybeLaunchMoyuan(){return false;}
+function maybeLaunchMoyuan(){
+  if(battleChannel!=='pve'||state?.mode!=='pve'||state.weaponDungeon||![2,4].includes(state.trial?.stage)||!state.moyuanPending||newbieGuideActive())return false;
+  if(!renderer||renderer.isSettling||renderer.isAnimating||modalOpen||moyuanEncounter||shenEncounter)return false;
+  void launchMoyuanEncounter();return true;
+}
 function attachRealmBattleSettlement(host,receiptId){
   if(!host||state?.status!=='finished'||renderer?.isSettling||renderer?.isAnimating||!state.rewarded?.includes(uid)||isSparring()||isDemonDomain()||moyuanEncounter||shenEncounter)return;
   const account=uid,room=state.id,stage=state.trial?.stage,session=epoch;
@@ -1750,6 +1758,8 @@ function attachRealmBattleSettlement(host,receiptId){
   });
 }
 function resultDialog(){
+  if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
+  if(maybeLaunchMoyuan())return;
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
     if(renderer?.isSettling)return;
