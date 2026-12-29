@@ -184,7 +184,7 @@ test('a chapter selected while another background loads supersedes the old pendi
   const ready = new Set(), pending = new Map(), prepared = [];
   const ctx = vm.createContext({
     active: false, storyTutorialPaused: false, storyImagesReady: true, chapterStartRequest: 0,
-    blocking: () => false,
+    blocking: () => false, user: () => ({ uid: 'u1' }),
     storyBackgroundForLine: chapter => ({ id: chapter.id }),
     backgroundLoader: { has: id => ready.has(id), load: scene => new Promise(resolve => pending.set(scene.id, () => { ready.add(scene.id); resolve(); })) },
     document: { getElementById: () => null }, ARCHIVE_ID: 'archive',
@@ -199,6 +199,10 @@ test('a chapter selected while another background loads supersedes the old pendi
   pending.get('new')(); await settle();
   assert.deepEqual(prepared, ['new']);
   assert.equal(ctx.currentChapter.id, 'new');
+  // Account switching while an image is loading must not reopen an old account's chapter.
+  ctx.active=false;ctx.startChapter({id:'account-one'});ctx.user=()=>({uid:'u2'});
+  pending.get('account-one')();await settle();
+  assert.deepEqual(prepared,['new']);
 });
 
 test('backgrounds preserve their node across dialogue, cover the viewport and respect reduced motion', () => {

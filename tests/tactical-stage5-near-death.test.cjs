@@ -38,11 +38,22 @@ test('lethal second phase attack stops at one HP instead of defeat; first phase 
  assert.equal(s.actors[0].hp,0);assert.equal(s.winner,'monster');
 });
 
-test('archived Shen renderer remains isolated from normal tower boss announcements',()=>{
+test('restored Shen renderer triggers only the escape phase of story-enabled boss rooms',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'../public',p),'utf8');
  const main=read('cultivation/tactical-combat.js'),story=read('cultivation/stage3-simulator.js');
  const launch=main.slice(main.indexOf('async function launchShenEncounter'),main.indexOf('// Native story session'));
- assert.ok(!main.includes("launchShenEncounter('opening')"));
+ const vm=require('node:vm'),calls=[];
+ const announce=main.slice(main.indexOf('function maybeAnnounceBoss(){'),main.indexOf('function trialFeedbackContext(){'));
+ const ctx=vm.createContext({modalOpen:false,state:{id:'regular',mode:'pve',status:'active',objective:{type:'boss'}},
+  CombatImpact:{bossStatus:()=>({alive:true,name:'首領'})},shenOpeningRooms:new Set(),shenRoomKey:s=>s.id,
+  renderer:{isAnimating:false,isSettling:false},bossTransitionPending:null,bossIntroSeenRoom:'',
+  launchShenEncounter:kind=>calls.push(kind),showBossBanner:kind=>calls.push(kind)});
+ vm.runInContext(announce,ctx);
+ ctx.maybeAnnounceBoss();assert.deepEqual(calls,['entry']);
+ ctx.state={id:'story',mode:'pve',status:'active',objective:{type:'escape',stage5Rescue:true}};
+ ctx.maybeAnnounceBoss();assert.deepEqual(calls,['entry','opening']);
+ ctx.shenOpeningRooms.add('story');ctx.maybeAnnounceBoss();assert.deepEqual(calls,['entry','opening']);
+ assert.match(main,/state\.objective\?\.stage5Rescue&&state\.objective\.type==='escape'&&state\.objective\.completed/);
  assert.match(launch,/kind,complete:finish,fail/);
  assert.doesNotMatch(launch,/createElement\('iframe'\)|trial-shen\.html|stage5-simulator\.html/);
  assert.match(launch,/renderer:battleRenderer/);
