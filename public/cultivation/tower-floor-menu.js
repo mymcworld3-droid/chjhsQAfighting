@@ -6,7 +6,7 @@ import {peekTowerPreview,readTowerPreview,preloadTowerPreview} from './tower-pre
 const MAX=1000000;
 let artEpoch=0,artController=null,artKey='',styleReady=null;
 const assets=()=>globalThis.QAContextualAssets;
-let panel,host,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='',programmaticUntil=0;
+let panel,host,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='',returnPage='',programmaticUntil=0;
 const $=s=>panel?.querySelector(s);
 const isOpen=()=>!!panel&&!panel.hidden;
 const entry=()=>document.getElementById('gameplay-trial-entry');
@@ -19,7 +19,7 @@ function ensure(){
   const style=document.createElement('link');style.id='tower-floor-style';style.rel='stylesheet';style.href='/styles/tower-floor-menu.css?v=20261215-sky-path-v1';document.head.append(style);
   styleReady=new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);resolve();};style.addEventListener('load',done,{once:true});style.addEventListener('error',done,{once:true});timer=setTimeout(done,1200);if(style.sheet)done();});
   panel=document.createElement('section');panel.id='qy-tower-menu';panel.hidden=true;panel.setAttribute('aria-labelledby','qyt-title');
-  panel.innerHTML="<div class=\"qyt-world\">\n  <div class=\"qyt-landscape\" aria-hidden=\"true\"><img data-art alt=\"\" src=\"/assets/home-v2/portal-bamboo.webp\" draggable=\"false\"></div>\n  <div class=\"qyt-shade\" aria-hidden=\"true\"></div>\n  <header class=\"qyt-mast\">\n    <div class=\"qyt-brand\"><span class=\"qyt-sect-mark\" aria-hidden=\"true\">道</span><div><p>青雲宗 · 歷練</p><h2 id=\"qyt-title\">問道塔</h2></div></div>\n    <div class=\"qyt-mast-actions\"><span data-best>同步進度中</span><button type=\"button\" class=\"qyt-return\" data-close data-sect-back-source=\"local\" aria-label=\"返回歷練\">‹ 返回</button></div>\n  </header>\n  <div class=\"qyt-stage\">\n    <div class=\"qyt-stage-name\"><span data-kind class=\"qyt-kind\">試煉</span><p class=\"qyt-stage-index\" data-floor>第 1 層</p><h3 data-scene>竹影溪谷</h3><span data-lock class=\"qyt-state\">同步中</span></div>\n    <div class=\"qyt-intel\">\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-crosshairs\"></i></span><div><small>試煉目標</small><strong data-objective>—</strong></div></div>\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-paw\"></i></span><div><small>鎮守靈獸</small><strong data-enemies>—</strong></div></div>\n      <div class=\"qyt-loot\"><small>首次通關獎勵</small><div data-reward-icons class=\"qyt-rewards\"><span><img src=\"/assets/items/gold.webp\" alt=\"\"><small>靈石</small></span><span><img src=\"/assets/items/cultivation.webp\" alt=\"\"><small>修為</small></span><span><img src=\"/assets/books/sword-flight.png\" alt=\"\"><small>武器機會</small></span></div><p data-reward></p></div>\n    </div>\n  </div>\n  <div class=\"qyt-path\">\n    <div class=\"qyt-path-top\"><span class=\"qyt-path-label\">登塔之路 <small>左右滑動選關</small></span><button type=\"button\" data-current class=\"qyt-text-button\"><i class=\"fa-solid fa-location-crosshairs\" aria-hidden=\"true\"></i> 目前進度</button></div>\n    <div class=\"qyt-rail\"><button type=\"button\" class=\"qyt-arrow\" data-prev aria-label=\"上一層\">‹</button><div class=\"qyt-track\" data-track tabindex=\"0\" aria-label=\"滑動選擇樓層\"></div><button type=\"button\" class=\"qyt-arrow\" data-next aria-label=\"下一層\">›</button></div>\n    <div class=\"qyt-foot\"><details class=\"qyt-jump\"><summary>跳至樓層 <span aria-hidden=\"true\">⌄</span></summary><div class=\"qyt-jump-fields\"><input data-jump type=\"number\" min=\"1\" max=\"1000000\" inputmode=\"numeric\" aria-label=\"指定樓層\"><button type=\"button\" data-go>前往</button></div></details><p data-status role=\"status\" aria-live=\"polite\"></p></div>\n    <button type=\"button\" class=\"qyt-enter\" data-enter disabled>同步進度中</button><button type=\"button\" data-refresh class=\"qyt-text-button qyt-refresh\" hidden>重新同步</button>\n  </div>\n</div>";
+  panel.innerHTML="<div class=\"qyt-world\">\n  <div class=\"qyt-landscape\" aria-hidden=\"true\"><img data-art alt=\"\" src=\"/assets/home-v2/portal-bamboo.webp\" draggable=\"false\"></div>\n  <div class=\"qyt-shade\" aria-hidden=\"true\"></div>\n  <header class=\"qyt-mast\">\n    <div class=\"qyt-brand\"><span class=\"qyt-sect-mark\" aria-hidden=\"true\">道</span><div><p>青雲宗 · 歷練</p><h2 id=\"qyt-title\">問道塔</h2></div></div>\n    <div class=\"qyt-mast-actions\"><span data-best>同步進度中</span><button type=\"button\" class=\"qyt-return\" data-close data-sect-back-source=\"local\" aria-label=\"返回\">‹ 返回</button></div>\n  </header>\n  <div class=\"qyt-stage\">\n    <div class=\"qyt-stage-name\"><span data-kind class=\"qyt-kind\">試煉</span><p class=\"qyt-stage-index\" data-floor>第 1 層</p><h3 data-scene>竹影溪谷</h3><span data-lock class=\"qyt-state\">同步中</span></div>\n    <div class=\"qyt-intel\">\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-crosshairs\"></i></span><div><small>試煉目標</small><strong data-objective>—</strong></div></div>\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-paw\"></i></span><div><small>鎮守靈獸</small><strong data-enemies>—</strong></div></div>\n      <div class=\"qyt-loot\"><small>首次通關獎勵</small><div data-reward-icons class=\"qyt-rewards\"><span><img src=\"/assets/items/gold.webp\" alt=\"\"><small>靈石</small></span><span><img src=\"/assets/items/cultivation.webp\" alt=\"\"><small>修為</small></span><span><img src=\"/assets/books/sword-flight.png\" alt=\"\"><small>武器機會</small></span></div><p data-reward></p></div>\n    </div>\n  </div>\n  <div class=\"qyt-path\">\n    <div class=\"qyt-path-top\"><span class=\"qyt-path-label\">登塔之路 <small>左右滑動選關</small></span><button type=\"button\" data-current class=\"qyt-text-button\"><i class=\"fa-solid fa-location-crosshairs\" aria-hidden=\"true\"></i> 目前進度</button></div>\n    <div class=\"qyt-rail\"><button type=\"button\" class=\"qyt-arrow\" data-prev aria-label=\"上一層\">‹</button><div class=\"qyt-track\" data-track tabindex=\"0\" aria-label=\"滑動選擇樓層\"></div><button type=\"button\" class=\"qyt-arrow\" data-next aria-label=\"下一層\">›</button></div>\n    <div class=\"qyt-foot\"><details class=\"qyt-jump\"><summary>跳至樓層 <span aria-hidden=\"true\">⌄</span></summary><div class=\"qyt-jump-fields\"><input data-jump type=\"number\" min=\"1\" max=\"1000000\" inputmode=\"numeric\" aria-label=\"指定樓層\"><button type=\"button\" data-go>前往</button></div></details><p data-status role=\"status\" aria-live=\"polite\"></p></div>\n    <button type=\"button\" class=\"qyt-enter\" data-enter disabled>同步進度中</button><button type=\"button\" data-refresh class=\"qyt-text-button qyt-refresh\" hidden>重新同步</button>\n  </div>\n</div>";
   host.append(panel);
   panel.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -113,7 +113,7 @@ function paint(){
   $('[data-reward]').textContent=cleared?'已領取首次通關獎勵':'依實際戰鬥結算';
   $('[data-jump]').value=selected;$('[data-jump]').max=limit();$('[data-prev]').disabled=selected===1;$('[data-next]').disabled=selected===limit();
   const other=active&&active.floor!==selected;
-  $('[data-status]').textContent=other?'請先完成或離開第 '+active.floor+' 層戰鬥。':active?.restart?'舊劇情戰鬥將轉為普通試煉，已完成樓層不受影響。':'';
+  $('[data-status]').textContent=other?'請先完成或離開第 '+active.floor+' 層戰鬥。':active?.restart?'舊版本未完成的劇情戰鬥將重新開始，已完成樓層不受影響。':'';
   const enter=$('[data-enter]');enter.disabled=locked||!!other||opening;enter.textContent=locked?'尚未解鎖':other?'已有進行中戰鬥':active?.floor===selected?(active.restart?'重新挑戰第 ':'繼續第 ')+selected+' 層':(cleared?'重新挑戰第 ':'進入第 ')+selected+' 層';
 }
 async function load({refresh=false}={}){
@@ -140,17 +140,24 @@ export function closeTowerMenu(restoreFocus=true){
   if(!isOpen())return;
   ++epoch;opening=false;model=null;clearTimeout(scrollTimer);artController?.abort();artKey='';++artEpoch;
   panel.hidden=true;delete host.dataset.towerActive;entry()?.setAttribute('aria-expanded','false');entry()?.removeAttribute('aria-pressed');
-  if(restoreFocus)(trigger?.isConnected?trigger:entry())?.focus?.({preventScroll:true});
+  const destination=returnPage;returnPage='';
+  if(restoreFocus){
+    if(destination==='page-home'&&document.getElementById('page-gameplay')?.classList.contains('active-page'))window.switchToPage?.('page-home');
+    (trigger?.isConnected?trigger:entry())?.focus?.({preventScroll:true});
+  }
 }
 export async function openTowerMenu(){
   const account=getMainUser()?.uid;if(!account){window.showToast?.('請先登入');return;}
   if(!ensure())return;
   const page=document.getElementById('page-gameplay');
+  if(isOpen()&&page?.classList.contains('active-page'))return;
+  const origin=document.querySelector('.page-section.active-page')?.id;
   if(!page?.classList.contains('active-page'))window.switchToPage?.('page-gameplay');
   if(!page?.classList.contains('active-page'))return;
   if(isOpen())return;
   await styleReady;if(account!==getMainUser()?.uid||!page.classList.contains('active-page')||isOpen())return;
-  trigger=entry()||document.activeElement;owner=account;
+  trigger=entry()||document.activeElement;owner=account;returnPage=origin==='page-home'?'page-home':'page-gameplay';
+  $('[data-close]').setAttribute('aria-label',returnPage==='page-home'?'返回宗門':'返回歷練');
   window.dispatchEvent(new CustomEvent('xiuxian:tower-menu-opened'));
   host.dataset.towerActive='true';panel.hidden=false;
   entry()?.setAttribute('aria-expanded','true');entry()?.setAttribute('aria-pressed','true');

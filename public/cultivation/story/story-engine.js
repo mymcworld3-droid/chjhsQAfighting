@@ -210,6 +210,7 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
   function blocking() {
     // The PvP room remains busy even when the result overlay is hidden or a scene is preparing.
     if (window.isXiuxianBattleBusy?.()) return true;
+    if (document.body?.classList?.contains('tactical-open')) return true;
     return !!document.querySelector([
       '#game-startup-gate',
       '#startup-cloud-curtain',
@@ -419,9 +420,11 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
   function startChapter(chapter, options = {}) {
     if (!chapter || active) return false;
     if (blocking()) return false;
+    const account = options.account ?? user()?.uid;
+    if (!account || account !== user()?.uid) return false;
     const request = options.backgroundRequest ?? ++chapterStartRequest;
     if (request !== chapterStartRequest) return false;
-    const resume = () => startChapter(chapter, { ...options, backgroundRequest: request });
+    const resume = () => startChapter(chapter, { ...options, account, backgroundRequest: request });
     if (!storyImagesReady) {
       preloadStoryImages().then(resume);
       return true;
@@ -540,6 +543,7 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
 
   function openArchive() {
     if (active || blocking()) return;
+    if (!onboardingReady()) return;
     ensureStyle();
     document.getElementById(ARCHIVE_ID)?.remove();
     const el = document.createElement('div');
@@ -635,7 +639,12 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
     document.addEventListener('keydown', onKeydown);
     window.addEventListener('xiuxian:stats-updated', handleScoreUpdate);
     window.addEventListener('xiuxian:user-data-ready', () => {
-      storyIndicatorAccount = user()?.uid || '';
+      const nextAccount = user()?.uid || '';
+      if (nextAccount !== storyIndicatorAccount) {
+        ++chapterStartRequest;active=false;currentChapter=null;lineIndex=0;replayMode=false;finishingChapter=false;
+        document.getElementById(LAYER_ID)?.remove();document.getElementById(ARCHIVE_ID)?.remove();
+      }
+      storyIndicatorAccount = nextAccount;
       syncArchiveIndicator();
     });
     window.addEventListener('xiuxian:story-chapter-completed', syncArchiveIndicator);

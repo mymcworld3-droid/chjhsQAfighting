@@ -19,7 +19,9 @@ test('home practice retains solo entry and intentionally omits the duel shortcut
 test('secondary records are available through a native collapsed disclosure with their data bindings intact', () => {
   const records = home.match(/<details class="home-records">([\s\S]*?)<\/details>/);
   assert.ok(records);
-  assert.doesNotMatch(home,/id="story-archive-launcher"/);
+  assert.equal((home.match(/id="story-archive-launcher"/g)||[]).length,1);
+  assert.match(home,/id="story-archive-launcher"[^>]*aria-controls="xiuxian-story-archive"/);
+  assert.match(home,/id="story-unread-dot"/);
   assert.match(records[1], /<summary>修行紀錄/);
   for (const id of ['display-score','display-accuracy','display-streak','display-best-streak']) assert.match(records[1],new RegExp(`id="${id}"`));
   for (const id of ['quest-open','xiuxian-meditate','xiuxian-path','sect-learning-entry','quest-spotlight']) assert.match(home,new RegExp(`id="${id}"`));

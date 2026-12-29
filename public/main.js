@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261228-scope-route-v1';
+import './main-legacy.js?v=20261230-home-trial-v1';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -94,6 +94,7 @@ const XIUXIAN_FEATURE_MODULES = [
   './cultivation/player-growth-feedback.js',
   './cultivation/dongtian.js',
   './cultivation/opportunity-dongtian.js',
+  './cultivation/story/story-engine.js',
   './cultivation/admin-self-transfer.js',
   './cultivation/admin-account-manager.js',
   './cultivation/admin-player-analytics.js',
@@ -221,7 +222,9 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-context-assets-v2`);
+        loadedModule = await import(`${modulePath}?v=20261230-home-trial-v1`);
+      } else if (modulePath === './cultivation/story/story-engine.js') {
+        loadedModule = await import(`${modulePath}?v=20261230-home-trial-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/five-immortals.js') {
@@ -229,7 +232,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/home-wireframe.js') {
         loadedModule = await import(`${modulePath}?v=20261215-first-frame-v1`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-context-assets-v2`);
+        loadedModule = await import(`${modulePath}?v=20261230-home-trial-v1`);
       } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {
         loadedModule = await import(`${modulePath}?v=20261211-profile-autosave-v1`);
       } else if (modulePath === './cultivation/manual-training-page.js') {

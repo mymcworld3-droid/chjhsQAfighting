@@ -11,6 +11,8 @@ test('tower selects only unlocked integer floors without changing frontier',()=>
 test('only old story trial rooms require migration',()=>{
  assert.equal(retiredStoryRoom({mode:'pve',moyuanPending:true}),true);
  assert.equal(retiredStoryRoom({mode:'pve',objective:{stage5Rescue:true}}),true);
+ assert.equal(retiredStoryRoom({mode:'pve',storyRestoredV1:true,moyuanPending:true}),false);
+ assert.equal(retiredStoryRoom({mode:'pve',storyRestoredV1:true,objective:{stage5Rescue:true}}),false);
  assert.equal(retiredStoryRoom({mode:'pve',objective:{type:'boss'}}),false);
  assert.equal(retiredStoryRoom({mode:'pve',weaponDungeon:{},moyuanPending:true}),false);
 });
@@ -51,12 +53,12 @@ test('legacy suspended story is replaced without resetting progress or rewarding
  assert.equal(db.records.get(api.ROOMS+'/'+old.id).finishReason,'story-retired');
  assert.equal(db.records.get('users/u1').stats.gold,0);
 });
-test('the former story HTTP endpoints reject even authenticated users',async()=>{
+test('restored story HTTP endpoints reject requests without an authenticated story reservation',async()=>{
  const routes={};require('../tactical-combat-api.cjs')({get(){},post(p,fn){routes[p]=fn;}},{resolve:()=>({db:database()}),verify:async()=> 'u1'});
  for(const action of ['begin','round','complete']){
    const res={statusCode:200,set(){},status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;}};
    await routes['/api/tactical/moyuan/'+action]({body:{}},res);
-   assert.equal(res.statusCode,410);
+   assert.equal(res.statusCode,action==='begin'?403:409);
  }
 });
 
