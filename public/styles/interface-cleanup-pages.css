@@ -35,6 +35,10 @@ html body.ui-cleanup :is(#page-settings,#page-store,#page-social,#page-history) 
 html body.ui-cleanup :is(#page-store,#page-social,#page-settings) :is(.store-tab,.dongfu-collapse-head) {font-weight:500!important}
 /* Settings use readable disclosure rows, with support/history as secondary links. */
 html body.ui-cleanup #page-settings {max-width:860px}
+html body.ui-cleanup.sect-v3-ready:has(#sect-page-title:not([hidden])) #page-settings.active-page .settings-heading {
+  position:absolute;inline-size:1px;block-size:1px;min-height:0;
+  padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);
+}
 html body.ui-cleanup #page-settings .dongfu-collapse-card {border:0!important;border-bottom:1px solid var(--review-line)!important;border-radius:0!important;margin-bottom:0!important;background:transparent!important}
 html body.ui-cleanup #page-settings .dongfu-collapse-head {min-height:60px;padding:10px 0;grid-template-columns:32px minmax(0,1fr) 24px;gap:12px;background:transparent!important}
 html body.ui-cleanup #page-settings .dongfu-collapse-icon {border:0;background:transparent;border-radius:0;font-size:19px;color:#b8a16e}

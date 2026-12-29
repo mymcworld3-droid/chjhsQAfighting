@@ -65,20 +65,27 @@ async function main(){
           return {title:rect(el.querySelector('h2')),sharedTitle:h&&!h.hidden?h.textContent:null,sharedTitleRect:h&&!h.hidden?rect(h):null,titleFits:h&&!h.hidden?h.scrollWidth<=h.clientWidth+1&&h.scrollHeight<=h.clientHeight+1:null,back:rect(d.getElementById('sect-back')),right:rect(d.querySelector('header.app-corner-header > div')),main:rect(d.querySelector('body > main')),scrollWidth:d.documentElement.scrollWidth,clientWidth:d.documentElement.clientWidth};
         });
         assert.ok(layout.scrollWidth<=layout.clientWidth+1,JSON.stringify(layout));
-        if(['page-learning','page-daily-vocabulary','page-rank'].includes(id)){
-          assert.equal(layout.sharedTitle,{'page-learning':'學習','page-daily-vocabulary':'每日英文單字','page-rank':'九州仙榜'}[id]);
+        if(['page-learning','page-daily-vocabulary','page-rank','page-settings'].includes(id)){
+          assert.equal(layout.sharedTitle,{'page-learning':'學習','page-daily-vocabulary':'每日英文單字','page-rank':'九州仙榜','page-settings':'設定'}[id]);
           assert.ok(layout.sharedTitleRect.width>0&&layout.titleFits,JSON.stringify(layout));
           assert.ok(layout.back.right<=layout.sharedTitleRect.x&&layout.sharedTitleRect.right<=layout.right.x,JSON.stringify(layout));
           assert.ok(layout.sharedTitleRect.y>=layout.back.y-1&&layout.sharedTitleRect.bottom<=layout.back.bottom+1&&layout.sharedTitleRect.bottom<=layout.main.y+1,JSON.stringify(layout));
-          const titleId={'page-learning':'learning-page-title','page-daily-vocabulary':'daily-vocabulary-title','page-rank':'rank-page-title'}[id];
+          const titleId={'page-learning':'learning-page-title','page-daily-vocabulary':'daily-vocabulary-title','page-rank':'rank-page-title','page-settings':'settings-page-title'}[id];
           const original=section.locator('#'+titleId);
           assert.equal(await original.count(),1);
           assert.equal(await section.getAttribute('aria-labelledby'),titleId);
-          assert.ok(await original.evaluate(el=>(el.closest('.learning-heading')||el).getBoundingClientRect().width<=1.1));
+          assert.ok(await original.evaluate(el=>(el.closest('.learning-heading,.settings-heading')||el).getBoundingClientRect().width<=1.1));
           if(id==='page-daily-vocabulary')assert.ok(await section.locator('[data-dv-date]').isVisible());
           if(id==='page-rank'){
             const refresh=await section.locator('#leaderboard-refresh').boundingBox();
             assert.ok(refresh&&refresh.height>=43&&refresh.x>=0&&refresh.y>=layout.main.y-1&&refresh.x+refresh.width<=width+1,JSON.stringify(refresh));
+          }
+          if(id==='page-settings'){
+            const audio=section.locator('#game-audio-settings');
+            assert.equal(await audio.evaluate(el=>el.parentElement.id),'page-settings');
+            assert.ok(await audio.isVisible());
+            const toggle=await audio.locator('[data-sfx-toggle]').boundingBox();
+            assert.ok(toggle&&toggle.height>=43&&toggle.x>=0&&toggle.x+toggle.width<=width+1,JSON.stringify(toggle));
           }
         }else assert.equal(layout.sharedTitle,null,'unmigrated page retains original heading');
         report.push({id,width,height,...layout});
@@ -106,6 +113,14 @@ async function main(){
     assert.equal(await at('#sect-page-title').textContent(),'九州仙榜');
     await back.click();await at('#page-home.active-page').waitFor();
     await at('#sect-settings').click();await capture('page-settings');
+    const audioToggle=at('#game-audio-settings [data-sfx-toggle]');
+    const oldSound=await audioToggle.getAttribute('aria-checked');
+    await audioToggle.click();assert.notEqual(await audioToggle.getAttribute('aria-checked'),oldSound);
+    await audioToggle.click();assert.equal(await audioToggle.getAttribute('aria-checked'),oldSound);
+    const profile=at('#page-settings .dongfu-profile-card .dongfu-collapse-head');
+    const expanded=await profile.getAttribute('aria-expanded');
+    await profile.click();assert.notEqual(await profile.getAttribute('aria-expanded'),expanded);
+    await profile.click();assert.equal(await profile.getAttribute('aria-expanded'),expanded);
     await back.click();await at('#page-home.active-page').waitFor();
     assert.equal(await back.isVisible(),false);
     assert.equal(await at('#sect-page-title').isVisible(),false);
