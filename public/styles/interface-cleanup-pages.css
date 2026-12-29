@@ -13,8 +13,15 @@ html body.ui-cleanup #page-social>.ui-social-heading {
   min-height:0;margin:0 0 18px;padding:0 0 16px;border:0;border-bottom:1px solid var(--review-line);
   background:var(--xq-ink)!important;box-shadow:none!important;backdrop-filter:none;
 }
-html body.ui-cleanup #page-admin>h2,
-html body.ui-cleanup #page-rank>h2 {min-height:0;margin:0 0 12px;padding:0 0 12px;border:0;text-shadow:none!important}
+html body.ui-cleanup #page-admin>h2 {min-height:0;margin:0 0 12px;padding:0 0 12px;border:0;text-shadow:none!important}
+html body.ui-cleanup #page-rank .rank-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:var(--qy-space-2);
+  margin:0 0 var(--qy-space-3);
+}
+html body.ui-cleanup #page-rank .rank-heading h2 {margin:0;min-width:0;text-shadow:none}
+html body.ui-cleanup.sect-v3-ready:has(#sect-page-title:not([hidden])) #page-rank.active-page #rank-page-title {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);
+}
 html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) h2 {
   font:500 var(--qy-title-page)/1.4 var(--ui-title-font)!important;color:var(--review-paper)!important;letter-spacing:.06em;
 }
@@ -144,7 +151,7 @@ html body.ui-cleanup #page-history #history-list {margin-top:18px}
 html body.ui-cleanup #page-history #history-list>li {padding:16px 0;border:0;border-bottom:1px solid var(--review-line);border-radius:0;background:transparent!important;box-shadow:none!important;margin:0}
 html body.ui-cleanup #page-history #history-list>li:last-child {border-bottom:0}
 html body.ui-cleanup #page-rank #leaderboard-back-home {min-height:40px!important;margin:0 0 18px;padding:5px 0;border:0!important;background:transparent!important;font-size:12px!important;font-weight:400!important;color:#a79c85}
-html body.ui-cleanup #page-rank #leaderboard-refresh {min-height:40px!important;padding:8px 12px;border-color:var(--review-line);background:transparent;color:#d1bd93;font-weight:400!important}
+html body.ui-cleanup #page-rank #leaderboard-refresh {min-height:44px!important;padding:var(--qy-space-2) var(--qy-space-3);border-color:var(--review-line);background:transparent;color:var(--review-gold);font-weight:400!important}
 html body.ui-cleanup #page-rank>p {font-size:12px;line-height:1.7;color:#a59a82;margin:0 0 20px}
 html body.ui-cleanup #page-rank table {table-layout:fixed;min-width:0!important}
 html body.ui-cleanup #page-rank :is(th,td) {padding:16px 20px;border-color:var(--review-line);font-size:13px}
@@ -299,7 +306,7 @@ html body.ui-cleanup :is(.quest-dialog,.xpp-dialog,.dm-card,.uib-modal) {border-
   html body.ui-cleanup #page-rank :is(th,td) {padding:14px 10px;font-size:12px}
   html body.ui-cleanup #page-rank th:first-child {width:36px}
   html body.ui-cleanup #page-rank h2 {gap:8px;flex-wrap:wrap}
-  html body.ui-cleanup #page-rank #leaderboard-refresh {font-size:11px!important;padding-inline:10px}
+  html body.ui-cleanup #page-rank #leaderboard-refresh {font-size:var(--qy-small)!important;padding-inline:var(--qy-space-3)}
   html body.ui-cleanup #page-history .ui-history-panel {padding:14px}
   html body.ui-cleanup #page-history #history-list>li {padding-block:14px}
   html body.ui-cleanup #page-training .training-subtabs-v3 {gap:2px!important;padding:3px!important;margin-bottom:14px!important}

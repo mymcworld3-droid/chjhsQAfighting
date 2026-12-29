@@ -708,7 +708,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/content-format.css?v=20261229-u12-ink-green">
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261229-u12-ink-green">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261229-u12-ink-green">
-    <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261210-scope-share-room">
+    <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261229-rank-heading">
     <link rel="stylesheet" href="styles/home-wireframe.css?v=20261212-v3-home-pilot">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261229-vocabulary-heading">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
@@ -1253,12 +1253,12 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <section id="page-path" class="page-section hidden quest-dialog-path" data-static-layout="1" aria-label="仙道"></section>
 
-        <div id="page-rank" class="page-section hidden px-4">
+        <div id="page-rank" class="page-section hidden px-4" aria-labelledby="rank-page-title">
             <button type="button" id="leaderboard-back-home" data-sect-back-source="route" onclick="switchToPage('page-home')" class="btn-cyber-ghost mt-4 px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 返回主頁</button>
-            <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-yellow-400 mt-4">
-                <i class="fa-solid fa-trophy"></i> <span data-i18n="rank_title">九州仙榜</span>
+            <header class="rank-heading">
+                <h2 id="rank-page-title" class="text-xl font-bold flex items-center gap-2 text-yellow-400"><i class="fa-solid fa-trophy" aria-hidden="true"></i> <span data-i18n="rank_title" data-sect-page-heading>九州仙榜</span></h2>
                 <button type="button" id="leaderboard-refresh" onclick="loadLeaderboard({force: true})" class="ml-auto rounded-lg border border-yellow-500/30 px-3 py-2 text-sm text-yellow-200">更新排名</button>
-            </h2>
+            </header>
             <p class="mb-3 text-xs text-yellow-100/60">依照已設定的年級顯示排行榜。</p>
             <div class="glass-panel rounded-xl overflow-hidden shadow-lg border-t border-yellow-500/30">
                 <table class="w-full text-left text-sm text-gray-300">
