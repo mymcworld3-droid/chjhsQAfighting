@@ -168,7 +168,11 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-disc-capt
 }
 body.sect-v3-ready #page-home:not([data-home-novice]) .home-realm-disc[data-ecology="preview"] .home-ecology-name {display:none}
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-practice {width:100%;margin:0}
-body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-practice .xiuxian-quick-actions {gap:2px}
+body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-practice .xiuxian-quick-actions {gap:6px}
+/* Keep the two adjacent action hitboxes independent during resize and hover. */
+body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-practice :is(#btn-home-start,#gameplay-trial-entry) {
+  flex:0 0 auto;margin:0!important;transform:none!important;
+}
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start {
   --home-cta-height:clamp(58px,8dvh,74px);
   display:flex;align-items:center;justify-content:flex-start!important;
@@ -352,6 +356,7 @@ html[data-realm-task-routes~="trial"] #gameplay-trial-entry strong::after{conten
 #page-home .home-trial-entry:active{background:#263d34}
 #page-home[data-home-novice]:not(:has(#home-novice-more[aria-expanded="true"])) .home-trial-entry{display:none!important}
 @media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px){
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-practice .xiuxian-quick-actions {gap:4px}
   #page-home .home-practice .home-trial-entry{padding:5px 9px;gap:7px}
   #page-home .home-trial-entry small{display:none}
 }
