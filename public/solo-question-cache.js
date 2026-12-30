@@ -84,6 +84,8 @@ export function createSoloQuestionCache(storage) {
   let history = [];
   let languagePresented = [];
   let persistent = true;
+  let practiceGroup = null;
+  const validGroup = g => g && typeof g.key === 'string' && g.key.length > 0 && Number.isInteger(g.answered) && g.answered >= 0 && g.answered <= 5 && Number.isSafeInteger(g.number) && g.number > 0;
 
   function validQuestion(item) {
     const q = item?.data;
@@ -118,7 +120,7 @@ export function createSoloQuestionCache(storage) {
     if (!uid || !scope) return;
     try {
       storage?.setItem(SOLO_QUESTION_CACHE_KEY, JSON.stringify({
-        version: 2, uid, scope, active, queue, history: history.slice(-HISTORY_LIMIT), languagePresented:languagePresented.slice(-HISTORY_LIMIT)
+        version: 2, uid, scope, active, queue, history: history.slice(-HISTORY_LIMIT), languagePresented:languagePresented.slice(-HISTORY_LIMIT), practiceGroup
       }));
       persistent = !!storage;
     } catch (_) {
@@ -136,6 +138,7 @@ export function createSoloQuestionCache(storage) {
       queue = [];
       history = [];
       languagePresented = [];
+      practiceGroup = null;
       return false;
     }
     if (uid === identity && scope === range) return true;
@@ -150,12 +153,23 @@ export function createSoloQuestionCache(storage) {
         ? stored.history.filter(validHistory).slice(-HISTORY_LIMIT)
         : [];
       languagePresented=Array.isArray(stored.languagePresented)?stored.languagePresented.filter(validLanguageObservation).slice(-HISTORY_LIMIT):[];
+      practiceGroup=validGroup(stored.practiceGroup)?stored.practiceGroup:null;
     } else {
       // 只保存目前作用中的帳號／範圍，切換範圍時不沿用舊範圍歷史。
       active = null;
       queue = [];
       history = [];
       languagePresented = [];
+      // Reporting an out-of-range question updates only the exclusion revision.
+      // Keep group progress; discard old questions so the new rule takes effect.
+      practiceGroup = null;
+      if (stored?.uid===uid && validGroup(stored.practiceGroup)) {
+        try {
+          const previous=JSON.parse(stored.scope), current=JSON.parse(scope);
+          delete previous.exclusionRevision; delete current.exclusionRevision;
+          if (JSON.stringify(previous)===JSON.stringify(current)) practiceGroup=stored.practiceGroup;
+        } catch (_) { /* non-JSON scopes are not migrated */ }
+      }
     }
     save();
     return true;
@@ -213,6 +227,35 @@ export function createSoloQuestionCache(storage) {
     active = queue.splice(Math.max(0, index), 1)[0] || null;
     save();
     return active;
+  }
+
+  // Strict draw for five-question free practice only. Never fall back to an
+  // unrelated question, and preserve any parked PvE/other-range question.
+  function takeMatching(matches) {
+    if (active && matches(active)) return active;
+    const correction = queue.findIndex(q => q.recoveryOrigin && matches(q));
+    const index = correction >= 0 ? correction : queue.findIndex(matches);
+    if (index < 0) return null;
+    const next = queue.splice(index, 1)[0];
+    if (active) queue.unshift(active);
+    active = next;
+    save();
+    return active;
+  }
+
+  function getPracticeGroup() { return practiceGroup ? {...practiceGroup} : null; }
+  function beginPracticeGroup(key) {
+    if (!uid || !scope || typeof key !== 'string' || !key) return null;
+    if (practiceGroup?.key === key && practiceGroup.answered < 5) return getPracticeGroup();
+    practiceGroup = {key, answered: 0, number: (practiceGroup?.number || 0) + 1};
+    save();
+    return getPracticeGroup();
+  }
+  function countPracticeAnswer(key) {
+    if (!practiceGroup || practiceGroup.key !== key || practiceGroup.answered >= 5) return false;
+    practiceGroup.answered++;
+    save();
+    return true;
   }
 
   function setActive(question) {
@@ -274,6 +317,6 @@ export function createSoloQuestionCache(storage) {
 
   return {
     activate, getActive, getQueue, getHistory, markLanguagePresented, languageContext, pendingCount, isPersistent,
-    isCurrent, isDuplicate, append, takeNext, setActive, persistActive, remember, consumeActive, discardUnverified, discardLegacyDiagnostics
+    isCurrent, isDuplicate, append, takeNext, takeMatching, getPracticeGroup, beginPracticeGroup, countPracticeAnswer, setActive, persistActive, remember, consumeActive, discardUnverified, discardLegacyDiagnostics
   };
 }

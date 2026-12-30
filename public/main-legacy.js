@@ -1,6 +1,6 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
-import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261218-free-guide';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261230-five-question-scope-v2';
 window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
 import './cultivation/question-visual-engine.js?v=20261214-question-text-v1';
 import './cultivation/question-text.js?v=20261214-question-text-v1';
@@ -22,7 +22,7 @@ import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
 import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261214-title-exit';
 import './cultivation/true-immortal.js';
-import { createSoloQuestionCache } from './solo-question-cache.js';
+import { createSoloQuestionCache } from './solo-question-cache.js?v=20261230-five-question-scope-v2';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
 import { authenticatedMainFetch } from './cultivation/data/project-repository.js';
 // 🔥 修正：使用純 URL 引入 Firebase
@@ -147,6 +147,70 @@ window.persistAdaptiveActiveQuiz = quiz => {
 };
 function adaptiveQuestionContext(unit) {
     return window.QAAdaptiveLearning?.request(unit, [soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()]) || {};
+}
+
+const FREE_PRACTICE_SUBJECTS = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物", "地科"];
+function focusedPracticeKey(unit) {
+    if (!unit?.path) return '';
+    return JSON.stringify(['focused', String(unit.path), String(unit.detail || ''), [...(unit.sub_topics || [])].map(String).sort(),
+        unit.curriculum ? window.CurriculumRangeRules.curriculumMetadata(unit.curriculum) : null]);
+}
+function freePracticeRanges() {
+    const settings = currentUserData?.gameSettings || {};
+    if (settings.sourceMode === 'bank') return [{key:JSON.stringify(['bank',String(settings.source || '')]),mode:'bank',label:String(settings.source || '題庫').split('/').pop().replace(/\.json$/,'')}];
+    if (settings.sourceMode === 'adaptive') return [];
+    if (settings.sourceMode === 'focused') {
+        const units = window.QAReadingScope.normalizeFocusedUnits(settings.focusedUnits,currentUserData?.profile?.educationLevel);
+        if (units.length) return units.map(unit=>({key:focusedPracticeKey(unit),mode:'focused',unit,label:(unit.detail || unit.path.split('/').slice(-2).join(' · ')).replace(/\.json$/,'')}));
+    }
+    return FREE_PRACTICE_SUBJECTS.map(subject=>({key:JSON.stringify(['random',subject]),mode:'random',subject,label:subject}));
+}
+function freePracticeRangeKey(quiz) {
+    if (!quiz) return '';
+    if (quiz.practiceRangeKey) return quiz.practiceRangeKey;
+    // Migrate previously cached questions only if their original range is known.
+    if (quiz.adaptive?.scope?.path) return focusedPracticeKey(quiz.adaptive.scope);
+    if (quiz.bankQuestionId && currentUserData?.gameSettings?.sourceMode === 'bank') return freePracticeRanges()[0]?.key || '';
+    if (!quiz.extendedPractice && !quiz.recoveryOrigin && quiz.sourceMode !== 'focused' &&
+        FREE_PRACTICE_SUBJECTS.includes(quiz.learningSubject)) return JSON.stringify(['random',quiz.learningSubject]);
+    const ranges = freePracticeRanges();
+    if (quiz.sourceMode === 'focused' && ranges.length === 1 && ranges[0].mode === 'focused') return ranges[0].key;
+    return '';
+}
+function isGroupedFreePractice() {
+    return !!freePracticeSession && freePracticeSession.uid === auth.currentUser?.uid && !trialQuestionSession &&
+        document.getElementById('page-quiz')?.classList.contains('active-page');
+}
+function activeFreePracticeRange() {
+    if (!isGroupedFreePractice()) return null;
+    const group = soloQuestionCache.getPracticeGroup();
+    return group && group.answered < 5 ? freePracticeRanges().find(range=>range.key===group.key) || null : null;
+}
+function chooseFreePracticeRange() {
+    const ranges = freePracticeRanges();
+    const previous = soloQuestionCache.getPracticeGroup();
+    const locked = previous?.answered < 5 && ranges.find(range=>range.key===previous.key);
+    if (locked) return locked;
+    // After five answers, rotate to another eligible range when possible.
+    const choices = ranges.length > 1 && previous ? ranges.filter(range=>range.key!==previous.key) : ranges;
+    const pending = [soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()];
+    const correction = pending.filter(q=>q?.recoveryOrigin).map(q=>ranges.find(range=>freePracticeRangeKey(q)===range.key)).find(Boolean);
+    const stocked = pending.map(q=>choices.find(range=>!q?.extendedPractice && freePracticeRangeKey(q)===range.key)).find(Boolean);
+    const selected = correction || stocked || choices[Math.floor(Math.random()*choices.length)];
+    if (selected) soloQuestionCache.beginPracticeGroup(selected.key);
+    return selected;
+}
+function renderFreePracticeGroup(quiz) {
+    const label = document.getElementById('free-practice-group');
+    if (!label) return;
+    label.classList.add('hidden');
+    if (!isGroupedFreePractice()) return;
+    const group = soloQuestionCache.getPracticeGroup();
+    const range = freePracticeRanges().find(item=>item.key===group?.key);
+    if (!range) return;
+    label.textContent = quiz?.extendedPractice ? '延伸練習 · 本組進度保留' :
+        '第 '+group.number+' 組 · '+group.answered+'/5 · '+range.label;
+    label.classList.remove('hidden');
 }
 
 function soloQuestionScope() {
@@ -2879,12 +2943,20 @@ async function fillBuffer({ firstReady = false } = {}) {
     if (isFetchingBuffer) return firstReady ? bufferNextQuestionPromise : bufferFillPromise;
     const aiStudy = currentUserData?.gameSettings?.sourceMode !== 'bank';
     const bufferSize = aiStudy ? 10 : BUFFER_SIZE;
-    const challenge = pendingSoloChallenge();
-    const needsChallenge = () => challenge && soloQuestionCache.pendingCount() <= bufferSize &&
+    // Only the free-practice page uses the five-question lock. PvE and the
+    // shared queue retain their original selection policy.
+    const locked = typeof freePracticeSession !== 'undefined' ? activeFreePracticeRange() : null;
+    const stockCount = () => locked ? [soloQuestionCache.getActive(),...soloQuestionCache.getQueue()].filter(q=>!q?.extendedPractice && freePracticeRangeKey(q)===locked.key).length : soloQuestionCache.pendingCount();
+    const stockLimit = () => locked ? (activeFreePracticeRange()?.key===locked.key ? 5-soloQuestionCache.getPracticeGroup().answered : 0) : bufferSize;
+    const candidate = pendingSoloChallenge();
+    const challenge = !locked || (candidate?.unit && focusedPracticeKey(candidate.unit)===locked.key) ? candidate : null;
+    const needsChallenge = () => challenge && stockLimit()>0 && soloQuestionCache.pendingCount() <= bufferSize &&
         ![soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()].some(quiz => matchesSoloChallenge(quiz, challenge));
     const current = () => soloQuestionCache.isCurrent(uid, scope) && auth.currentUser?.uid === uid &&
         soloQuestionScope() === scope && soloCacheRevision === revision;
-    if (!scope || !uid || (soloQuestionCache.pendingCount() >= bufferSize && !needsChallenge())) return;
+    if (!locked) {
+        if (!scope || !uid || (soloQuestionCache.pendingCount() >= bufferSize && !needsChallenge())) return;
+    } else if (!scope || !uid || (stockCount() >= stockLimit() && !needsChallenge())) return;
     isFetchingBuffer = true;
     let ready;
     const renew = () => { bufferNextQuestionPromise = new Promise(resolve => { ready = resolve; }); };
@@ -2892,18 +2964,18 @@ async function fillBuffer({ firstReady = false } = {}) {
     renew();
     bufferFillPromise = (async () => {
         try {
-            while ((soloQuestionCache.pendingCount() < bufferSize || needsChallenge()) && current()) {
+            while ((stockCount() < stockLimit() || needsChallenge()) && current()) {
                 const target = needsChallenge() ? challenge : null;
-                const cold = aiStudy && !target && soloQuestionCache.pendingCount() === 0;
+                const cold = aiStudy && !target && stockCount() === 0;
                 // Prioritize the first question; subsequent independent slots can run concurrently.
-                const stock=soloQuestionCache.pendingCount();
+                const stock=stockCount();
                 // Preserve first-ready and low-stock speed, limit bursts when stock is ample.
                 const focusedWidth=currentUserData?.gameSettings?.sourceMode==='focused'&&stock>=6?2:3;
-                const width = aiStudy && !cold && !target ? Math.min(focusedWidth,bufferSize-stock) : 1;
+                const width = aiStudy && !cold && !target ? Math.min(focusedWidth,stockLimit()-stock) : 1;
                 let added = 0, challengeMiss = false;
                 await Promise.all(Array.from({length:width},(_,slot)=>(async()=>{
                     try {
-                        const question = await fetchOneQuestion(target?.unit, aiStudy ? {slot,warmup:cold} : undefined);
+                        const question = await fetchOneQuestion(locked?.unit || target?.unit, aiStudy ? {slot,warmup:cold} : undefined, locked);
                         // Do not insert old-account/range results, or duplicate solving skeletons from a concurrent wave.
                         if (!soloQuestionCache.isCurrent(uid, scope) || auth.currentUser?.uid !== uid ||
                             soloQuestionScope() !== scope || soloCacheRevision !== revision) return;
@@ -2947,7 +3019,8 @@ function refreshAdaptiveSoloStock(meta) {
 }
 
 // Ordinary study and PvE draw from the same account/range queue.
-async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } = {}) {
+async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {}, grouped = false } = {}) {
+    if (grouped) return takeGroupedSoloQuestion({isCurrent,onEmpty});
     const scope = syncSoloQuestionCache();
     const uid = auth.currentUser?.uid;
     const revision = soloCacheRevision;
@@ -2980,6 +3053,39 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
     }
     soloDraws.set(quiz, revision);
     quizBuffer = soloQuestionCache.getQueue();
+    void fillBuffer();
+    return quiz;
+}
+
+// Strict free-practice draw: a missing same-range question waits or generates
+// within the lock, never falls back to another range in the shared queue.
+async function takeGroupedSoloQuestion({isCurrent=()=>true,onEmpty=()=>{}}={}) {
+    const scope=syncSoloQuestionCache(), uid=auth.currentUser?.uid, revision=soloCacheRevision;
+    const current=()=>isCurrent() && auth.currentUser?.uid===uid && soloCacheRevision===revision && soloQuestionScope()===scope;
+    if (!scope || !uid || !current()) return null;
+    const range=chooseFreePracticeRange();
+    if (!range) throw Error('請先選擇可練習的範圍。');
+    const matches=q=>!q?.extendedPractice && freePracticeRangeKey(q)===range.key;
+    const draw=()=>soloQuestionCache.takeMatching(matches);
+    let quiz=draw();
+    if (!quiz) onEmpty();
+    while (!quiz && isFetchingBuffer) {
+        await fillBuffer({firstReady:true});
+        if (!current()) return null;
+        quiz=draw();
+    }
+    for (let attempt=0; !quiz && attempt<3; attempt++) {
+        const generated=await fetchOneQuestion(range.unit,{slot:0,warmup:attempt===0},range);
+        if (!current()) return null;
+        if (!matches(generated)) throw Error('題目不符合本組範圍，請重新取題。');
+        const followups=generated.readingFollowups||[];delete generated.readingFollowups;
+        soloQuestionCache.append(generated);
+        for (const next of followups) if(matches(next)) soloQuestionCache.append(next);
+        quiz=draw();
+    }
+    if (!quiz) throw Error('本組暫無可用的新題目，請稍後重試。');
+    soloDraws.set(quiz,revision);
+    quizBuffer=soloQuestionCache.getQueue();
     void fillBuffer();
     return quiz;
 }
@@ -3078,7 +3184,7 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
     }
 
     // 訂正題只在取新題時插隊；保留既有待答題與一般預取題。
-    if (!soloQuestionCache.getActive() && window.hasReadySoloCorrection?.()) {
+    if (!isGroupedFreePractice() && !soloQuestionCache.getActive() && window.hasReadySoloCorrection?.()) {
         const correction = soloQuestionCache.takeNext();
         quizBuffer = soloQuestionCache.getQueue();
         window.currentActiveQuiz = correction;
@@ -3108,6 +3214,7 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
 
     try {
         const quiz = await takeSoloQuestion({
+            grouped: isGroupedFreePractice(),
             isCurrent: () => opening === soloQuizOpenSerial,
             onEmpty: () => {
                 document.getElementById('quiz-loading').classList.remove('hidden');
@@ -3337,7 +3444,7 @@ function readingFollowups(data,rankName,sourceMode,difficulty){
         }catch(_){return [];}
     });
 }
-async function fetchOneQuestion(preferredUnit, prefetch) {
+async function fetchOneQuestion(preferredUnit, prefetch, practiceRange) {
     const settings = currentUserData.gameSettings || { sourceMode: 'random', source: 'ai', difficulty: 'auto', focusedUnits: [] };
     const rankName = getRankName(currentUserData.stats.rankLevel || 0);
     let finalDifficulty = getSmartDifficulty();
@@ -3349,6 +3456,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     const practiceUnits = sourceMode === 'focused' ? window.QAReadingScope.normalizeFocusedUnits(settings.focusedUnits,currentUserData.profile?.educationLevel) : [];
     if (Array.isArray(practiceUnits) && practiceUnits.length > 0) {
         const randomUnit = preferredUnit || practiceUnits[Math.floor(Math.random() * practiceUnits.length)];
+        const practiceRangeKey = focusedPracticeKey(randomUnit);
         const parts = randomUnit.path.split('/');
         const subject = parts[0];
         // 專注練習的年級以選定單元為準，不應被玩家的個人程度覆蓋。
@@ -3410,8 +3518,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 meta: quizMetaFromRaw(rawData),
                 adaptive: rawData.adaptive,
                 rank: rankName,
-                sourceMode:'focused',
-                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty),
+                sourceMode:'focused', practiceRangeKey,
+                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty).map(q=>({...q,practiceRangeKey})),
                 badge: rawData.reading ? `🎯 ${subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
                 learningSubject:subject, learningTopic:rawData.sub_topic || '精選', learningDifficulty:rawData.adaptive?.difficulty || finalDifficulty
             };
@@ -3460,7 +3568,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
         
         return { 
             data: { q: rawData.q, opts: allOptions, ans: allOptions.indexOf(rawData.correct), exp: rawData.exp }, 
-            bankQuestionId: rawData.id,
+            bankQuestionId: rawData.id, practiceRangeKey:JSON.stringify(['bank',String(targetSource || '')]),
             rank: rankName, 
             badge: `🎯 ${displaySubject} | ${({easy: '簡單', medium: '中等', hard: '困難'})[finalDifficulty] || '適性練習'}`,
             learningSubject:displaySubject, learningTopic:rawData.sub_topic || '題庫', learningDifficulty:rawData.difficulty || finalDifficulty
@@ -3468,8 +3576,9 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     } 
     // 3. 知識王 (general knowledge)
     else {
-        const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物", "地科"];
-        let targetSubject = allSubjects[Math.floor(Math.random() * allSubjects.length)];
+        const allSubjects = FREE_PRACTICE_SUBJECTS;
+        let targetSubject = practiceRange?.mode==='random' ? practiceRange.subject : allSubjects[Math.floor(Math.random() * allSubjects.length)];
+        const practiceRangeKey = JSON.stringify(['random',targetSubject]);
         finalDifficulty = getSmartDifficulty(targetSubject);
         // One cold-start basic question, then resume the comprehensive difficulty policy unchanged.
         if (prefetch?.warmup === true && prefetch.slot === 0) finalDifficulty = 'easy';
@@ -3505,7 +3614,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 ...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
-                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty),
+                sourceMode:'random', practiceRangeKey,
+                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty).map(q=>({...q,practiceRangeKey})),
                 badge: rawData.reading ? `🎯 ${rawData.subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
                 learningSubject:rawData.subject || targetSubject, learningTopic:rawData.sub_topic || '綜合', learningDifficulty:finalDifficulty
             };
@@ -3933,6 +4043,11 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
         if (practice && practice === freePracticeSession && auth.currentUser?.uid === practice.uid) {
             const receipt = shouldSaveAnswer ? stats.lastQuizAnswer : null;
             recordFreePracticeAnswer(isCorrect, receipt ? Number(stats.totalScore) - Number(receipt.scoreBefore) : 0);
+            if (!quiz?.extendedPractice && soloQuestionCache.isCurrent(practice.uid,soloQuestionScope())) {
+                soloQuestionCache.countPracticeAnswer(freePracticeRangeKey(quiz));
+                renderFreePracticeGroup(quiz);
+                void fillBuffer();
+            }
         }
         if(!festivalSubmissionQueued&&quiz?.mode!=='trial-tower'&&auth.currentUser?.uid===answerUser.uid)window.QALaunchCelebration?.creditSolo(quiz,userIdx,{evidenceOnly:true});
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
@@ -4329,7 +4444,8 @@ async function fetchExtendedPracticeQuestion(practice = extendedPracticeState) {
         extendedPracticeSubject: subject,
         extendedPracticeKnowledgePoint: knowledgePoint,
         learningSubject:subject, learningTopic:knowledgePoint, learningDifficulty:rawData.adaptive?.difficulty || difficulty,
-        recoveryOrigin
+        recoveryOrigin,
+        practiceRangeKey: recoveryOrigin ? freePracticeRangeKey(practice.quiz) : undefined
     };
 }
 
@@ -4693,6 +4809,7 @@ function showTrialQuestionStatus(message, retry, inBattle = true) {
 }
 
 function displaySoloQuiz(quiz) {
+    renderFreePracticeGroup(quiz);
     const session = trialQuestionSession;
     if (!session) {
         if (freePracticeSession && freePracticeSession.uid === auth.currentUser?.uid) window.arrangeFreePracticeGuideAnswerA?.(freePracticeSession.uid, quiz);
@@ -4747,7 +4864,7 @@ function displaySoloQuiz(quiz) {
 // Stable local study owner; never call the public tower entry for question replacement.
 const openSoloQuestionPage = window.startQuizFlow;
 // Keep direct, unstructured question practice available alongside tactical trials.
-function recordFreePracticeAnswer(correct, cultivation, receiptId) {
+function recordFreePracticeAnswer(correct, cultivation, receiptId, adaptiveGroupKey) {
     const session = freePracticeSession;
     if (!session || session.uid !== auth.currentUser?.uid) return;
     if (receiptId) {
@@ -4758,7 +4875,15 @@ function recordFreePracticeAnswer(correct, cultivation, receiptId) {
     if (correct) session.correct++;
     session.cultivation += Number.isFinite(cultivation) ? cultivation : 0;
     window.advanceFirstFreePracticeGuide?.(session.uid, 'answered');
+    if (adaptiveGroupKey && receiptId && syncSoloQuestionCache()) soloQuestionCache.countPracticeAnswer(adaptiveGroupKey);
+    return adaptiveGroupKey ? soloQuestionCache.getPracticeGroup() : undefined;
 }
+// Beta practice remains on its confirmed server scope/revision; its independent
+// question validation and concept scheduler are unchanged.
+window.beginAdaptiveFreePracticeGroup = (scopeId, revision) => {
+    if (!isGroupedFreePractice() || currentUserData?.gameSettings?.sourceMode !== 'adaptive' || !syncSoloQuestionCache()) return null;
+    return soloQuestionCache.beginPracticeGroup(JSON.stringify(['adaptive',scopeId,revision]));
+};
 window.recordFreePracticeAnswer = recordFreePracticeAnswer;
 window.startFreeQuizFlow = () => {
     const uid = auth.currentUser?.uid;

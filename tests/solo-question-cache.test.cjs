@@ -470,3 +470,73 @@ test('Chinese focused presentation is counted, restored and forwarded by the liv
  const item={...makeQuiz('這是一個國文模擬字形問題。'),sourceMode:'focused',soloProof:'test',adaptive:{scopeId,subject:'國文',questionId:'question_chinese1',languageTrack:'chinese-character-form',languagePolicyVersion:'focused-language-outline-v1'}};
  assert(cache.append(item));assert.equal(cache.languageContext().focusedLanguagePending[0].track,'chinese-character-form');assert.equal(cache.takeNext(),item);assert.equal(cache.markLanguagePresented(item),true);assert.equal(cache.markLanguagePresented(item),false);const restored=createSoloQuestionCache(storage);restored.activate('u1',range);assert.equal(restored.languageContext().focusedLanguagePresented.length,1);assert.equal(restored.markLanguagePresented(restored.getActive()),false);assert.ok(legacy.includes("['英文','國文'].includes(subject)?(soloQuestionCache.languageContext?.()||{}):{}"));
 });
+
+
+test('free practice strict draws never consume an unrelated queued or active question',()=>{
+ const {createSoloQuestionCache}=cacheAPI(), cache=createSoloQuestionCache(createMemoryStorage());
+ cache.activate('p',scope());
+ const a={...makeQuiz('原本待答甲'),practiceRangeKey:'A'}, b={...makeQuiz('另一章節乙'),practiceRangeKey:'B'}, c={...makeQuiz('本章訂正丙'),practiceRangeKey:'B',recoveryOrigin:'錯題'};
+ cache.setActive(a);cache.append(b);cache.append(c);
+ assert.equal(cache.takeMatching(q=>q.practiceRangeKey==='C'),null);
+ assert.equal(cache.getActive(),a);
+ assert.equal(cache.takeMatching(q=>q.practiceRangeKey==='B'),c);
+ cache.consumeActive();
+ assert.equal(cache.takeMatching(q=>q.practiceRangeKey==='B'),b);
+ cache.consumeActive();
+ assert.equal(cache.takeNext(),a);
+});
+
+test('group progress survives reload and exclusion revisions, not account or selected range changes',()=>{
+ const {createSoloQuestionCache}=cacheAPI(), local=createMemoryStorage();
+ const old=JSON.stringify({mode:'focused',units:['A','B'],exclusionRevision:'1'}), newer=JSON.stringify({mode:'focused',units:['A','B'],exclusionRevision:'2'});
+ let cache=createSoloQuestionCache(local);cache.activate('p',old);
+ assert.equal(cache.beginPracticeGroup('A').number,1);
+ assert.equal(cache.countPracticeAnswer('B'),false);
+ for(let n=0;n<3;n++)assert.equal(cache.countPracticeAnswer('A'),true);
+ cache=createSoloQuestionCache(local);cache.activate('p',old);
+ assert.equal(cache.getPracticeGroup().answered,3);
+ cache.activate('p',newer);
+ assert.equal(cache.getPracticeGroup().answered,3);
+ assert.equal(cache.countPracticeAnswer('A'),true);
+ assert.equal(cache.countPracticeAnswer('A'),true);
+ assert.equal(cache.countPracticeAnswer('A'),false);
+ assert.equal(cache.beginPracticeGroup('B').number,2);
+ assert.equal(cache.getPracticeGroup().answered,0);
+ cache.activate('another',newer);assert.equal(cache.getPracticeGroup(),null);
+ cache.beginPracticeGroup('A');cache.activate('another',scope('different'));assert.equal(cache.getPracticeGroup(),null);
+});
+
+test('free practice locks five successful answers to one selected unit, permits concepts, and rotates after five',async()=>{
+ const {createSoloQuestionCache}=cacheAPI(), cache=createSoloQuestionCache(createMemoryStorage());
+ const player={gameSettings:{sourceMode:'focused',focusedUnits:[{path:'數學/高中/上',detail:'向量',sub_topics:['內積','投影']},{path:'數學/高中/上',detail:'數列',sub_topics:['等差','等比']}]},profile:{}};
+ const activeScope=scope();cache.activate('p',activeScope);
+ let generated=0;const calls=[];
+ const ctx={currentUserData:player,auth:{currentUser:{uid:'p'}},freePracticeSession:{uid:'p'},trialQuestionSession:null,
+   document:{getElementById:()=>({classList:{contains:()=>true}})},window:{QAReadingScope:{normalizeFocusedUnits:units=>units}},
+   soloQuestionCache:cache,syncSoloQuestionCache:()=>activeScope,soloQuestionScope:()=>activeScope,soloCacheRevision:1,
+   isFetchingBuffer:false,fillBuffer:async()=>{},soloDraws:new WeakMap(),quizBuffer:[],
+   fetchOneQuestion:async(unit,_,range)=>{calls.push(unit.detail);return {...makeQuiz('獨立題目'+String.fromCharCode(65+generated++)),practiceRangeKey:range.key,learningTopic:unit.sub_topics[generated%2]};}};
+ vm.createContext(ctx);
+ vm.runInContext(legacy.slice(legacy.indexOf('const FREE_PRACTICE_SUBJECTS'),legacy.indexOf('function soloQuestionScope()'))+
+   legacy.slice(legacy.indexOf('async function takeGroupedSoloQuestion('),legacy.indexOf('window.QASoloQuestionQueue ='))+
+   ';globalThis.groupFlow={takeGroupedSoloQuestion,freePracticeRanges};',ctx);
+ const [a,b]=ctx.groupFlow.freePracticeRanges();
+ cache.append({...makeQuiz('首道向量問題'),practiceRangeKey:a.key,learningTopic:'內積'});
+ cache.append({...makeQuiz('數列等待題目'),practiceRangeKey:b.key,learningTopic:'等差'});
+ const first=await ctx.groupFlow.takeGroupedSoloQuestion();
+ assert.equal(first.practiceRangeKey,a.key);
+ assert.equal(await ctx.groupFlow.takeGroupedSoloQuestion(),first,'resume preserves exact unanswered question');
+ cache.consumeActive(); // skipped: no increment
+ assert.equal(cache.getPracticeGroup().answered,0);
+ const concepts=new Set();
+ for(let n=0;n<5;n++){
+   const q=await ctx.groupFlow.takeGroupedSoloQuestion();
+   assert.equal(q.practiceRangeKey,a.key);concepts.add(q.learningTopic);
+   cache.consumeActive();assert.equal(cache.countPracticeAnswer(q.practiceRangeKey),true);
+ }
+ assert.equal(concepts.size,2);
+ assert.equal(cache.getPracticeGroup().answered,5);
+ const next=await ctx.groupFlow.takeGroupedSoloQuestion();
+ assert.equal(next.practiceRangeKey,b.key);assert.equal(cache.getPracticeGroup().number,2);
+ assert.ok(calls.every(unit=>unit==='向量'));
+});
