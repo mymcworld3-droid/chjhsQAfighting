@@ -15,7 +15,7 @@ test('random quizzes ignore saved custom ranges while focused quizzes still hono
       json: async () => ({ text: JSON.stringify({ q: 'Q', correct: 'A', wrong: ['B','C','D'], exp: 'E' }) }) }; } });
   const start = legacy.indexOf('function readingFollowups(data,rankName,sourceMode,difficulty){'), end = legacy.indexOf('async function handleAnswer', start);
   context.authenticatedMainFetch = context.fetch;
-  vm.runInContext(legacy.slice(start, end) + '\nthis.fetchQuiz = fetchOneQuestion;', context);
+  vm.runInContext(legacy.slice(legacy.indexOf('const FREE_PRACTICE_SUBJECTS'),legacy.indexOf('function soloQuestionScope()'))+legacy.slice(start, end) + '\nthis.fetchQuiz = fetchOneQuestion;', context);
   await context.fetchQuiz();
   assert.equal(requests[0].specificTopic, undefined);
   assert.equal(requests[0].level, '國中一年級');

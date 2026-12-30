@@ -1,6 +1,6 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
-import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261230-five-question-scope-v1';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261230-five-question-scope-v2';
 window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
 import './cultivation/question-visual-engine.js?v=20261214-question-text-v1';
 import './cultivation/question-text.js?v=20261214-question-text-v1';
@@ -22,7 +22,7 @@ import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
 import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261214-title-exit';
 import './cultivation/true-immortal.js';
-import { createSoloQuestionCache } from './solo-question-cache.js?v=20261230-five-question-scope-v1';
+import { createSoloQuestionCache } from './solo-question-cache.js?v=20261230-five-question-scope-v2';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
 import { authenticatedMainFetch } from './cultivation/data/project-repository.js';
 // 🔥 修正：使用純 URL 引入 Firebase
@@ -2954,7 +2954,9 @@ async function fillBuffer({ firstReady = false } = {}) {
         ![soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()].some(quiz => matchesSoloChallenge(quiz, challenge));
     const current = () => soloQuestionCache.isCurrent(uid, scope) && auth.currentUser?.uid === uid &&
         soloQuestionScope() === scope && soloCacheRevision === revision;
-    if (!scope || !uid || (stockCount() >= stockLimit() && !needsChallenge())) return;
+    if (!locked) {
+        if (!scope || !uid || (soloQuestionCache.pendingCount() >= bufferSize && !needsChallenge())) return;
+    } else if (!scope || !uid || (stockCount() >= stockLimit() && !needsChallenge())) return;
     isFetchingBuffer = true;
     let ready;
     const renew = () => { bufferNextQuestionPromise = new Promise(resolve => { ready = resolve; }); };
@@ -3017,7 +3019,8 @@ function refreshAdaptiveSoloStock(meta) {
 }
 
 // Ordinary study and PvE draw from the same account/range queue.
-async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } = {}) {
+async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {}, grouped = false } = {}) {
+    if (grouped) return takeGroupedSoloQuestion({isCurrent,onEmpty});
     const scope = syncSoloQuestionCache();
     const uid = auth.currentUser?.uid;
     const revision = soloCacheRevision;
@@ -3210,7 +3213,8 @@ window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
     }
 
     try {
-        const quiz = await (isGroupedFreePractice() ? takeGroupedSoloQuestion : takeSoloQuestion)({
+        const quiz = await takeSoloQuestion({
+            grouped: isGroupedFreePractice(),
             isCurrent: () => opening === soloQuizOpenSerial,
             onEmpty: () => {
                 document.getElementById('quiz-loading').classList.remove('hidden');
@@ -3431,12 +3435,12 @@ window.renderSelectedUnitsList = () => {
     });
 };
 
-function readingFollowups(data,rankName,sourceMode,difficulty,practiceRangeKey){
+function readingFollowups(data,rankName,sourceMode,difficulty){
     return (Array.isArray(data?.readingFollowups)?data.readingFollowups:[]).slice(0,2).flatMap(item=>{
         try{
             const raw=JSON.parse(item.text);if(!raw.reading||!item.soloProof)return [];
             const opts=shuffleArray([raw.correct,...raw.wrong]);
-            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,practiceRangeKey,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
+            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
         }catch(_){return [];}
     });
 }
@@ -3515,7 +3519,7 @@ async function fetchOneQuestion(preferredUnit, prefetch, practiceRange) {
                 adaptive: rawData.adaptive,
                 rank: rankName,
                 sourceMode:'focused', practiceRangeKey,
-                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty,practiceRangeKey),
+                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty).map(q=>({...q,practiceRangeKey})),
                 badge: rawData.reading ? `🎯 ${subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
                 learningSubject:subject, learningTopic:rawData.sub_topic || '精選', learningDifficulty:rawData.adaptive?.difficulty || finalDifficulty
             };
@@ -3611,7 +3615,7 @@ async function fetchOneQuestion(preferredUnit, prefetch, practiceRange) {
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
                 sourceMode:'random', practiceRangeKey,
-                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty,practiceRangeKey),
+                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty).map(q=>({...q,practiceRangeKey})),
                 badge: rawData.reading ? `🎯 ${rawData.subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
                 learningSubject:rawData.subject || targetSubject, learningTopic:rawData.sub_topic || '綜合', learningDifficulty:finalDifficulty
             };
