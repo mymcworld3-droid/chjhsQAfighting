@@ -28,9 +28,12 @@ export async function openAdaptiveSolo(){
   const r=await api({action:'active'});
   if(r.mode!=='adaptive'||!r.scope){error('尚未啟用有效的自適應範圍，請重新設定。');return;}
   if(!['confirmed','partial'].includes(r.scope.resolutionStatus)){error('已儲存範圍仍待教材證據確認，暫不能出題。');return;}
-  const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,closeLabel:'結束修行',
-   onPracticeAnswer:(correct,gain,id)=>window.recordFreePracticeAnswer?.(correct,gain,'adaptive:'+id),
-   onPracticeQuestion:()=>window.advanceFirstFreePracticeGuide?.(owner,'next'),
+  const mount=scope=>{dispose?.();let group=null;
+  const groupLabel=document.createElement('p');groupLabel.className='text-xs text-amber-300/90';groupLabel.setAttribute('role','status');
+  const updateGroup=next=>{if(!next||!active())return;group=next;groupLabel.textContent='第 '+group.number+' 組 · '+group.answered+'/5 · 目前學習範圍';if(!groupLabel.isConnected)root.prepend(groupLabel);};
+  dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,closeLabel:'結束修行',
+   onPracticeAnswer:(correct,gain,id)=>updateGroup(window.recordFreePracticeAnswer?.(correct,gain,'adaptive:'+id,group?.key)),
+   onPracticeQuestion:()=>{updateGroup(window.beginAdaptiveFreePracticeGroup?.(scope.scopeId,scope.revision));window.advanceFirstFreePracticeGuide?.(owner,'next');},
    onConfirmedReward:(host,id)=>{
     if(!active()||!id)return;
     host.setAttribute('data-realm-confirmed-settlement','');
